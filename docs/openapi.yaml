@@ -1,0 +1,768 @@
+openapi: 3.1.0
+info:
+  title: GovAssist API
+  version: 0.1.0
+  description: |
+    Contract between the GovAssist frontend (Next.js) and backend (FastAPI). GA-009.
+
+    **Conventions**
+    - All paths are under `/api`. JSON uses `snake_case`.
+    - Localised content: pass `lang` (`en`, `si`, `ta`; default `en`). If a translation
+      is missing, the English text is returned and the response's `lang` field says `en`.
+    - Dates are ISO 8601 (`2026-12-01`), timestamps are UTC (`2026-12-01T09:30:00Z`).
+    - Money is an integer amount in the smallest whole unit shown to citizens (LKR rupees).
+    - Every error uses the `Error` shape.
+    - Endpoints that store citizen progress need a session token from `POST /api/sessions`,
+      sent as `Authorization: Bearer <token>`.
+
+    **Changing this file:** open a dedicated PR into `dev` and tag the other developer.
+    Breaking changes (renaming/removing a field, changing a type) need both to agree.
+servers:
+  - url: http://localhost:8000
+    description: Local backend
+  - url: http://localhost:4010
+    description: Local mock server (Prism)
+
+tags:
+  - name: health
+  - name: catalogue
+    description: Browse and search government services (GA-014)
+  - name: checklist
+    description: Personalised documents and steps (GA-015)
+  - name: sessions
+    description: Anonymous sessions (GA-016)
+  - name: applications
+    description: Track progress on an application (GA-017)
+  - name: assistant
+    description: Cited answers to citizen questions (GA-025, GA-027)
+  - name: forms
+    description: Field-by-field form guidance (GA-028)
+
+paths:
+  /api/health:
+    get:
+      tags: [health]
+      operationId: getHealth
+      summary: Liveness check
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
+
+  /api/categories:
+    get:
+      tags: [catalogue]
+      operationId: listCategories
+      summary: List service categories for browsing
+      parameters:
+        - $ref: "#/components/parameters/Lang"
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Category" }
+              example:
+                items:
+                  - { slug: identity, name: Identity and travel, service_count: 2 }
+                  - { slug: vehicles, name: Vehicles and driving, service_count: 1 }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/services:
+    get:
+      tags: [catalogue]
+      operationId: listServices
+      summary: Search and list services
+      parameters:
+        - $ref: "#/components/parameters/Lang"
+        - name: q
+          in: query
+          description: Free-text search over name, summary and agency
+          schema: { type: string, maxLength: 200 }
+        - name: category
+          in: query
+          description: Category slug
+          schema: { $ref: "#/components/schemas/Slug" }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Matching services
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ServiceList" }
+              example:
+                items:
+                  - slug: passport
+                    name: Apply for a passport
+                    summary: Get a new Sri Lankan passport or renew an expired one.
+                    agency: Department of Immigration and Emigration
+                    category: identity
+                    lang: en
+                total: 1
+                limit: 20
+                offset: 0
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/services/{slug}:
+    get:
+      tags: [catalogue]
+      operationId: getService
+      summary: Full details of one service
+      parameters:
+        - $ref: "#/components/parameters/ServiceSlug"
+        - $ref: "#/components/parameters/Lang"
+      responses:
+        "200":
+          description: Service details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Service" }
+              example:
+                slug: passport
+                name: Apply for a passport
+                summary: Get a new Sri Lankan passport or renew an expired one.
+                agency: Department of Immigration and Emigration
+                category: identity
+                lang: en
+                fees:
+                  - { label: Normal service, amount: 10000, currency: LKR }
+                  - { label: One-day service, amount: 20000, currency: LKR }
+                documents:
+                  - { id: nic, name: National Identity Card, description: Original and a photocopy., required: true }
+                  - { id: birth-cert, name: Birth certificate, description: Original., required: true }
+                  - { id: old-passport, name: Previous passport, description: Only when renewing., required: false }
+                steps:
+                  - { order: 1, title: Get a photo from an approved studio, detail: The studio uploads it online and gives you a reference number. }
+                  - { order: 2, title: Fill in the application form, detail: Use the online form and print the summary. }
+                  - { order: 3, title: Visit the office with your documents, detail: Bring originals of every required document. }
+                offices:
+                  - name: Head Office, Battaramulla
+                    address: Suhurupaya, Sri Subhuthipura Road, Battaramulla
+                    hours: Mon–Fri 08:30–16:00
+                    phone: "+94 11 5329000"
+                questions:
+                  - { id: is_renewal, text: "Are you renewing an existing passport?", type: boolean }
+                  - id: age_group
+                    text: How old is the applicant?
+                    type: choice
+                    options:
+                      - { value: under16, label: Under 16 }
+                      - { value: adult, label: 16 or over }
+                forms:
+                  - { id: k35a, name: Form K-35A, url: "https://www.immigration.gov.lk/" }
+                source_url: https://www.immigration.gov.lk/
+                last_verified: "2026-12-01"
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/services/{slug}/checklist:
+    post:
+      tags: [checklist]
+      operationId: buildChecklist
+      summary: Personalised documents and steps for a citizen's situation
+      description: |
+        Send answers to the service's `questions` (keyed by question `id`).
+        Unanswered questions are treated as unknown and their documents are kept as optional.
+      parameters:
+        - $ref: "#/components/parameters/ServiceSlug"
+        - $ref: "#/components/parameters/Lang"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChecklistRequest" }
+            example:
+              answers: { is_renewal: true, age_group: adult }
+      responses:
+        "200":
+          description: Personalised checklist
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Checklist" }
+              example:
+                service_slug: passport
+                lang: en
+                documents:
+                  - { id: nic, name: National Identity Card, description: Original and a photocopy., required: true }
+                  - { id: old-passport, name: Previous passport, description: Bring it because you are renewing., required: true }
+                steps:
+                  - { order: 1, title: Get a photo from an approved studio, detail: The studio uploads it online. }
+                  - { order: 2, title: Visit the office with your documents, detail: Bring originals. }
+                notes:
+                  - Renewals can use the one-day service if you need the passport urgently.
+                source_url: https://www.immigration.gov.lk/
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/services/{slug}/forms/{form_id}:
+    get:
+      tags: [forms]
+      operationId: getFormGuide
+      summary: Field-by-field guidance for an official form
+      parameters:
+        - $ref: "#/components/parameters/ServiceSlug"
+        - name: form_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Slug" }
+        - $ref: "#/components/parameters/Lang"
+      responses:
+        "200":
+          description: Form guide
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FormGuide" }
+              example:
+                id: k35a
+                service_slug: passport
+                name: Form K-35A
+                lang: en
+                fields:
+                  - { id: surname, label: Surname, help: Write it exactly as on your birth certificate., example: PERERA, required: true }
+                  - { id: nic_no, label: NIC number, help: The 12-digit or old 9-digit + V number., example: "199012345678", required: true }
+                source_url: https://www.immigration.gov.lk/
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/sessions:
+    post:
+      tags: [sessions]
+      operationId: createSession
+      summary: Start an anonymous session
+      description: |
+        No sign-in for the MVP. The frontend stores the token (e.g. localStorage) and sends it as
+        `Authorization: Bearer <token>`. Tokens expire after 30 days of inactivity.
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Session" }
+              example:
+                token: gas_3f9c1d0e7b6a4c2e9f8d7c6b5a4e3d2c
+                expires_at: "2026-12-30T09:30:00Z"
+
+  /api/applications:
+    get:
+      tags: [applications]
+      operationId: listApplications
+      summary: Applications saved in this session
+      security: [{ SessionToken: [] }]
+      responses:
+        "200":
+          description: Saved applications
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Application" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [applications]
+      operationId: createApplication
+      summary: Save an application to track
+      security: [{ SessionToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationCreate" }
+            example:
+              service_slug: passport
+              answers: { is_renewal: true, age_group: adult }
+      responses:
+        "201":
+          description: Application created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Application" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/applications/{application_id}:
+    parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [applications]
+      operationId: getApplication
+      summary: Read one application
+      security: [{ SessionToken: [] }]
+      responses:
+        "200":
+          description: Application
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Application" }
+              example:
+                id: 6f1c2b8e-2a4d-4c1e-9b7a-3d5e8f0a1b2c
+                service_slug: passport
+                answers: { is_renewal: true, age_group: adult }
+                completed_documents: [nic]
+                completed_steps: [1]
+                status: in_progress
+                created_at: "2026-12-01T09:30:00Z"
+                updated_at: "2026-12-02T11:05:00Z"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [applications]
+      operationId: updateApplication
+      summary: Tick off documents/steps or change status
+      description: Fields sent replace the stored values; fields left out are unchanged.
+      security: [{ SessionToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationUpdate" }
+            example:
+              completed_documents: [nic, old-passport]
+              completed_steps: [1, 2]
+      responses:
+        "200":
+          description: Updated application
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Application" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+    delete:
+      tags: [applications]
+      operationId: deleteApplication
+      summary: Remove a saved application
+      security: [{ SessionToken: [] }]
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/assistant/ask:
+    post:
+      tags: [assistant]
+      operationId: askAssistant
+      summary: Ask a question; answer is grounded in official sources and cited
+      description: |
+        Choose the format with the `Accept` header:
+
+        - `application/json` → the whole answer at once (`AssistantAnswer`).
+        - `text/event-stream` → Server-Sent Events, in this order:
+          - `event: token` — `data: {"text": "..."}` (repeated; append to the answer)
+          - `event: citations` — `data: {"citations": [Citation, ...]}`
+          - `event: done` — `data: AssistantAnswer` (the complete final answer)
+          - `event: error` — `data: Error` (stream then closes)
+
+        When the assistant is unsure or the question is out of scope, `fallback` is `true`
+        and `answer` points the citizen to the official office (GA-026).
+        A session token is optional; when sent, `history` may be used for follow-ups.
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+            enum: [application/json, text/event-stream]
+            default: application/json
+      security:
+        - {}
+        - SessionToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssistantQuestion" }
+            example:
+              question: What documents do I need to renew my passport?
+              lang: en
+              service_slug: passport
+      responses:
+        "200":
+          description: Answer (JSON or SSE stream)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantAnswer" }
+              example:
+                answer: To renew your passport, bring your National Identity Card, your previous passport and your birth certificate.
+                lang: en
+                fallback: false
+                citations:
+                  - title: Passport renewal – required documents
+                    url: https://www.immigration.gov.lk/
+                    service_slug: passport
+                    snippet: Applicants renewing a passport must submit the previous passport...
+                suggested_questions:
+                  - How much does the one-day service cost?
+            text/event-stream:
+              schema:
+                type: string
+                description: SSE stream; see the operation description for event types.
+              example: |
+                event: token
+                data: {"text": "To renew your passport, "}
+
+                event: citations
+                data: {"citations": [{"title": "Passport renewal", "url": "https://www.immigration.gov.lk/"}]}
+
+                event: done
+                data: {"answer": "To renew your passport, ...", "lang": "en", "fallback": false, "citations": []}
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503":
+          description: The AI provider is unavailable; show a retry message
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+components:
+  securitySchemes:
+    SessionToken:
+      type: http
+      scheme: bearer
+      description: Token from `POST /api/sessions`.
+
+  parameters:
+    Lang:
+      name: lang
+      in: query
+      description: Content language
+      schema: { $ref: "#/components/schemas/Lang" }
+    ServiceSlug:
+      name: slug
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/Slug" }
+      example: passport
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Offset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: not_found, message: Service 'passprot' was not found. } }
+    ValidationError:
+      description: Request parameters or body are invalid
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error:
+              code: validation_error
+              message: Request is invalid.
+              details: [{ field: lang, message: "Must be one of: en, si, ta." }]
+    Unauthorized:
+      description: Missing, invalid or expired session token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: unauthorized, message: Session token is missing or expired. } }
+    RateLimited:
+      description: Too many requests; retry after the number of seconds in `Retry-After`
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Lang:
+      type: string
+      enum: [en, si, ta]
+      default: en
+    Slug:
+      type: string
+      pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      maxLength: 64
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [not_found, validation_error, unauthorized, rate_limited, upstream_unavailable, internal_error]
+            message:
+              type: string
+              description: Human-readable; safe to show to users
+            details:
+              type: array
+              items:
+                type: object
+                required: [message]
+                properties:
+                  field: { type: string }
+                  message: { type: string }
+
+    Category:
+      type: object
+      required: [slug, name, service_count]
+      properties:
+        slug: { $ref: "#/components/schemas/Slug" }
+        name: { type: string }
+        service_count: { type: integer, minimum: 0 }
+
+    ServiceSummary:
+      type: object
+      required: [slug, name, summary, agency, category, lang]
+      properties:
+        slug: { $ref: "#/components/schemas/Slug" }
+        name: { type: string }
+        summary: { type: string }
+        agency: { type: string, description: Government body that delivers the service }
+        category: { $ref: "#/components/schemas/Slug" }
+        lang: { $ref: "#/components/schemas/Lang" }
+
+    ServiceList:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ServiceSummary" }
+        total: { type: integer, minimum: 0 }
+        limit: { type: integer }
+        offset: { type: integer }
+
+    Fee:
+      type: object
+      required: [label, amount, currency]
+      properties:
+        label: { type: string }
+        amount: { type: integer, minimum: 0 }
+        currency: { type: string, enum: [LKR] }
+
+    RequiredDocument:
+      type: object
+      required: [id, name, required]
+      properties:
+        id: { $ref: "#/components/schemas/Slug" }
+        name: { type: string }
+        description: { type: string }
+        required: { type: boolean }
+
+    Step:
+      type: object
+      required: [order, title]
+      properties:
+        order: { type: integer, minimum: 1 }
+        title: { type: string }
+        detail: { type: string }
+
+    Office:
+      type: object
+      required: [name, address]
+      properties:
+        name: { type: string }
+        address: { type: string }
+        hours: { type: string }
+        phone: { type: string }
+        map_url: { type: string, format: uri }
+
+    Question:
+      type: object
+      description: A question used to personalise the checklist
+      required: [id, text, type]
+      properties:
+        id: { type: string, pattern: "^[a-z0-9_]+$" }
+        text: { type: string }
+        type: { type: string, enum: [boolean, choice] }
+        options:
+          type: array
+          description: Present when `type` is `choice`
+          items:
+            type: object
+            required: [value, label]
+            properties:
+              value: { type: string }
+              label: { type: string }
+
+    FormRef:
+      type: object
+      required: [id, name]
+      properties:
+        id: { $ref: "#/components/schemas/Slug" }
+        name: { type: string }
+        url: { type: string, format: uri, description: Official download link }
+
+    Service:
+      allOf:
+        - $ref: "#/components/schemas/ServiceSummary"
+        - type: object
+          required: [fees, documents, steps, offices, questions, forms, source_url, last_verified]
+          properties:
+            fees: { type: array, items: { $ref: "#/components/schemas/Fee" } }
+            documents: { type: array, items: { $ref: "#/components/schemas/RequiredDocument" } }
+            steps: { type: array, items: { $ref: "#/components/schemas/Step" } }
+            offices: { type: array, items: { $ref: "#/components/schemas/Office" } }
+            questions: { type: array, items: { $ref: "#/components/schemas/Question" } }
+            forms: { type: array, items: { $ref: "#/components/schemas/FormRef" } }
+            source_url: { type: string, format: uri, description: Official page this data came from }
+            last_verified: { type: string, format: date }
+
+    Answers:
+      type: object
+      description: Answers keyed by `Question.id`; boolean for boolean questions, option value for choice
+      additionalProperties:
+        oneOf:
+          - type: boolean
+          - type: string
+
+    ChecklistRequest:
+      type: object
+      required: [answers]
+      properties:
+        answers: { $ref: "#/components/schemas/Answers" }
+
+    Checklist:
+      type: object
+      required: [service_slug, lang, documents, steps, source_url]
+      properties:
+        service_slug: { $ref: "#/components/schemas/Slug" }
+        lang: { $ref: "#/components/schemas/Lang" }
+        documents: { type: array, items: { $ref: "#/components/schemas/RequiredDocument" } }
+        steps: { type: array, items: { $ref: "#/components/schemas/Step" } }
+        notes: { type: array, items: { type: string } }
+        source_url: { type: string, format: uri }
+
+    FormGuide:
+      type: object
+      required: [id, service_slug, name, lang, fields, source_url]
+      properties:
+        id: { $ref: "#/components/schemas/Slug" }
+        service_slug: { $ref: "#/components/schemas/Slug" }
+        name: { type: string }
+        lang: { $ref: "#/components/schemas/Lang" }
+        fields:
+          type: array
+          items:
+            type: object
+            required: [id, label, help, required]
+            properties:
+              id: { type: string }
+              label: { type: string }
+              help: { type: string }
+              example: { type: string }
+              required: { type: boolean }
+        source_url: { type: string, format: uri }
+
+    Session:
+      type: object
+      required: [token, expires_at]
+      properties:
+        token: { type: string }
+        expires_at: { type: string, format: date-time }
+
+    ApplicationStatus:
+      type: string
+      enum: [not_started, in_progress, submitted, completed]
+
+    ApplicationCreate:
+      type: object
+      required: [service_slug]
+      properties:
+        service_slug: { $ref: "#/components/schemas/Slug" }
+        answers: { $ref: "#/components/schemas/Answers" }
+
+    ApplicationUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        answers: { $ref: "#/components/schemas/Answers" }
+        completed_documents: { type: array, items: { $ref: "#/components/schemas/Slug" } }
+        completed_steps: { type: array, items: { type: integer, minimum: 1 } }
+        status: { $ref: "#/components/schemas/ApplicationStatus" }
+
+    Application:
+      type: object
+      required: [id, service_slug, answers, completed_documents, completed_steps, status, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        service_slug: { $ref: "#/components/schemas/Slug" }
+        answers: { $ref: "#/components/schemas/Answers" }
+        completed_documents: { type: array, items: { $ref: "#/components/schemas/Slug" } }
+        completed_steps: { type: array, items: { type: integer, minimum: 1 } }
+        status: { $ref: "#/components/schemas/ApplicationStatus" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    ChatTurn:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string, maxLength: 4000 }
+
+    AssistantQuestion:
+      type: object
+      required: [question]
+      properties:
+        question: { type: string, minLength: 1, maxLength: 1000 }
+        lang: { $ref: "#/components/schemas/Lang" }
+        service_slug:
+          description: Optional; focuses retrieval on one service
+          $ref: "#/components/schemas/Slug"
+        history:
+          type: array
+          maxItems: 10
+          description: Earlier turns, oldest first, for follow-up questions
+          items: { $ref: "#/components/schemas/ChatTurn" }
+
+    Citation:
+      type: object
+      required: [title, url]
+      properties:
+        title: { type: string }
+        url: { type: string, format: uri }
+        service_slug: { $ref: "#/components/schemas/Slug" }
+        snippet: { type: string, description: Short quote from the source }
+
+    AssistantAnswer:
+      type: object
+      required: [answer, lang, fallback, citations]
+      properties:
+        answer: { type: string }
+        lang: { $ref: "#/components/schemas/Lang" }
+        fallback:
+          type: boolean
+          description: True when the assistant could not answer confidently and points to the official office
+        citations:
+          type: array
+          description: At least one when `fallback` is false
+          items: { $ref: "#/components/schemas/Citation" }
+        suggested_questions:
+          type: array
+          maxItems: 3
+          items: { type: string }
