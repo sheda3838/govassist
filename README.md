@@ -8,7 +8,7 @@ Helps citizens understand and complete government services: what to bring, which
 backend/   FastAPI API (Zaid)
 frontend/  Next.js app (Murad)
 data/      raw official sources and structured service JSON
-docs/      architecture, API contract, contributing guide
+docs/      architecture, API contract (openapi.yaml + api.md), contributing guide
 .github/   CI and PR template
 ```
 
