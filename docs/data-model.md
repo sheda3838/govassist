@@ -1,0 +1,75 @@
+# Data model (GA-013)
+
+Database: **MongoDB Atlas**, database `govassist`. Collections, validators and indexes are created
+by `python -m app.db_setup` (idempotent; run it after pulling changes). Validators enforce only the
+fields code relies on; the shapes below are the full convention.
+
+| Collection | `_id` | Holds | Written by |
+|---|---|---|---|
+| `services` | slug (`passport`) | One document per service, all languages | GA-011 loader |
+| `chunks` | ObjectId | Text chunks of official sources + Gemini embedding | GA-024 indexer |
+| `sessions` | ObjectId | Anonymous sessions (token **hash** only), auto-deleted at `expires_at` | GA-016 |
+| `applications` | UUID string | Saved journeys: answers, ticked ids, reminders | GA-017, GA-046 |
+| `meta` | `schema` | Applied schema version | `db_setup` |
+
+## `services`
+
+Language-neutral fields at the top, translatable text under `content.<lang>`. The API picks
+`content[lang]` and falls back to `content.en` (and reports `lang: "en"`).
+
+```jsonc
+{
+  "_id": "passport",
+  "category": "identity",
+  "source_url": "https://www.immigration.gov.lk/",
+  "last_verified": "2026-12-01",
+  "apply_online_url": "https://www.immigration.gov.lk/",
+  "related": ["nic", "birth-certificate"],
+  "fees": [{ "id": "normal", "amount": 10000, "currency": "LKR" }],
+  "content": {
+    "en": {
+      "name": "Apply for a passport",
+      "summary": "…",
+      "agency": "Department of Immigration and Emigration",
+      "processing_time": "…",
+      "fees": { "normal": "Normal service" },          // labels keyed by fee id
+      "documents": [{ "id": "nic", "name": "…", "description": "…" }],
+      "steps": [{ "id": "photo", "title": "…", "detail": "…" }],
+      "offices": [{ "name": "…", "address": "…", "hours": "…", "phone": "…" }],
+      "questions": [{ "id": "is_renewal", "text": "…", "type": "boolean" }],
+      "forms": [{ "id": "k35a", "name": "…", "url": "…" }]
+    },
+    "si": { "…": "same keys, translated" },
+    "ta": { "…": "same keys, translated" }
+  },
+  "rules": [
+    // Checklist engine (GA-015): which documents/steps apply for given answers.
+    { "when": { "is_renewal": true }, "require_documents": ["old-passport"] }
+  ]
+}
+```
+
+**Ids are stable** (`documents[].id`, `steps[].id`, `fees[].id`) and identical across languages, so
+ticks and rules never depend on position or language.
+
+## `applications`
+
+```jsonc
+{
+  "_id": "6f1c2b8e-…",             // UUID, `id` in the API
+  "session_id": ObjectId("…"),
+  "service_slug": "passport",
+  "answers": { "is_renewal": true },
+  "completed_documents": ["nic"],
+  "completed_steps": ["photo"],      // step ids, never positions
+  "status": "in_progress",
+  "notify_email": null,              // only with consent
+  "reminders": [{ "id": "…", "kind": "appointment", "title": "…", "due_at": ISODate("…"), "status": "scheduled" }],
+  "created_at": ISODate("…"), "updated_at": ISODate("…")
+}
+```
+
+## Privacy
+
+- Session tokens are stored as SHA-256 hashes; a leaked database does not leak usable tokens.
+- Sessions expire automatically (TTL index). No names, NIC numbers or documents are stored.
