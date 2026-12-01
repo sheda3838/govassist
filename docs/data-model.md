@@ -39,20 +39,42 @@ Language-neutral fields at the top, translatable text under `content.<lang>`. Th
       "steps": [{ "id": "photo", "title": "…", "detail": "…" }],
       "offices": [{ "name": "…", "address": "…", "hours": "…", "phone": "…" }],
       "questions": [{ "id": "is_renewal", "text": "…", "type": "boolean" }],
-      "forms": [{ "id": "k35a", "name": "…", "url": "…" }]
+      "forms": [{ "id": "k35a", "name": "…", "url": "…" }],
+      "notes": { "one-day": "Renewals can use the one-day service." }
     },
     "si": { "…": "same keys, translated" },
     "ta": { "…": "same keys, translated" }
   },
   "rules": [
     // Checklist engine (GA-015): which documents/steps apply for given answers.
-    { "when": { "is_renewal": true }, "require_documents": ["old-passport"] }
+    { "when": { "is_renewal": true }, "require_documents": ["old-passport"], "notes": ["one-day"] },
+    { "when": { "age_group": "under16" }, "require_documents": ["parent-nic"], "exclude_documents": ["nic"] }
   ]
 }
 ```
 
 **Ids are stable** (`documents[].id`, `steps[].id`, `fees[].id`) and identical across languages, so
 ticks and rules never depend on position or language.
+
+**Translations can be partial.** Each section (documents, steps, offices…) falls back to English on
+its own, so a Sinhala entry with only `name` and `summary` still shows everything else in English.
+
+### Checklist rules (GA-015)
+
+`POST /api/services/{slug}/checklist` with the citizen's answers returns the documents and steps
+that apply. A rule fires when **every** condition in `when` matches (a list value means "any of").
+
+| Rule field | Effect when the rule fires |
+|---|---|
+| `require_documents` | These `required: false` documents become required |
+| `exclude_documents` | These documents are removed |
+| `exclude_steps` | These steps are removed (the rest are renumbered; ids stay) |
+| `notes` | These note ids (from `content.<lang>.notes`) are shown |
+
+Documents marked `required: true` always apply unless excluded. A `required: false` document is
+shown as **optional** while the question that decides it is unanswered, **hidden** once the answers
+rule it out, and **optional** if no rule mentions it. Rules are checked at load time: an unknown
+question, option, document, step or note id is an error.
 
 ## Loading data (GA-011)
 

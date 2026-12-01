@@ -5,32 +5,10 @@ import shutil
 import time
 
 import pytest
-import yaml  # noqa: I001  (kept after local imports for readability)
-from jsonschema import Draft202012Validator
 
 from app.load_services import DataError, read
 from tests.conftest import FIXTURES
-from tests.test_openapi_contract import CONTRACT
-
-SPEC = yaml.safe_load(CONTRACT.read_text(encoding="utf-8"))
-
-
-def assert_matches_contract(response, path: str, method: str = "get") -> dict:
-    """Validate the body against the contract's schema for this path and status code."""
-    op = SPEC["paths"][path][method]
-    resp = op["responses"][str(response.status_code)]
-    while "$ref" in resp:
-        resp = SPEC["components"]["responses"][resp["$ref"].rsplit("/", 1)[1]]
-    schema = resp["content"]["application/json"]["schema"]
-    body = response.json()
-    errors = list(
-        Draft202012Validator({"components": SPEC["components"], "allOf": [schema]}).iter_errors(
-            body
-        )
-    )
-    assert not errors, [f"{e.json_path}: {e.message}" for e in errors]
-    return body
-
+from tests.contract import assert_matches_contract
 
 # ---------- /api/services ----------
 
@@ -94,8 +72,13 @@ async def test_service_detail(api):
     r = await api.get("/api/services/passport")
     body = assert_matches_contract(r, "/api/services/{slug}")
     assert body["lang"] == "en"
-    assert [s["id"] for s in body["steps"]] == ["photo", "fill-form", "visit-office"]
-    assert [s["order"] for s in body["steps"]] == [1, 2, 3]
+    assert [s["id"] for s in body["steps"]] == [
+        "photo",
+        "parent-consent",
+        "fill-form",
+        "visit-office",
+    ]
+    assert [s["order"] for s in body["steps"]] == [1, 2, 3, 4]
     assert body["fees"][0] == {"label": "Normal service", "amount": 10000, "currency": "LKR"}
     assert body["related"] == ["nic"]
 
@@ -106,6 +89,9 @@ async def test_service_detail_in_sinhala_with_label_fallback(api):
     assert body["lang"] == "si" and body["name"] == "SI-NAME passport"
     labels = {f["amount"]: f["label"] for f in body["fees"]}
     assert labels == {10000: "SI-normal", 20000: "One-day service"}  # missing label -> English
+    # Sinhala documents/steps not translated yet: English is shown instead of nothing.
+    assert len(body["documents"]) == 5 and body["documents"][0]["name"] == "National Identity Card"
+    assert len(body["steps"]) == 4
 
 
 async def test_missing_translation_falls_back_to_english(api):

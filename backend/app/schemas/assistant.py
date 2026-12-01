@@ -1,0 +1,40 @@
+"""Assistant request/response models, mirroring docs/openapi.yaml."""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.catalogue import SLUG, Lang, OfficeDoc
+
+
+class ChatTurn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=4000)
+
+
+class AssistantQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=1000)
+    lang: Lang = "en"
+    service_slug: str | None = Field(default=None, pattern=SLUG, max_length=64)
+    history: list[ChatTurn] = Field(default=[], max_length=10)
+
+
+class Citation(BaseModel):
+    title: str
+    url: str
+    service_slug: str | None = None
+    snippet: str | None = None
+
+
+Office = OfficeDoc
+
+
+class AssistantAnswer(BaseModel):
+    answer: str
+    lang: Lang
+    fallback: bool
+    citations: list[Citation]
+    suggested_questions: list[str] | None = Field(default=None, max_length=3)
+    contact: Office | None = None

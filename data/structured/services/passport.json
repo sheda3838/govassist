@@ -1,0 +1,118 @@
+{
+  "_id": "passport",
+  "category": "identity",
+  "source_url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+  "last_verified": "2026-12-01",
+  "apply_online_url": "https://www.immigration.gov.lk/",
+  "fees": [
+    { "id": "adult-normal", "amount": 10000, "currency": "LKR" },
+    { "id": "adult-urgent", "amount": 20000, "currency": "LKR" },
+    { "id": "minor-3y-normal", "amount": 3000, "currency": "LKR" },
+    { "id": "minor-3y-urgent", "amount": 9000, "currency": "LKR" },
+    { "id": "minor-10y-normal", "amount": 10000, "currency": "LKR" },
+    { "id": "minor-10y-urgent", "amount": 20000, "currency": "LKR" },
+    { "id": "lost-1y", "amount": 20000, "currency": "LKR" },
+    { "id": "lost-later", "amount": 15000, "currency": "LKR" },
+    { "id": "alteration", "amount": 1200, "currency": "LKR" },
+    { "id": "ds-photo", "amount": 350, "currency": "LKR" }
+  ],
+  "rules": [
+    {
+      "when": { "is_renewal": true },
+      "require_documents": ["old-passport"],
+      "notes": ["one-day-head-office"]
+    },
+    {
+      "when": { "age_group": "under16" },
+      "require_documents": ["parent-passport", "consent-letter"],
+      "exclude_documents": ["nic", "marriage-cert"],
+      "notes": ["minor-no-online"]
+    },
+    {
+      "when": { "age_group": "under16", "parents_have_passports": false },
+      "require_documents": ["parent-nic"]
+    },
+    {
+      "when": { "age_group": "adult" },
+      "exclude_documents": ["parent-passport", "parent-nic", "consent-letter"],
+      "exclude_steps": ["parent-consent"]
+    },
+    {
+      "when": { "age_group": ["under16", "adult"] },
+      "notes": ["confirm-fee"]
+    }
+  ],
+  "content": {
+    "en": {
+      "name": "Apply for or renew a passport",
+      "summary": "Get a new Sri Lankan passport or renew your current one, at an immigration office or online (16 and over).",
+      "agency": "Department of Immigration and Emigration",
+      "processing_time": "Normal: about 30 working days. One-day service: same day.",
+      "keywords": ["travel document", "renew", "renewal", "immigration", "one-day", "urgent"],
+      "fees": {
+        "adult-normal": "Adult (16 and over), normal service",
+        "adult-urgent": "Adult (16 and over), one-day service",
+        "minor-3y-normal": "Under 16, 3-year passport, normal service",
+        "minor-3y-urgent": "Under 16, 3-year passport, one-day service",
+        "minor-10y-normal": "Under 16, 10-year passport, normal service",
+        "minor-10y-urgent": "Under 16, 10-year passport, one-day service",
+        "lost-1y": "Fine for a lost passport, lost within 1 year of issue (added to the passport fee)",
+        "lost-later": "Fine for a lost passport, lost after 1 year (added to the passport fee)",
+        "alteration": "Alteration, e.g. name change after marriage",
+        "ds-photo": "Photo at a Divisional Secretariat DRP unit (online route)"
+      },
+      "documents": [
+        { "id": "studio-ack", "name": "Photo studio acknowledgement", "description": "The note (or number, if applying online) from an authorised photo studio.", "required": true },
+        { "id": "birth-cert", "name": "Birth certificate", "description": "Original and a photocopy.", "required": true },
+        { "id": "nic", "name": "National Identity Card", "description": "Original and a photocopy.", "required": true },
+        { "id": "old-passport", "name": "Current or previous passport", "description": "Original and a copy of the bio-data page.", "required": false },
+        { "id": "marriage-cert", "name": "Marriage certificate", "description": "Only if your name changed after marriage. Original and a photocopy.", "required": false },
+        { "id": "parent-passport", "name": "Parents' passports", "description": "Copies of the data page and the child page.", "required": false },
+        { "id": "parent-nic", "name": "Parents' National Identity Cards", "description": "Only if the parents don't have passports.", "required": false },
+        { "id": "consent-letter", "name": "Parents' consent letter", "description": "Signed by both parents or the legal guardian.", "required": false }
+      ],
+      "steps": [
+        { "id": "photo", "title": "Get your photo taken at an authorised photo studio", "detail": "The photo must be digital and taken within the last 6 months; printed photos are not accepted. The studio uploads it and gives you a Studio Acknowledgement Note." },
+        { "id": "parent-consent", "title": "Both parents (or the legal guardian) come with the child", "detail": "Bring the signed consent letter." },
+        { "id": "fill-form", "title": "Fill in the application", "detail": "Use form K-35A, or apply online if you are 16 or over (in English, enter the photo acknowledgement number, upload JPEG files under 5 MB)." },
+        { "id": "pay", "title": "Pay the fee", "detail": "Online: by card or 'Pay at bank' at any Bank of Ceylon branch (an SMS confirms payment). At the office: pay when you submit." },
+        { "id": "visit-office", "title": "Go to the office with your original documents", "detail": "Everyone aged 16 to 60 gives fingerprints. Online applicants wait for an SMS with a date and time and go to the centre they chose." },
+        { "id": "collect", "title": "Get your passport", "detail": "One-day service: collect it the same day. Online: it is sent to you by post (normal) or courier (urgent) at no cost." }
+      ],
+      "offices": [
+        {
+          "name": "Department of Immigration and Emigration, Head Office",
+          "address": "\"Suhurupaya\", Sri Subhuthipura Road, Battaramulla",
+          "hours": "Weekdays. One-day service 7.00am–1.00pm; normal service 8.00am–1.00pm; online-application counter 8.00am–12 noon. Closed weekends and public holidays.",
+          "phone": "1962 (hotline), +94 112 101 500"
+        },
+        {
+          "name": "Regional offices: Kandy, Matara, Vavuniya, Kurunegala, Jaffna",
+          "address": "Check the address on immigration.gov.lk before you go.",
+          "hours": "Weekdays until 4.00pm (check one-day service availability with the office). Closed weekends and public holidays."
+        }
+      ],
+      "questions": [
+        { "id": "is_renewal", "text": "Do you already have a passport that you are renewing?", "type": "boolean" },
+        {
+          "id": "age_group",
+          "text": "How old is the person who needs the passport?",
+          "type": "choice",
+          "options": [
+            { "value": "under16", "label": "Under 16" },
+            { "value": "adult", "label": "16 or over" }
+          ]
+        },
+        { "id": "parents_have_passports", "text": "(Under 16 only) Do the child's parents have passports?", "type": "boolean" }
+      ],
+      "forms": [
+        { "id": "k35a", "name": "Application form K-35A", "url": "http://www.immigration.gov.lk/content/files/applications/passport_application.pdf" }
+      ],
+      "notes": {
+        "one-day-head-office": "Need it urgently? The head office in Battaramulla offers the one-day service. If you plan to use a regional office, check with them first.",
+        "minor-no-online": "Applicants under 16 can't use the online application. Apply in person.",
+        "confirm-fee": "Fees can change. Check the current fee on immigration.gov.lk before you pay."
+      }
+    }
+  }
+}

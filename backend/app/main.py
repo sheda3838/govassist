@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import db
-from app.api import catalogue, errors, health
+from app.api import applications, assistant, catalogue, errors, health
 from app.config import settings
 
 
@@ -28,3 +28,6 @@ app.add_middleware(
 errors.register(app)
 app.include_router(health.router, prefix="/api")
 app.include_router(catalogue.router, prefix="/api")
+app.include_router(applications.router, prefix="/api")
+app.include_router(applications.automation, prefix="/api")
+app.include_router(assistant.router, prefix="/api")
