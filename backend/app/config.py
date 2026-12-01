@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     mongodb_uri: SecretStr = SecretStr("mongodb://localhost:27017")
     mongodb_db: str = "govassist"
     gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-3.8-flash"
+    # Used when the main model is overloaded; empty disables the retry.
+    gemini_fallback_model: str = "gemini-3.5-flash"
     automation_key: SecretStr = SecretStr("")
 
 
