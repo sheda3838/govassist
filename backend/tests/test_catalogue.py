@@ -72,8 +72,13 @@ async def test_service_detail(api):
     r = await api.get("/api/services/passport")
     body = assert_matches_contract(r, "/api/services/{slug}")
     assert body["lang"] == "en"
-    assert [s["id"] for s in body["steps"]] == ["photo", "fill-form", "visit-office"]
-    assert [s["order"] for s in body["steps"]] == [1, 2, 3]
+    assert [s["id"] for s in body["steps"]] == [
+        "photo",
+        "parent-consent",
+        "fill-form",
+        "visit-office",
+    ]
+    assert [s["order"] for s in body["steps"]] == [1, 2, 3, 4]
     assert body["fees"][0] == {"label": "Normal service", "amount": 10000, "currency": "LKR"}
     assert body["related"] == ["nic"]
 
@@ -84,6 +89,9 @@ async def test_service_detail_in_sinhala_with_label_fallback(api):
     assert body["lang"] == "si" and body["name"] == "SI-NAME passport"
     labels = {f["amount"]: f["label"] for f in body["fees"]}
     assert labels == {10000: "SI-normal", 20000: "One-day service"}  # missing label -> English
+    # Sinhala documents/steps not translated yet: English is shown instead of nothing.
+    assert len(body["documents"]) == 5 and body["documents"][0]["name"] == "National Identity Card"
+    assert len(body["steps"]) == 4
 
 
 async def test_missing_translation_falls_back_to_english(api):

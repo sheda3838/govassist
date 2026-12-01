@@ -1,14 +1,22 @@
-"""Catalogue endpoints (GA-014): /api/categories, /api/services, /api/services/{slug}."""
+"""Catalogue (GA-014) and checklist (GA-015) endpoints."""
 
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
 from pymongo.asynchronous.database import AsyncDatabase
 
-from app import catalogue
-from app.api.errors import not_found
+from app import catalogue, checklist
+from app.api.errors import ApiError, not_found
 from app.db import database
-from app.schemas.catalogue import SLUG, CategoryList, Lang, Service, ServiceList
+from app.schemas.catalogue import (
+    SLUG,
+    CategoryList,
+    Checklist,
+    ChecklistRequest,
+    Lang,
+    Service,
+    ServiceList,
+)
 
 router = APIRouter(tags=["catalogue"])
 
@@ -41,3 +49,21 @@ async def get_service(db: Db, slug: SlugPath, lang: LangQ = "en") -> Service:
     if service is None:
         raise not_found(f"Service '{slug}'")
     return service
+
+
+@router.post(
+    "/services/{slug}/checklist",
+    tags=["checklist"],
+    response_model=Checklist,
+    response_model_exclude_none=True,
+)
+async def build_checklist(
+    db: Db, slug: SlugPath, body: ChecklistRequest, lang: LangQ = "en"
+) -> Checklist:
+    doc = await db.services.find_one({"_id": slug})
+    if doc is None:
+        raise not_found(f"Service '{slug}'")
+    try:
+        return checklist.build(doc, body.answers, lang)
+    except checklist.AnswerError as e:
+        raise ApiError(422, "validation_error", "Some answers are invalid.", e.details) from e

@@ -23,11 +23,15 @@ STOP_WORDS = {
 
 
 def localise(doc: dict, lang: Lang) -> tuple[dict, Lang]:
-    """Content in the requested language, falling back to English (and saying so)."""
+    """Content in the requested language, falling back to English (and saying so).
+
+    Translations arrive gradually, so each section falls back on its own: a Sinhala entry with
+    only name and summary still shows the English documents, steps and offices.
+    """
     content = doc["content"]
-    if lang in content:
-        return content[lang], lang
-    return content["en"], "en"
+    if lang not in content:
+        return content["en"], "en"
+    return {**content["en"], **{k: v for k, v in content[lang].items() if v}}, lang
 
 
 def search_terms(q: str) -> list[str]:
@@ -73,7 +77,7 @@ def to_summary(doc: dict, lang: Lang) -> ServiceSummary:
 def to_service(doc: dict, lang: Lang) -> Service:
     c, used = localise(doc, lang)
     en = doc["content"]["en"]
-    fee_labels = {**en.get("fees", {}), **c.get("fees", {})}
+    fee_labels = {**en.get("fees", {}), **doc["content"].get(used, {}).get("fees", {})}
     return Service(
         **to_summary(doc, lang).model_dump(exclude={"lang"}),
         lang=used,

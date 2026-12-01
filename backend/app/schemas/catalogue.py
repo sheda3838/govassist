@@ -6,7 +6,7 @@ The other models are API responses and mirror docs/openapi.yaml exactly.
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
 Lang = Literal["en", "si", "ta"]
 SLUG = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
@@ -79,6 +79,21 @@ class ContentDoc(_Strict):
     offices: list[OfficeDoc] = []
     questions: list[QuestionDoc] = []
     forms: list[FormDoc] = []
+    notes: dict[str, str] = {}  # note id -> text, shown on matching checklists
+
+
+class RuleDoc(_Strict):
+    """A checklist rule (GA-015): when every condition matches the citizen's answers, apply it.
+
+    Example: {"when": {"is_renewal": true}, "require_documents": ["old-passport"]}
+    A condition value may be a list, meaning "any of these".
+    """
+
+    when: dict[str, bool | str | list[str]] = Field(min_length=1)
+    require_documents: list[str] = []
+    exclude_documents: list[str] = []
+    exclude_steps: list[str] = []
+    notes: list[str] = []
 
 
 class ServiceDoc(_Strict):
@@ -89,10 +104,50 @@ class ServiceDoc(_Strict):
     apply_online_url: HttpUrl | None = None
     related: list[str] = []
     fees: list[FeeDoc] = []
-    rules: list[dict] = []  # checklist rules, used by GA-015
+    rules: list[RuleDoc] = []  # checklist rules (GA-015)
     content: dict[Lang, ContentDoc]
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    @model_validator(mode="after")
+    def _rules_reference_real_ids(self):
+        """Catch typos in rules at load time instead of silently ignoring them."""
+        if "en" not in self.content:
+            raise ValueError("content.en is required")
+        en = self.content["en"]
+        docs = {d.id for d in en.documents}
+        steps = {s.id for s in en.steps}
+        questions = {q.id: q for q in en.questions}
+        problems = []
+        for i, rule in enumerate(self.rules):
+            for qid, expected in rule.when.items():
+                q = questions.get(qid)
+                values = expected if isinstance(expected, list) else [expected]
+                if q is None:
+                    problems.append(f"rules[{i}]: unknown question '{qid}'")
+                elif q.type == "boolean" and not all(isinstance(v, bool) for v in values):
+                    problems.append(f"rules[{i}]: '{qid}' is a yes/no question, use true/false")
+                elif q.type == "choice":
+                    allowed = {o.value for o in q.options or []}
+                    problems += [
+                        f"rules[{i}]: '{v}' is not an option of '{qid}'"
+                        for v in values
+                        if v not in allowed
+                    ]
+            for field, known in (
+                ("require_documents", docs),
+                ("exclude_documents", docs),
+                ("exclude_steps", steps),
+                ("notes", set(en.notes)),
+            ):
+                problems += [
+                    f"rules[{i}].{field}: unknown id '{x}'"
+                    for x in getattr(rule, field)
+                    if x not in known
+                ]
+        if problems:
+            raise ValueError("; ".join(problems))
+        return self
 
 
 class CategoryDoc(_Strict):
@@ -163,3 +218,16 @@ class Service(ServiceSummary):
     processing_time: str | None = None
     apply_online_url: str | None = None
     related: list[str] = []
+
+
+class ChecklistRequest(_Strict):
+    answers: dict[str, bool | str]
+
+
+class Checklist(BaseModel):
+    service_slug: str
+    lang: Lang
+    documents: list[RequiredDocument]
+    steps: list[Step]
+    notes: list[str] = []
+    source_url: str
