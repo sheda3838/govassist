@@ -13,7 +13,7 @@ from pymongo import ASCENDING, IndexModel
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import CollectionInvalid
 
-SCHEMA_VERSION = 2  # 2: categories collection (GA-014)
+SCHEMA_VERSION = 3  # 2: categories (GA-014); 3: chunk fields for document search (GA-024)
 LANGS = ["en", "si", "ta"]
 
 _str = {"bsonType": "string"}
@@ -52,13 +52,16 @@ VALIDATORS: dict[str, dict] = {
     },
     "chunks": {
         "bsonType": "object",
-        "required": ["service_slug", "lang", "text", "source_url"],
+        "required": ["service_slug", "lang", "title", "text", "source_url", "hash", "embedding"],
         "properties": {
             "service_slug": _slug,
             "lang": {"enum": LANGS},
+            "title": _str,
             "text": _str,
             "source_url": _str,
-            "embedding": {"bsonType": "array"},
+            "sources": {"bsonType": "array", "items": _str},
+            "hash": _str,
+            "embedding": {"bsonType": "array", "minItems": 768, "maxItems": 768},
         },
     },
     "sessions": {
@@ -153,6 +156,39 @@ async def setup(db: AsyncDatabase) -> dict:
     return {"version": SCHEMA_VERSION, "collections": sorted(VALIDATORS)}
 
 
+VECTOR_INDEX_DEFINITION = {
+    "fields": [
+        {"type": "vector", "path": "embedding", "numDimensions": 768, "similarity": "cosine"},
+        {"type": "filter", "path": "service_slug"},
+        {"type": "filter", "path": "lang"},
+    ]
+}
+
+
+async def ensure_vector_index(db: AsyncDatabase) -> str:
+    """Create the Atlas Vector Search index for document search (GA-024).
+
+    Only for the real database: the free Atlas tier allows 3 search indexes, so tests don't create
+    them (search falls back to exact similarity there). Local MongoDB has no vector search at all.
+    """
+    from pymongo.errors import OperationFailure
+    from pymongo.operations import SearchIndexModel
+
+    from app.rag.store import VECTOR_INDEX
+
+    try:
+        names = [i["name"] async for i in await db.chunks.list_search_indexes()]
+        if VECTOR_INDEX in names:
+            return "vector index exists"
+        model = SearchIndexModel(
+            definition=VECTOR_INDEX_DEFINITION, name=VECTOR_INDEX, type="vectorSearch"
+        )
+        await db.chunks.create_search_index(model)
+        return "vector index created (takes a minute to build)"
+    except OperationFailure as e:
+        return f"vector search not available here ({e.code}); using exact search"
+
+
 async def _main() -> None:
     from app.config import settings
     from app.db import close, get_db
@@ -160,6 +196,7 @@ async def _main() -> None:
     try:
         summary = await setup(get_db())
         print(f"Database '{settings.mongodb_db}' ready: {summary}")
+        print(await ensure_vector_index(get_db()))
     finally:
         await close()
 

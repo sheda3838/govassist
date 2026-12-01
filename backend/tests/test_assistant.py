@@ -66,10 +66,6 @@ async def test_checklist_tool(use_db):
     assert bad["error"] == "Invalid answers." and bad["details"][0]["field"] == "is_renewal"
 
 
-async def test_document_search_is_honest_until_indexed():
-    assert (await tools.search_official_documents("lost passport"))["passages"] == []
-
-
 # ---------- turning agent events into an answer ----------
 
 
@@ -252,3 +248,25 @@ async def test_tool_results_are_plain_json(use_db):
         await tools.build_personal_checklist("passport", {"is_renewal": True}),
     ):
         json.dumps(result)
+
+
+async def test_slow_assistant_gives_up_at_the_deadline():
+    import asyncio
+
+    from app.agents.assistant import with_deadline
+
+    cleaned = []
+
+    async def slow():
+        try:
+            yield ("token", "Hello")
+            await asyncio.sleep(10)  # Gemini busy and retrying
+            yield ("token", "never")
+        finally:
+            cleaned.append(True)
+
+    got = []
+    with pytest.raises(TimeoutError):
+        async for item in with_deadline(slow(), asyncio.get_running_loop().time() + 0.2):
+            got.append(item)
+    assert got == [("token", "Hello")] and cleaned == [True]  # partial text kept, cleanup ran

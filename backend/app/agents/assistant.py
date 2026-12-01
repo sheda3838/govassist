@@ -5,6 +5,7 @@ then ("done", AssistantAnswer). Citations and the fallback contact come from too
 the model's text, so every source shown is a real record from our database.
 """
 
+import asyncio
 import logging
 import os
 import uuid
@@ -49,8 +50,12 @@ def collect_tool_output(event, citations: dict[str, Citation], contact: list) ->
         response = part.function_response.response if part.function_response else None
         if not isinstance(response, dict):
             continue
-        if c := response.get("citation"):
-            citations.setdefault(c["url"] + c.get("service_slug", ""), Citation(**c))
+        found = ([response["citation"]] if response.get("citation") else []) + (
+            response.get("citations") or []
+        )
+        for c in found:
+            # One entry per official page, even if several passages came from it.
+            citations.setdefault(c["url"], Citation(**c))
         if response.get("contact"):
             contact[:] = [response["contact"]]
 
@@ -76,6 +81,23 @@ def to_api_error(exc: BaseException) -> ApiError:
     if api is not None and api.code == 429:
         return ApiError(429, "rate_limited", "Too many questions. Please try again soon.")
     return ApiError(503, "upstream_unavailable", "The assistant is unavailable right now.")
+
+
+async def with_deadline(events: AsyncIterator, deadline: float) -> AsyncIterator:
+    """Pass events through, raising TimeoutError once the loop clock passes `deadline`."""
+    loop = asyncio.get_running_loop()
+    try:
+        while True:
+            remaining = deadline - loop.time()
+            if remaining <= 0:
+                raise TimeoutError
+            try:
+                item = await asyncio.wait_for(anext(events), timeout=remaining)
+            except StopAsyncIteration:
+                return
+            yield item
+    finally:
+        await events.aclose()  # runs the inner generator's cleanup (session, context)
 
 
 def is_overloaded(exc: BaseException) -> bool:
@@ -106,15 +128,24 @@ class GeminiAssistant:
     async def ask(self, question: AssistantQuestion, db) -> AsyncIterator[StreamEvent]:
         if not settings.gemini_api_key.get_secret_value():
             raise ApiError(503, "upstream_unavailable", "The assistant is not configured.")
+        deadline = asyncio.get_running_loop().time() + settings.assistant_timeout_seconds
         for attempt, runner in enumerate(self.runners):
             sent_text = False
             try:
-                async for kind, value in self._run(runner, question, db):
+                async for kind, value in with_deadline(self._run(runner, question, db), deadline):
                     sent_text = sent_text or kind == "token"
                     yield (kind, value)
                 return
             except ApiError:
                 raise
+            except TimeoutError as e:
+                # A citizen should never wait minutes: Gemini's client retries quietly when busy.
+                log.warning("assistant timed out after %ss", settings.assistant_timeout_seconds)
+                raise ApiError(
+                    503,
+                    "upstream_unavailable",
+                    "The assistant is busy right now. Please try again.",
+                ) from e
             except Exception as e:
                 last_runner = attempt == len(self.runners) - 1
                 if sent_text or last_runner or not is_overloaded(e):
