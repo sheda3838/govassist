@@ -13,14 +13,26 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app import catalogue, checklist
 from app.db import get_db
+from app.rag import store as rag_store
+from app.rag.embeddings import Embedder, get_embedder
 
 current_db: ContextVar[AsyncDatabase | None] = ContextVar("current_db", default=None)
 current_lang: ContextVar[str] = ContextVar("current_lang", default="en")
+current_embedder: ContextVar[Embedder | None] = ContextVar("current_embedder", default=None)
+
+SEARCH_K = 5
+# Passages scoring below this are treated as "not found" (scale 0-1). Tuned on 2 Dec with real
+# Gemini embeddings: relevant questions scored 0.838-0.884, unrelated ones at most 0.813.
+MIN_SCORE = 0.825
 
 
 def _db() -> AsyncDatabase:
     db = current_db.get()
     return db if db is not None else get_db()  # pymongo databases can't be used with `or`
+
+
+def _embedder() -> Embedder:
+    return current_embedder.get() or get_embedder()
 
 
 def _citation(doc: dict, name: str) -> dict:
@@ -108,9 +120,27 @@ async def search_official_documents(query: str, service_slug: str = "") -> dict:
     Returns:
         Relevant passages with their official source, or no passages if nothing reliable exists.
     """
-    # GA-024 plugs Atlas Vector Search + Gemini embeddings in here. Until then the agent is told
-    # honestly that no passages exist, so it falls back instead of guessing.
-    return {"passages": [], "note": "Official document search is not available yet."}
+    vector = await _embedder().embed_query(query)
+    hits = await rag_store.search(_db(), vector, k=SEARCH_K, service_slug=service_slug or None)
+    relevant = [h for h in hits if h["score"] >= MIN_SCORE]
+    if not relevant:
+        return {"passages": [], "note": "No official passage matches this question."}
+    return {
+        "passages": [
+            {"title": h["title"], "text": h["text"], "source_url": h["source_url"]}
+            for h in relevant
+        ],
+        # Every passage the agent saw is a source; the API shows these, never model-written links.
+        "citations": [
+            {
+                "title": h["title"],
+                "url": h["source_url"],
+                "service_slug": h["service_slug"],
+                "snippet": h["text"][:200],
+            }
+            for h in relevant
+        ],
+    }
 
 
 ALL_TOOLS = [

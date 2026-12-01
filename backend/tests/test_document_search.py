@@ -1,0 +1,108 @@
+"""Official document search tests (GA-024).
+
+Uses tests/fixtures/raw/passport.md and an offline word-hashing embedder, so CI never calls Gemini.
+Search runs on the exact-similarity fallback (no Atlas vector index in test databases).
+"""
+
+import pytest
+
+from app.agents import tools
+from app.agents.assistant import collect_tool_output
+from app.index_documents import index_all
+from app.rag.chunking import chunk_markdown
+from app.rag.embeddings import HashingEmbedder
+from app.rag.store import search
+from tests.conftest import FIXTURES
+
+RAW = FIXTURES / "raw"
+
+
+def chunks():
+    return chunk_markdown((RAW / "passport.md").read_text(encoding="utf-8"), "passport")
+
+
+# ---------- chunking ----------
+
+
+def test_only_confirmed_and_cited_facts_are_indexed():
+    texts = [c.text for c in chunks()]
+    assert any("Lost passport" in t for t in texts)
+    assert any("10,000" in t for t in texts)
+    joined = " ".join(texts)
+    assert "mission site" not in joined  # cites only an unconfirmed source
+    assert "Conflict" not in joined  # internal note
+    assert "Internal note" not in joined  # "Suggested ..." section is for the data team
+    assert "without any source" not in joined  # nothing to cite
+
+
+def test_chunks_carry_context_and_official_source():
+    by_text = {c.text: c for c in chunks()}
+    lost = next(c for t, c in by_text.items() if "Lost passport" in t)
+    assert lost.title == "Passport: Documents"
+    assert lost.text.startswith("Documents. Special cases: Lost passport")
+    assert "(not in the MVP" not in lost.text  # internal remark stripped from the lead-in
+    assert lost.source_url == "https://example.gov.lk/fees"
+    fee = next(c for t, c in by_text.items() if "10,000" in t)
+    assert "Source" not in fee.text and "Fee id" not in fee.text  # internal columns dropped
+    assert "[F]" not in fee.text
+
+
+# ---------- indexing + search ----------
+
+
+@pytest.fixture
+async def indexed(db):
+    embedder = HashingEmbedder()
+    result = await index_all(db, embedder, ["passport"], RAW)
+    assert result["passport"].startswith("indexed")
+    return db, embedder
+
+
+async def test_reindexing_unchanged_data_is_skipped(indexed):
+    db, embedder = indexed
+    again = await index_all(db, embedder, ["passport"], RAW)
+    assert again["passport"].startswith("unchanged")
+    assert await db.chunks.count_documents({}) == len(chunks())
+
+
+async def test_missing_raw_file_is_reported(indexed):
+    db, embedder = indexed
+    assert (await index_all(db, embedder, ["nic"], RAW))["nic"] == "no raw file"
+
+
+async def test_search_finds_the_right_passage(indexed):
+    db, embedder = indexed
+    hits = await search(db, await embedder.embed_query("I lost my passport, police complaint?"))
+    assert "Lost passport" in hits[0]["text"]
+    assert 0 <= hits[-1]["score"] <= hits[0]["score"] <= 1
+    assert "embedding" not in hits[0]
+
+
+async def test_search_can_be_limited_to_a_service(indexed):
+    db, embedder = indexed
+    assert await search(db, await embedder.embed_query("passport"), service_slug="nic") == []
+
+
+async def test_tool_returns_passages_with_citations(indexed, monkeypatch):
+    db, embedder = indexed
+    db_token, emb_token = tools.current_db.set(db), tools.current_embedder.set(embedder)
+    monkeypatch.setattr(tools, "MIN_SCORE", 0.55)
+    try:
+        result = await tools.search_official_documents("born abroad birth certificate")
+        none = await tools.search_official_documents("zzz qqq xxx")
+    finally:
+        tools.current_db.reset(db_token)
+        tools.current_embedder.reset(emb_token)
+    assert "Born abroad" in result["passages"][0]["text"]
+    assert result["citations"][0]["url"] == "https://example.gov.lk/fees"
+    assert none["passages"] == [] and "citations" not in none  # nothing relevant: no sources
+
+    # The API turns these into one citation per official page.
+    found, contact = {}, []
+    event = type("E", (), {})()
+    from google.genai import types
+
+    part = types.Part(function_response=types.FunctionResponse(name="t", response=result))
+    event.content = types.Content(role="user", parts=[part])
+    collect_tool_output(event, found, contact)
+    assert list(found) == ["https://example.gov.lk/fees"]

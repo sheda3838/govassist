@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.8-flash"
     # Used when the main model is overloaded; empty disables the retry.
     gemini_fallback_model: str = "gemini-3.5-flash"
+    gemini_embedding_model: str = "gemini-embedding-2"
+    embedding_dims: int = 768
+    # Give up on a question after this long rather than leave the citizen waiting.
+    assistant_timeout_seconds: int = 60
     automation_key: SecretStr = SecretStr("")
 
 
