@@ -10,6 +10,7 @@ here is the record. Services and slugs are defined in [docs/services.md](../../d
 | nic | FAQ | https://drp.gov.lk/en/faq.php | page | en | | |
 | birth-certificate | Obtaining certified copies | https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations | page | en | | Fee on page may be outdated |
 | birth-certificate | eBMD online requests | https://rgd.gov.lk/web/index.php/en/e-services/e-bmd | page | en | | |
-| driving-licence | Department of Motor Traffic | https://dmt.gov.lk/ | page | en | | Open in a browser; blocks bots |
+| driving-licence | New driving licence | https://dmt.gov.lk/index.php?Itemid=164&id=48&lang=en&option=com_content&view=article | page | en | | Blocks automated downloads; save from a browser |
+| driving-licence | Driving licence section | https://dmt.gov.lk/index.php?Itemid=129&id=12&lang=en&option=com_content&view=category | page | en | | |
 | police-clearance | Obtaining police clearance certificates | https://www.police.lk/?p=21493 | page | en | | |
 | police-clearance | Instructions (English) | https://www.police.lk/wp-content/uploads/2024/04/Instruction-English.pdf | pdf | en | | |

@@ -33,8 +33,18 @@ Yes, passport is one of them, so the examples in `docs/openapi.yaml` stay valid.
 | `passport` | Passports page: https://www.immigration.gov.lk/pages_e.php?id=7 · Online travel document instructions (local applicants): https://immigration.gov.lk/content/files/guidelines/ |
 | `nic` | Forms and guidelines: https://drp.gov.lk/en/downloads.php · FAQ: https://drp.gov.lk/en/faq.php |
 | `birth-certificate` | Certified copies: https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations · eBMD online requests: https://rgd.gov.lk/web/index.php/en/e-services/e-bmd |
-| `driving-licence` | https://dmt.gov.lk/ (the site blocks automated fetching; open it in a browser) |
+| `driving-licence` | New driving licence: https://dmt.gov.lk/index.php?Itemid=164&id=48&lang=en&option=com_content&view=article · Driving licence section: https://dmt.gov.lk/index.php?Itemid=129&id=12&lang=en&option=com_content&view=category (the site blocks automated downloads; save pages from a browser) |
 | `police-clearance` | Notice: https://www.police.lk/?p=21493 · Instructions PDF: https://www.police.lk/wp-content/uploads/2024/04/Instruction-English.pdf |
+
+## How the services connect
+
+| Service | Needs from the others |
+|---|---|
+| `nic` | Birth certificate |
+| `passport` | NIC, birth certificate (and previous passport when renewing) |
+| `driving-licence` | Birth certificate, NIC (or passport with NIC number), medical certificate from the National Transport Medical Institution; learner permit from 17, practical test from 18 |
+| `police-clearance` | NIC or passport |
+| `birth-certificate` | Nothing (certificate number and date of registration make it cheaper and faster) |
 
 ## Open points
 
