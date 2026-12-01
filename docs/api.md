@@ -33,17 +33,22 @@ Useful Prism tricks:
 | POST | `/api/sessions` | Anonymous session token | GA-016 |
 | GET/POST | `/api/applications` | List / save tracked applications 🔒 | GA-017 |
 | GET/PATCH/DELETE | `/api/applications/{id}` | Read / tick off / remove 🔒 | GA-017 |
-| POST | `/api/assistant/ask` | Cited answer (JSON or SSE stream) | GA-025, GA-027 |
+| POST/DELETE | `/api/applications/{id}/reminders[/{reminder_id}]` | Add / cancel reminders on a journey 🔒 | GA-046, GA-045 |
+| GET | `/api/automation/reminders/due` | Due reminders for n8n 🔑 | GA-047 |
+| POST | `/api/automation/reminders/{id}/sent` | Mark reminder emailed 🔑 | GA-047 |
+| POST | `/api/assistant/ask` | Cited answer from the ADK agents on Gemini (JSON or SSE stream) | GA-042, GA-027 |
 
 🔒 = needs `Authorization: Bearer <token>` from `POST /api/sessions`.
+🔑 = needs the `X-Automation-Key` header (n8n only, never the browser).
 
 ## Rules everyone follows
 
 - **Language:** `?lang=en|si|ta`. Responses echo the language actually used.
 - **Errors:** always `{ "error": { "code", "message", "details?" } }`. Show `message` to users.
 - **Streaming chat:** send `Accept: text/event-stream`; events are `token`, `citations`, `done`, `error`.
+- **Checklist ticks:** store step and document **ids**, never positions (`order` changes between lists).
 - **Fallback answers:** when `fallback` is `true`, show the answer with the official office contact,
-  not as a confident answer.
+  not as a confident answer. `contact` holds the office to show.
 
 ## Changing the contract
 

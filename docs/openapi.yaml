@@ -33,8 +33,12 @@ tags:
     description: Anonymous sessions (GA-016)
   - name: applications
     description: Track progress on an application (GA-017)
+  - name: reminders
+    description: Reminders on saved journeys (GA-046)
+  - name: automation
+    description: Endpoints for the n8n reminder workflow (GA-047)
   - name: assistant
-    description: Cited answers to citizen questions (GA-025, GA-027)
+    description: Cited answers from the ADK agents on Gemini (GA-025, GA-042, GA-043)
   - name: forms
     description: Field-by-field form guidance (GA-028)
 
@@ -145,9 +149,12 @@ paths:
                   - { id: birth-cert, name: Birth certificate, description: Original., required: true }
                   - { id: old-passport, name: Previous passport, description: Only when renewing., required: false }
                 steps:
-                  - { order: 1, title: Get a photo from an approved studio, detail: The studio uploads it online and gives you a reference number. }
-                  - { order: 2, title: Fill in the application form, detail: Use the online form and print the summary. }
-                  - { order: 3, title: Visit the office with your documents, detail: Bring originals of every required document. }
+                  - { id: photo, order: 1, title: Get a photo from an approved studio, detail: The studio uploads it online and gives you a reference number. }
+                  - { id: fill-form, order: 2, title: Fill in the application form, detail: Use the online form and print the summary. }
+                  - { id: visit-office, order: 3, title: Visit the office with your documents, detail: Bring originals of every required document. }
+                processing_time: "Normal service about 2 weeks; one-day service same day"
+                apply_online_url: https://www.immigration.gov.lk/
+                related: [nic, birth-certificate]
                 offices:
                   - name: Head Office, Battaramulla
                     address: Suhurupaya, Sri Subhuthipura Road, Battaramulla
@@ -199,8 +206,9 @@ paths:
                   - { id: nic, name: National Identity Card, description: Original and a photocopy., required: true }
                   - { id: old-passport, name: Previous passport, description: Bring it because you are renewing., required: true }
                 steps:
-                  - { order: 1, title: Get a photo from an approved studio, detail: The studio uploads it online. }
-                  - { order: 2, title: Visit the office with your documents, detail: Bring originals. }
+                  # Personalised lists renumber `order`, but `id` never changes, so ticks stay on the right step.
+                  - { id: photo, order: 1, title: Get a photo from an approved studio, detail: The studio uploads it online. }
+                  - { id: visit-office, order: 2, title: Visit the office with your documents, detail: Bring originals. }
                 notes:
                   - Renewals can use the one-day service if you need the passport urgently.
                 source_url: https://www.immigration.gov.lk/
@@ -319,8 +327,15 @@ paths:
                 service_slug: passport
                 answers: { is_renewal: true, age_group: adult }
                 completed_documents: [nic]
-                completed_steps: [1]
+                completed_steps: [photo]
                 status: in_progress
+                notify_email: citizen@example.com
+                reminders:
+                  - id: 0b9e5c1a-7d2f-4e8a-9c3b-1f2e3d4c5b6a
+                    kind: appointment
+                    title: Passport office appointment, Battaramulla
+                    due_at: "2026-12-08T03:30:00Z"
+                    status: scheduled
                 created_at: "2026-12-01T09:30:00Z"
                 updated_at: "2026-12-02T11:05:00Z"
         "401": { $ref: "#/components/responses/Unauthorized" }
@@ -338,7 +353,7 @@ paths:
             schema: { $ref: "#/components/schemas/ApplicationUpdate" }
             example:
               completed_documents: [nic, old-passport]
-              completed_steps: [1, 2]
+              completed_steps: [photo, fill-form]
       responses:
         "200":
           description: Updated application
@@ -358,6 +373,112 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /api/applications/{application_id}/reminders:
+    parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [reminders]
+      operationId: createReminder
+      summary: Add a reminder to a saved journey
+      description: |
+        Reminders are only emailed when the application has a `notify_email`
+        (given with the citizen's consent). They are reminders, not real application tracking.
+      security: [{ SessionToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReminderCreate" }
+            example:
+              kind: pending_document
+              title: Get your birth certificate copy
+              due_at: "2026-12-05T03:30:00Z"
+      responses:
+        "201":
+          description: Reminder created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reminder" }
+              example:
+                id: 7c2d9e4f-1a3b-4c5d-8e6f-9a0b1c2d3e4f
+                kind: pending_document
+                title: Get your birth certificate copy
+                due_at: "2026-12-05T03:30:00Z"
+                status: scheduled
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/applications/{application_id}/reminders/{reminder_id}:
+    parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: reminder_id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      tags: [reminders]
+      operationId: deleteReminder
+      summary: Cancel a reminder
+      security: [{ SessionToken: [] }]
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/automation/reminders/due:
+    get:
+      tags: [automation]
+      operationId: listDueReminders
+      summary: Reminders due now (called by the n8n workflow)
+      description: Returns scheduled reminders with `due_at` up to now whose application has a `notify_email`.
+      security: [{ AutomationKey: [] }]
+      responses:
+        "200":
+          description: Due reminders with what the email needs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/DueReminder" }
+              example:
+                items:
+                  - reminder_id: 7c2d9e4f-1a3b-4c5d-8e6f-9a0b1c2d3e4f
+                    application_id: 6f1c2b8e-2a4d-4c1e-9b7a-3d5e8f0a1b2c
+                    email: citizen@example.com
+                    service_name: Apply for a passport
+                    title: Get your birth certificate copy
+                    due_at: "2026-12-05T03:30:00Z"
+                    pending_steps: [Visit the office with your documents]
+                    link: https://www.immigration.gov.lk/
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/automation/reminders/{reminder_id}/sent:
+    post:
+      tags: [automation]
+      operationId: markReminderSent
+      summary: Mark a reminder as sent so it is not emailed twice
+      security: [{ AutomationKey: [] }]
+      parameters:
+        - name: reminder_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Marked as sent }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/assistant/ask:
     post:
       tags: [assistant]
@@ -373,16 +494,11 @@ paths:
           - `event: done` — `data: AssistantAnswer` (the complete final answer)
           - `event: error` — `data: Error` (stream then closes)
 
-        When the assistant is unsure or the question is out of scope, `fallback` is `true`
-        and `answer` points the citizen to the official office (GA-026).
+        When the assistant is unsure or the question is out of scope, `fallback` is `true`,
+        `answer` points the citizen to the official office and `contact` holds that office (GA-026).
         A session token is optional; when sent, `history` may be used for follow-ups.
-      parameters:
-        - name: Accept
-          in: header
-          schema:
-            type: string
-            enum: [application/json, text/event-stream]
-            default: application/json
+
+        Powered by a Google ADK orchestrator agent on Gemini with specialist agents (GA-042, GA-043).
       security:
         - {}
         - SessionToken: []
@@ -424,7 +540,7 @@ paths:
                 data: {"citations": [{"title": "Passport renewal", "url": "https://www.immigration.gov.lk/"}]}
 
                 event: done
-                data: {"answer": "To renew your passport, ...", "lang": "en", "fallback": false, "citations": []}
+                data: {"answer": "To renew your passport, ...", "lang": "en", "fallback": false, "citations": [{"title": "Passport renewal", "url": "https://www.immigration.gov.lk/"}]}
         "422": { $ref: "#/components/responses/ValidationError" }
         "429": { $ref: "#/components/responses/RateLimited" }
         "503":
@@ -439,6 +555,11 @@ components:
       type: http
       scheme: bearer
       description: Token from `POST /api/sessions`.
+    AutomationKey:
+      type: apiKey
+      in: header
+      name: X-Automation-Key
+      description: Shared secret (`AUTOMATION_KEY` in .env) used only by the n8n workflow.
 
   parameters:
     Lang:
@@ -575,9 +696,12 @@ components:
 
     Step:
       type: object
-      required: [order, title]
+      required: [id, order, title]
       properties:
-        order: { type: integer, minimum: 1 }
+        id:
+          description: Stable identifier; never changes when a personalised list renumbers `order`
+          $ref: "#/components/schemas/Slug"
+        order: { type: integer, minimum: 1, description: Display position in this list }
         title: { type: string }
         detail: { type: string }
 
@@ -631,6 +755,12 @@ components:
             forms: { type: array, items: { $ref: "#/components/schemas/FormRef" } }
             source_url: { type: string, format: uri, description: Official page this data came from }
             last_verified: { type: string, format: date }
+            processing_time: { type: string, description: "Optional, e.g. \"10–12 weeks\"" }
+            apply_online_url: { type: string, format: uri, description: Optional official e-service link }
+            related:
+              type: array
+              description: Slugs of services this one depends on or links to (cross-service links)
+              items: { $ref: "#/components/schemas/Slug" }
 
     Answers:
       type: object
@@ -689,12 +819,18 @@ components:
       type: string
       enum: [not_started, in_progress, submitted, completed]
 
+    NotifyEmail:
+      type: [string, "null"]
+      format: email
+      description: Optional, only with the citizen's consent; used for reminder emails. `null` removes it.
+
     ApplicationCreate:
       type: object
       required: [service_slug]
       properties:
         service_slug: { $ref: "#/components/schemas/Slug" }
         answers: { $ref: "#/components/schemas/Answers" }
+        notify_email: { $ref: "#/components/schemas/NotifyEmail" }
 
     ApplicationUpdate:
       type: object
@@ -702,21 +838,60 @@ components:
       properties:
         answers: { $ref: "#/components/schemas/Answers" }
         completed_documents: { type: array, items: { $ref: "#/components/schemas/Slug" } }
-        completed_steps: { type: array, items: { type: integer, minimum: 1 } }
+        completed_steps:
+          type: array
+          description: Step ids (not positions)
+          items: { $ref: "#/components/schemas/Slug" }
         status: { $ref: "#/components/schemas/ApplicationStatus" }
+        notify_email: { $ref: "#/components/schemas/NotifyEmail" }
 
     Application:
       type: object
-      required: [id, service_slug, answers, completed_documents, completed_steps, status, created_at, updated_at]
+      required: [id, service_slug, answers, completed_documents, completed_steps, status, reminders, created_at, updated_at]
       properties:
         id: { type: string, format: uuid }
         service_slug: { $ref: "#/components/schemas/Slug" }
         answers: { $ref: "#/components/schemas/Answers" }
         completed_documents: { type: array, items: { $ref: "#/components/schemas/Slug" } }
-        completed_steps: { type: array, items: { type: integer, minimum: 1 } }
+        completed_steps:
+          type: array
+          description: Step ids (not positions)
+          items: { $ref: "#/components/schemas/Slug" }
         status: { $ref: "#/components/schemas/ApplicationStatus" }
+        notify_email: { $ref: "#/components/schemas/NotifyEmail" }
+        reminders: { type: array, items: { $ref: "#/components/schemas/Reminder" } }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+
+    ReminderCreate:
+      type: object
+      required: [kind, title, due_at]
+      properties:
+        kind: { type: string, enum: [appointment, pending_document, pending_step, custom] }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        due_at: { type: string, format: date-time }
+
+    Reminder:
+      allOf:
+        - $ref: "#/components/schemas/ReminderCreate"
+        - type: object
+          required: [id, status]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [scheduled, sent, cancelled] }
+
+    DueReminder:
+      type: object
+      required: [reminder_id, application_id, email, service_name, title, due_at]
+      properties:
+        reminder_id: { type: string, format: uuid }
+        application_id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        service_name: { type: string }
+        title: { type: string }
+        due_at: { type: string, format: date-time }
+        pending_steps: { type: array, items: { type: string } }
+        link: { type: string, format: uri }
 
     ChatTurn:
       type: object
@@ -752,6 +927,11 @@ components:
     AssistantAnswer:
       type: object
       required: [answer, lang, fallback, citations]
+      # A confident answer must cite at least one official source.
+      if:
+        properties: { fallback: { const: false } }
+      then:
+        properties: { citations: { minItems: 1 } }
       properties:
         answer: { type: string }
         lang: { $ref: "#/components/schemas/Lang" }
@@ -766,3 +946,6 @@ components:
           type: array
           maxItems: 3
           items: { type: string }
+        contact:
+          description: Official office to contact; present when `fallback` is true
+          $ref: "#/components/schemas/Office"
