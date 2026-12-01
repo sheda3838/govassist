@@ -1,11 +1,27 @@
+from pathlib import Path
+
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = BACKEND_DIR.parent
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # .env lives at the repo root; a backend/.env (if any) overrides it.
+    model_config = SettingsConfigDict(
+        env_file=(REPO_ROOT / ".env", BACKEND_DIR / ".env"),
+        extra="ignore",
+    )
 
     app_name: str = "GovAssist API"
     cors_origins: str = "http://localhost:3000"
+
+    # SecretStr keeps credentials out of logs and tracebacks.
+    mongodb_uri: SecretStr = SecretStr("mongodb://localhost:27017")
+    mongodb_db: str = "govassist"
+    gemini_api_key: SecretStr = SecretStr("")
+    automation_key: SecretStr = SecretStr("")
 
 
 settings = Settings()
