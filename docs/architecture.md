@@ -1,20 +1,91 @@
-# Architecture (draft — finalised in GA-005)
+# Architecture (GA-005)
 
+GovAssist helps Sri Lankan citizens understand and complete government services, with answers
+grounded in official sources. Track: **Government Digitalisation** (AI Kasthiram, DevFest Sri Lanka 2026).
+Competition rule: a **Google AI product must be at the core**, so the assistant runs on
+**Gemini** with **Google ADK** agents.
+
+## System overview
+
+```mermaid
+flowchart LR
+  user([Citizen<br/>EN / SI / TA])
+
+  subgraph FE[Frontend · Next.js · Murad]
+    chat[Chat - home screen]
+    browse[Search and service detail]
+    dash[My journeys dashboard]
+  end
+
+  subgraph BE[Backend · FastAPI · Zaid]
+    api[REST API<br/>docs/openapi.yaml]
+    checklist[Checklist engine]
+    subgraph ADK[Google ADK agents · Gemini]
+      orch[Orchestrator agent]
+      pass[Passport specialist]
+      more[Other specialists<br/>if time allows]
+    end
+    tools[Shared tools:<br/>retrieve · checklist · official links]
+  end
+
+  subgraph DB[MongoDB Atlas]
+    svc[(services)]
+    chunks[(chunks + embeddings<br/>Atlas Vector Search)]
+    apps[(sessions · applications · reminders)]
+  end
+
+  gemini[[Gemini API<br/>answers + embeddings]]
+  n8n[[n8n Cloud<br/>reminder workflow]]
+  mail([Citizen email])
+
+  user --> FE
+  FE -- JSON / SSE --> api
+  api --> checklist --> svc
+  api --> orch --> pass & more
+  orch & pass & more --> tools
+  tools --> chunks & svc
+  orch & pass & more --> gemini
+  api --> apps
+  n8n -- X-Automation-Key --> api
+  n8n --> mail
 ```
- Next.js frontend (Vercel)  ──HTTP/JSON──▶  FastAPI backend (Railway/Render)
-   EN / SI / TA UI                           ├─ catalogue + checklist + status APIs
-                                             ├─ assistant (RAG over official guides, cited)
-                                             └─ PostgreSQL + pgvector
-```
+
+## How a question is answered (RAG)
+
+1. **Ingest (GA-011, GA-024):** official guides → cleaned text → chunks → Gemini embeddings →
+   stored in MongoDB with `service_slug`, `source_url` and `last_verified`.
+2. **Ask (GA-042):** the orchestrator agent works out which service the citizen means and asks
+   follow-up questions (e.g. renewal? age?).
+3. **Delegate (GA-043):** the specialist uses the shared tools: vector search for the most
+   relevant official chunks, the checklist engine for personalised documents and steps.
+4. **Answer (GA-025):** Gemini answers **only from the retrieved chunks** and cites them.
+   If nothing reliable is found, it returns `fallback: true` with the official office (GA-026).
+5. **Stream:** tokens go to the chat over Server-Sent Events, then citations, then the final answer.
+
+## Decisions
 
 | Decision | Choice | Reason |
 |---|---|---|
 | Repo | Monorepo: `backend/`, `frontend/`, `data/`, `docs/` | One CI, one place for the contract |
-| Backend | Python 3.12, FastAPI | OpenAPI out of the box; Python suits the AI pipeline |
-| Frontend | Next.js + TypeScript + Tailwind | Fast to build, good i18n support |
-| Data store | PostgreSQL + pgvector | Structured data and embeddings in one database |
-| Contract | `docs/openapi.yaml` (GA-009), guide in `docs/api.md` | Lets frontend build against mocks in parallel |
+| Backend | Python 3.12, FastAPI | OpenAPI out of the box; Google ADK's main SDK is Python |
+| Frontend | Next.js + TypeScript + Tailwind, Node 22 | Fast to build, good i18n support |
+| **AI model** | **Gemini API** (Google AI Studio key) | **Required:** Google AI product at the core; handles Sinhala and Tamil |
+| **Agents** | **Google ADK**: orchestrator + passport specialist (more if time allows) | From the concept doc; specialists share tools instead of copying data |
+| Embeddings | Gemini embedding model | Same provider; multilingual |
+| Database | **MongoDB Atlas** (free M0, cloud) | Service data is document-shaped; no local install or Docker |
+| Vector search | Atlas Vector Search | Embeddings live next to the data; free tier |
+| Automation | **n8n Cloud** (free trial) calling `/api/automation/*` | Concept doc asks for at least one automation; no self-hosting |
+| Contract | `docs/openapi.yaml`, guide in `docs/api.md` | Frontend builds against mocks in parallel |
 | Languages | `?lang=en\|si\|ta` query parameter | Simple, cacheable, one URL scheme |
-| Chat | Server-Sent Events streaming (plain JSON also supported) | Answers feel fast |
-| Auth (MVP) | Anonymous bearer session tokens | Sign-in is optional per GA-016 |
+| Chat transport | Server-Sent Events (plain JSON also supported) | Answers feel fast |
+| Auth (MVP) | Anonymous bearer session tokens | No accounts needed; sign-in optional (GA-016) |
 | Errors | One `Error` shape for every endpoint | Frontend handles errors one way |
+| Hosting | Optional (demo video is enough); Vercel + Render/Railway if time allows | Competition rule: hosting not required |
+
+## Safety rules (from the concept doc)
+
+- Answers come from official sources only, always cited, with a `last_verified` date.
+- No invented requirements: unsure or out of scope → fallback to the official office.
+- Collect as little personal data as possible; email only with consent, for reminders.
+- Reminders are reminders. We **never** claim to track a real government application.
+- Never submit applications, make payments or change official records.
