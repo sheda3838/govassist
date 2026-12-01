@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import db
-from app.api import health
+from app.api import catalogue, errors, health
 from app.config import settings
 
 
@@ -25,4 +25,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+errors.register(app)
 app.include_router(health.router, prefix="/api")
+app.include_router(catalogue.router, prefix="/api")

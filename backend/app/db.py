@@ -32,5 +32,10 @@ async def close() -> None:
 
 
 def get_db(name: str | None = None) -> AsyncDatabase:
-    """FastAPI dependency / helper returning the app database."""
+    """Helper returning the app database (or another database by name)."""
     return connect()[name or settings.mongodb_db]
+
+
+def database() -> AsyncDatabase:
+    """FastAPI dependency. Tests override it to use a temporary database."""
+    return get_db()

@@ -13,7 +13,7 @@ from pymongo import ASCENDING, IndexModel
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import CollectionInvalid
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2  # 2: categories collection (GA-014)
 LANGS = ["en", "si", "ta"]
 
 _str = {"bsonType": "string"}
@@ -40,6 +40,14 @@ VALIDATORS: dict[str, dict] = {
                     for lang in LANGS
                 },
             },
+        },
+    },
+    "categories": {
+        "bsonType": "object",
+        "required": ["_id", "names"],
+        "properties": {
+            "_id": _slug,
+            "names": {"bsonType": "object", "required": ["en"]},
         },
     },
     "chunks": {
@@ -134,7 +142,8 @@ async def setup(db: AsyncDatabase) -> dict:
                 await db.create_collection(name, **options)
             except CollectionInvalid:  # created concurrently by another process
                 await db.command({"collMod": name, **options})
-        await db[name].create_indexes(INDEXES.get(name, []))
+        if INDEXES.get(name):  # MongoDB rejects an empty index list
+            await db[name].create_indexes(INDEXES[name])
 
     await db["meta"].update_one(
         {"_id": "schema"},

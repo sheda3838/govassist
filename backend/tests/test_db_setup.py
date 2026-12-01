@@ -10,27 +10,11 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from bson import ObjectId
-from pymongo import AsyncMongoClient
-from pymongo.errors import DuplicateKeyError, PyMongoError, WriteError
+from pymongo.errors import DuplicateKeyError, WriteError
 
-from app.config import settings
 from app.db_setup import SCHEMA_VERSION, setup
 
-
-@pytest.fixture
-async def db():
-    client = AsyncMongoClient(
-        settings.mongodb_uri.get_secret_value(), serverSelectionTimeoutMS=5000, tz_aware=True
-    )
-    try:
-        await client.admin.command("ping")
-    except PyMongoError:
-        await client.close()
-        pytest.skip("MongoDB not reachable (set MONGODB_URI)")
-    name = f"govassist_test_{uuid.uuid4().hex[:8]}"
-    yield client[name]
-    await client.drop_database(name)
-    await client.close()
+# The `db` fixture (temporary database) lives in conftest.py.
 
 
 def _application(**overrides) -> dict:
