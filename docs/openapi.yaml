@@ -152,7 +152,7 @@ paths:
                   - { id: photo, order: 1, title: Get a photo from an approved studio, detail: The studio uploads it online and gives you a reference number. }
                   - { id: fill-form, order: 2, title: Fill in the application form, detail: Use the online form and print the summary. }
                   - { id: visit-office, order: 3, title: Visit the office with your documents, detail: Bring originals of every required document. }
-                processing_time: "Normal service about 2 weeks; one-day service same day"
+                processing_time: "Normal: about 30 working days. One-day service: same day."
                 apply_online_url: https://www.immigration.gov.lk/
                 related: [nic, birth-certificate]
                 offices:

@@ -1,0 +1,6 @@
+[
+  { "_id": "identity", "names": { "en": "Identity and travel" } },
+  { "_id": "civil-registration", "names": { "en": "Births, marriages and deaths" } },
+  { "_id": "vehicles", "names": { "en": "Vehicles and driving" } },
+  { "_id": "police", "names": { "en": "Police" } }
+]
