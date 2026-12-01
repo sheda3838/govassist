@@ -7,6 +7,7 @@ fields code relies on; the shapes below are the full convention.
 | Collection | `_id` | Holds | Written by |
 |---|---|---|---|
 | `services` | slug (`passport`) | One document per service, all languages | GA-011 loader |
+| `categories` | slug (`identity`) | Category names per language | GA-011 loader |
 | `chunks` | ObjectId | Text chunks of official sources + Gemini embedding | GA-024 indexer |
 | `sessions` | ObjectId | Anonymous sessions (token **hash** only), auto-deleted at `expires_at` | GA-016 |
 | `applications` | UUID string | Saved journeys: answers, ticked ids, reminders | GA-017, GA-046 |
@@ -32,8 +33,9 @@ Language-neutral fields at the top, translatable text under `content.<lang>`. Th
       "summary": "…",
       "agency": "Department of Immigration and Emigration",
       "processing_time": "…",
+      "keywords": ["travel document"],               // extra search words
       "fees": { "normal": "Normal service" },          // labels keyed by fee id
-      "documents": [{ "id": "nic", "name": "…", "description": "…" }],
+      "documents": [{ "id": "nic", "name": "…", "description": "…", "required": true }],
       "steps": [{ "id": "photo", "title": "…", "detail": "…" }],
       "offices": [{ "name": "…", "address": "…", "hours": "…", "phone": "…" }],
       "questions": [{ "id": "is_renewal", "text": "…", "type": "boolean" }],
@@ -51,6 +53,19 @@ Language-neutral fields at the top, translatable text under `content.<lang>`. Th
 
 **Ids are stable** (`documents[].id`, `steps[].id`, `fees[].id`) and identical across languages, so
 ticks and rules never depend on position or language.
+
+## Loading data (GA-011)
+
+Put files in `data/structured/`: `categories.json` (a list of `{ "_id", "names": { "en", "si"?, "ta"? } }`) and
+`services/<slug>.json` (one service per file, shape above). Then:
+
+```bash
+cd backend && python -m app.load_services
+```
+
+Every file is validated first (unknown fields, missing ids, unknown categories or related services);
+if anything is wrong nothing is loaded and each problem is listed. Steps get their `order` from their
+position in the list; `id`s never change.
 
 ## `applications`
 

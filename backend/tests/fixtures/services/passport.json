@@ -1,0 +1,40 @@
+{
+  "_id": "passport",
+  "category": "identity",
+  "source_url": "https://www.immigration.gov.lk/",
+  "last_verified": "2026-12-01",
+  "apply_online_url": "https://www.immigration.gov.lk/",
+  "related": ["nic"],
+  "fees": [
+    { "id": "normal", "amount": 10000, "currency": "LKR" },
+    { "id": "one-day", "amount": 20000, "currency": "LKR" }
+  ],
+  "content": {
+    "en": {
+      "name": "Apply for or renew a passport",
+      "summary": "TEST FIXTURE ONLY - not verified data. Get a new passport or renew an expired one.",
+      "agency": "Department of Immigration and Emigration",
+      "processing_time": "Sample value",
+      "keywords": ["travel document"],
+      "fees": { "normal": "Normal service", "one-day": "One-day service" },
+      "documents": [
+        { "id": "nic", "name": "National Identity Card", "description": "Original and a photocopy.", "required": true },
+        { "id": "old-passport", "name": "Previous passport", "description": "Only when renewing.", "required": false }
+      ],
+      "steps": [
+        { "id": "photo", "title": "Get a photo from an approved studio" },
+        { "id": "fill-form", "title": "Fill in the application form" },
+        { "id": "visit-office", "title": "Visit the office with your documents" }
+      ],
+      "offices": [{ "name": "Head Office, Battaramulla", "address": "Battaramulla", "phone": "+94 11 5329000" }],
+      "questions": [{ "id": "is_renewal", "text": "Are you renewing?", "type": "boolean" }],
+      "forms": [{ "id": "k35a", "name": "Form K-35A", "url": "https://www.immigration.gov.lk/" }]
+    },
+    "si": {
+      "name": "SI-NAME passport",
+      "summary": "SI-SUMMARY",
+      "agency": "SI-AGENCY",
+      "fees": { "normal": "SI-normal" }
+    }
+  }
+}
