@@ -1,0 +1,248 @@
+"""Sessions (GA-016), saved journeys (GA-017), reminders (GA-046) and n8n automation (GA-047).
+
+Everything under /api/applications is scoped to the caller's session: another session's
+application looks exactly like one that does not exist (404), so ids can't be probed.
+"""
+
+import uuid
+from datetime import UTC, datetime
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path, Response
+from pymongo import ReturnDocument
+from pymongo.asynchronous.database import AsyncDatabase
+
+from app.api.errors import ApiError, not_found
+from app.auth import create_session, current_session, require_automation_key
+from app.db import database
+from app.schemas.applications import (
+    Application,
+    ApplicationCreate,
+    ApplicationList,
+    ApplicationUpdate,
+    DueReminder,
+    DueReminderList,
+    Reminder,
+    ReminderCreate,
+    Session,
+)
+
+MAX_REMINDERS = 20
+
+router = APIRouter()
+Db = Annotated[AsyncDatabase, Depends(database)]
+CurrentSession = Annotated[dict, Depends(current_session)]
+AppId = Annotated[uuid.UUID, Path()]
+ReminderId = Annotated[uuid.UUID, Path()]
+
+
+def _out(doc: dict) -> Application:
+    return Application(id=doc["_id"], **{k: v for k, v in doc.items() if k != "_id"})
+
+
+def _mine(app_id: uuid.UUID, session: dict) -> dict:
+    return {"_id": str(app_id), "session_id": session["_id"]}
+
+
+async def _service_ids(db: AsyncDatabase, slug: str) -> tuple[set[str], set[str]] | None:
+    """Valid (document ids, step ids) for a service, or None if it doesn't exist."""
+    svc = await db.services.find_one({"_id": slug}, {"content.en": 1})
+    if svc is None:
+        return None
+    en = svc["content"]["en"]
+    return {d["id"] for d in en.get("documents", [])}, {s["id"] for s in en.get("steps", [])}
+
+
+# ---------- sessions ----------
+
+
+@router.post("/sessions", tags=["sessions"], status_code=201, response_model=Session)
+async def start_session(db: Db) -> Session:
+    return await create_session(db)
+
+
+# ---------- applications ----------
+
+
+@router.get("/applications", tags=["applications"], response_model=ApplicationList)
+async def list_applications(db: Db, session: CurrentSession) -> ApplicationList:
+    cursor = db.applications.find({"session_id": session["_id"]}).sort("updated_at", -1)
+    return ApplicationList(items=[_out(doc) async for doc in cursor])
+
+
+@router.post("/applications", tags=["applications"], status_code=201, response_model=Application)
+async def create_application(
+    db: Db, session: CurrentSession, body: ApplicationCreate
+) -> Application:
+    if await _service_ids(db, body.service_slug) is None:
+        raise not_found(f"Service '{body.service_slug}'")
+    now = datetime.now(UTC)
+    doc = {
+        "_id": str(uuid.uuid4()),
+        "session_id": session["_id"],
+        "service_slug": body.service_slug,
+        "answers": body.answers,
+        "completed_documents": [],
+        "completed_steps": [],
+        "status": "not_started",
+        "notify_email": body.notify_email,
+        "reminders": [],
+        "created_at": now,
+        "updated_at": now,
+    }
+    await db.applications.insert_one(doc)
+    return _out(doc)
+
+
+@router.get("/applications/{application_id}", tags=["applications"], response_model=Application)
+async def get_application(db: Db, session: CurrentSession, application_id: AppId) -> Application:
+    doc = await db.applications.find_one(_mine(application_id, session))
+    if doc is None:
+        raise not_found("Application")
+    return _out(doc)
+
+
+@router.patch("/applications/{application_id}", tags=["applications"], response_model=Application)
+async def update_application(
+    db: Db, session: CurrentSession, application_id: AppId, body: ApplicationUpdate
+) -> Application:
+    current = await db.applications.find_one(_mine(application_id, session))
+    if current is None:
+        raise not_found("Application")
+    changes = body.model_dump(exclude_unset=True)
+
+    # Ticks must be real ids of this service (never positions; see GA-009 review).
+    ids = await _service_ids(db, current["service_slug"]) or (set(), set())
+    details = [
+        {"field": field, "message": f"Unknown id '{value}'."}
+        for field, valid in (("completed_documents", ids[0]), ("completed_steps", ids[1]))
+        for value in changes.get(field) or []
+        if value not in valid
+    ]
+    if details:
+        raise ApiError(422, "validation_error", "Request is invalid.", details)
+    for field in ("completed_documents", "completed_steps"):
+        if field in changes:
+            changes[field] = list(dict.fromkeys(changes[field]))  # drop duplicates, keep order
+
+    # First tick moves a journey from not_started to in_progress, unless status was sent.
+    ticked = changes.get("completed_documents") or changes.get("completed_steps")
+    if "status" not in changes and ticked and current["status"] == "not_started":
+        changes["status"] = "in_progress"
+
+    changes["updated_at"] = datetime.now(UTC)
+    doc = await db.applications.find_one_and_update(
+        _mine(application_id, session), {"$set": changes}, return_document=ReturnDocument.AFTER
+    )
+    if doc is None:  # deleted in the meantime
+        raise not_found("Application")
+    return _out(doc)
+
+
+@router.delete("/applications/{application_id}", tags=["applications"], status_code=204)
+async def delete_application(db: Db, session: CurrentSession, application_id: AppId) -> Response:
+    result = await db.applications.delete_one(_mine(application_id, session))
+    if result.deleted_count == 0:
+        raise not_found("Application")
+    return Response(status_code=204)
+
+
+# ---------- reminders ----------
+
+
+@router.post(
+    "/applications/{application_id}/reminders",
+    tags=["reminders"],
+    status_code=201,
+    response_model=Reminder,
+)
+async def create_reminder(
+    db: Db, session: CurrentSession, application_id: AppId, body: ReminderCreate
+) -> Reminder:
+    reminder = {"id": str(uuid.uuid4()), **body.model_dump(), "status": "scheduled"}
+    result = await db.applications.update_one(
+        # Only if there is room: reminders.<MAX-1> must not exist yet.
+        {**_mine(application_id, session), f"reminders.{MAX_REMINDERS - 1}": {"$exists": False}},
+        {"$push": {"reminders": reminder}, "$set": {"updated_at": datetime.now(UTC)}},
+    )
+    if result.matched_count == 0:
+        if await db.applications.count_documents(_mine(application_id, session)) == 0:
+            raise not_found("Application")
+        raise ApiError(
+            422, "validation_error", f"An application can have at most {MAX_REMINDERS} reminders."
+        )
+    return Reminder(**reminder)
+
+
+@router.delete(
+    "/applications/{application_id}/reminders/{reminder_id}", tags=["reminders"], status_code=204
+)
+async def delete_reminder(
+    db: Db, session: CurrentSession, application_id: AppId, reminder_id: ReminderId
+) -> Response:
+    result = await db.applications.update_one(
+        {**_mine(application_id, session), "reminders.id": str(reminder_id)},
+        {
+            "$pull": {"reminders": {"id": str(reminder_id)}},
+            "$set": {"updated_at": datetime.now(UTC)},
+        },
+    )
+    if result.matched_count == 0:
+        raise not_found("Reminder")
+    return Response(status_code=204)
+
+
+# ---------- automation (n8n only) ----------
+
+automation = APIRouter(tags=["automation"], dependencies=[Depends(require_automation_key)])
+
+
+@automation.get("/automation/reminders/due", response_model=DueReminderList)
+async def due_reminders(db: Db) -> DueReminderList:
+    now = datetime.now(UTC)
+    due = {"status": "scheduled", "due_at": {"$lte": now}}
+    pipeline = [
+        # Only people who gave an email (with consent) get reminders.
+        {"$match": {"notify_email": {"$type": "string"}, "reminders": {"$elemMatch": due}}},
+        {"$unwind": "$reminders"},
+        {"$match": {f"reminders.{k}": v for k, v in due.items()}},
+        {"$sort": {"reminders.due_at": 1}},
+        {"$limit": 100},
+        {
+            "$lookup": {
+                "from": "services",
+                "localField": "service_slug",
+                "foreignField": "_id",
+                "as": "service",
+            }
+        },  # fmt: skip
+    ]
+    items = []
+    async for row in await db.applications.aggregate(pipeline):
+        svc = row["service"][0] if row["service"] else {}
+        en = svc.get("content", {}).get("en", {})
+        done = set(row["completed_steps"])
+        items.append(
+            DueReminder(
+                reminder_id=row["reminders"]["id"],
+                application_id=row["_id"],
+                email=row["notify_email"],
+                service_name=en.get("name", row["service_slug"]),
+                title=row["reminders"]["title"],
+                due_at=row["reminders"]["due_at"],
+                pending_steps=[s["title"] for s in en.get("steps", []) if s["id"] not in done],
+                link=svc.get("apply_online_url") or svc.get("source_url"),
+            )
+        )
+    return DueReminderList(items=items)
+
+
+@automation.post("/automation/reminders/{reminder_id}/sent", status_code=204)
+async def mark_reminder_sent(db: Db, reminder_id: ReminderId) -> Response:
+    result = await db.applications.update_one(
+        {"reminders": {"$elemMatch": {"id": str(reminder_id), "status": "scheduled"}}},
+        {"$set": {"reminders.$.status": "sent"}},
+    )
+    if result.matched_count == 0:
+        raise not_found("Scheduled reminder")
+    return Response(status_code=204)

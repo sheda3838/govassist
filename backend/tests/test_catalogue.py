@@ -5,32 +5,10 @@ import shutil
 import time
 
 import pytest
-import yaml  # noqa: I001  (kept after local imports for readability)
-from jsonschema import Draft202012Validator
 
 from app.load_services import DataError, read
 from tests.conftest import FIXTURES
-from tests.test_openapi_contract import CONTRACT
-
-SPEC = yaml.safe_load(CONTRACT.read_text(encoding="utf-8"))
-
-
-def assert_matches_contract(response, path: str, method: str = "get") -> dict:
-    """Validate the body against the contract's schema for this path and status code."""
-    op = SPEC["paths"][path][method]
-    resp = op["responses"][str(response.status_code)]
-    while "$ref" in resp:
-        resp = SPEC["components"]["responses"][resp["$ref"].rsplit("/", 1)[1]]
-    schema = resp["content"]["application/json"]["schema"]
-    body = response.json()
-    errors = list(
-        Draft202012Validator({"components": SPEC["components"], "allOf": [schema]}).iter_errors(
-            body
-        )
-    )
-    assert not errors, [f"{e.json_path}: {e.message}" for e in errors]
-    return body
-
+from tests.contract import assert_matches_contract
 
 # ---------- /api/services ----------
 
