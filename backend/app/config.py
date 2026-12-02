@@ -21,10 +21,12 @@ class Settings(BaseSettings):
     mongodb_uri: SecretStr = SecretStr("mongodb://localhost:27017")
     mongodb_db: str = "govassist"
     gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = "gemini-3.8-flash"
+    # flash-lite first: on 2 Dec the larger models were overloaded on every live test while
+    # flash-lite answered in about a second. The larger models stay as backups.
+    gemini_model: str = "gemini-3.5-flash-lite"
     # Backups, tried in order when the main model is overloaded (comma-separated; empty = none).
     # Each is a different model, not a different key: overload is per model, for everyone.
-    gemini_fallback_models: str = "gemini-3.5-flash,gemini-3.5-flash-lite"
+    gemini_fallback_models: str = "gemini-3.8-flash,gemini-3.5-flash"
     gemini_embedding_model: str = "gemini-embedding-2"
     embedding_dims: int = 768
     # Give up on a question after this long rather than leave the citizen waiting.

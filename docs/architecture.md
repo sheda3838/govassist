@@ -71,7 +71,7 @@ flowchart LR
 | Frontend | Next.js + TypeScript + Tailwind, Node 22 | Fast to build, good i18n support |
 | **AI model** | **Gemini API** (Google AI Studio key) | **Required:** Google AI product at the core; handles Sinhala and Tamil |
 | **Agents** | **Google ADK**: orchestrator + passport specialist (more if time allows) | From the concept doc; specialists share tools instead of copying data |
-| Model backups | gemini-3.8-flash → gemini-3.5-flash → gemini-3.5-flash-lite; each gets 25 s to start answering, 60 s in total | Overload hits a model for everyone (seen live on 2 Dec), so the backup is another model, not another key. Never switch after text was sent |
+| Model backups | gemini-3.5-flash-lite → gemini-3.8-flash → gemini-3.5-flash (lite first: fastest and least overloaded in live tests); each gets 25 s to start answering, 60 s in total | Overload hits a model for everyone (seen live on 2 Dec), so the backup is another model, not another key. Never switch after text was sent |
 | Embeddings | Gemini embedding model | Same provider; multilingual |
 | Database | **MongoDB Atlas** (free M0, cloud) | Service data is document-shaped; no local install or Docker |
 | Vector search | Atlas Vector Search | Embeddings live next to the data; free tier |
