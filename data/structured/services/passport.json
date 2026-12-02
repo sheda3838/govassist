@@ -4,6 +4,7 @@
   "source_url": "https://www.immigration.gov.lk/pages_e.php?id=7",
   "last_verified": "2026-12-01",
   "apply_online_url": "https://www.immigration.gov.lk/",
+  "related": ["nic", "birth-certificate"],
   "fees": [
     { "id": "adult-normal", "amount": 10000, "currency": "LKR" },
     { "id": "adult-urgent", "amount": 20000, "currency": "LKR" },

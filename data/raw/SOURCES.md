@@ -10,10 +10,17 @@ here is the record. Services and slugs are defined in [docs/services.md](../../d
 | passport | Alterations | https://www.immigration.gov.lk/pages_e.php?id=10 | page | en | 2026-12-01 | Updated 2026-11-30 |
 | passport | Online application instructions, local applicants | https://immigration.gov.lk/content/files/guidelines/Instructions%20for%20Online%20TD%20-%20Local%20Applicants%20-english_3.pdf | pdf | en | 2026-12-01 | Created 2024-11-01; urgent fee conflicts with the fees page |
 | passport | Application form K-35A | http://www.immigration.gov.lk/content/files/applications/passport_application.pdf | pdf | en | | |
-| nic | Forms and guidelines | https://drp.gov.lk/en/downloads.php | page | en | | |
-| nic | FAQ | https://drp.gov.lk/en/faq.php | page | en | | |
-| birth-certificate | Obtaining certified copies | https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations | page | en | | Fee on page may be outdated |
-| birth-certificate | eBMD online requests | https://rgd.gov.lk/web/index.php/en/e-services/e-bmd | page | en | | |
+| nic | Obtaining the NIC | https://drp.gov.lk/en/normal.php | page | en | 2026-12-02 | Facts in [nic.md](nic.md); page updated 2026-12-02 |
+| nic | Notice on revision of fees | https://drp.gov.lk/en/assets/downloads/fees-english.pdf | pdf | en | 2026-12-02 | Fees in effect from 2022-11-01 |
+| nic | ICAO photographs | https://drp.gov.lk/en/icao.php | page | en | 2026-12-02 | |
+| nic | One-day service branch | https://drp.gov.lk/en/oneday_branch.php | page | en | 2026-12-02 | |
+| nic | Contact us | https://drp.gov.lk/en/contact.php | page | en | 2026-12-02 | |
+| nic | Forms and guidelines | https://drp.gov.lk/en/downloads.php | page | en | 2026-12-02 | |
+| nic | FAQ | https://drp.gov.lk/en/faq.php | page | en | 2026-12-02 | |
+| birth-certificate | Obtaining certified copies | https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations | page | en | 2026-12-02 | Facts in [birth-certificate.md](birth-certificate.md); no update date on page |
+| birth-certificate | eBMD | https://rgd.gov.lk/web/index.php/en/e-services/e-bmd | page | en | 2026-12-02 | |
+| birth-certificate | Request certified copies online | https://rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online | page | en | 2026-12-02 | Online fee amount not shown |
+| birth-certificate | Contact details | https://rgd.gov.lk/web/index.php/en/contact-us/contact-details | page | en | 2026-12-02 | |
 | driving-licence | New driving licence | https://dmt.gov.lk/index.php?Itemid=164&id=48&lang=en&option=com_content&view=article | page | en | | Blocks automated downloads; save from a browser |
 | driving-licence | Driving licence section | https://dmt.gov.lk/index.php?Itemid=129&id=12&lang=en&option=com_content&view=category | page | en | | |
 | police-clearance | Obtaining police clearance certificates | https://www.police.lk/?p=21493 | page | en | | |
