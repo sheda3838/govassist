@@ -87,6 +87,11 @@ flowchart LR
 
 - Answers come from official sources only, always cited, with a `last_verified` date.
 - No invented requirements: unsure or out of scope → fallback to the official office.
+- A passage is a source only if the model cites it. Document search returns candidates
+  labelled `S1`, `S2`…, and the model puts the label after each sentence that uses one. Similar wording
+  alone is not enough: measured on 2 Dec, off-topic questions scored up to 0.874 against relevant
+  ones from 0.869, so no similarity cut-off can separate them. Search is always limited to one
+  service, found first with `search_services`.
 - Collect as little personal data as possible; email only with consent, for reminders.
 - Reminders are reminders. We **never** claim to track a real government application.
 - Never submit applications, make payments or change official records.

@@ -7,7 +7,7 @@ Search runs on the exact-similarity fallback (no Atlas vector index in test data
 import pytest
 
 from app.agents import tools
-from app.agents.assistant import collect_tool_output
+from app.agents.assistant import apply_refs
 from app.index_documents import index_all
 from app.rag.chunking import chunk_markdown
 from app.rag.embeddings import HashingEmbedder
@@ -91,26 +91,48 @@ async def test_search_can_be_limited_to_a_service(indexed):
     assert await search(db, await embedder.embed_query("passport"), service_slug="nic") == []
 
 
-async def test_tool_returns_passages_with_citations(indexed, monkeypatch):
+async def test_tool_returns_passages_with_refs(indexed, monkeypatch):
     db, embedder = indexed
-    db_token, emb_token = tools.current_db.set(db), tools.current_embedder.set(embedder)
+    sources: dict = {}
+    tokens = (
+        tools.current_db.set(db),
+        tools.current_embedder.set(embedder),
+        tools.current_sources.set(sources),
+    )
     monkeypatch.setattr(tools, "MIN_SCORE", 0.55)
     try:
-        result = await tools.search_official_documents("born abroad birth certificate")
-        none = await tools.search_official_documents("zzz qqq xxx")
+        result = await tools.search_official_documents("born abroad birth certificate", "passport")
+        again = await tools.search_official_documents("lost passport police", "passport")
+        none = await tools.search_official_documents("zzz qqq xxx", "passport")
     finally:
-        tools.current_db.reset(db_token)
-        tools.current_embedder.reset(emb_token)
-    assert "Born abroad" in result["passages"][0]["text"]
-    assert result["citations"][0]["url"] == "https://example.gov.lk/fees"
-    assert none["passages"] == [] and "citations" not in none  # nothing relevant: no sources
+        for var, token in zip(
+            (tools.current_db, tools.current_embedder, tools.current_sources), tokens, strict=True
+        ):
+            var.reset(token)
+    first = result["passages"][0]
+    assert first["ref"] == "S1" and "Born abroad" in first["text"]
+    assert "citations" not in result  # passages are candidates, not sources (yet)
+    assert sources["S1"]["url"] == "https://example.gov.lk/fees"
+    # Refs keep counting across calls in one question, so they never clash.
+    assert again["passages"][0]["ref"] == f"S{len(result['passages']) + 1}"
+    assert none["passages"] == []
 
-    # The API turns these into one citation per official page.
-    found, contact = {}, []
-    event = type("E", (), {})()
-    from google.genai import types
 
-    part = types.Part(function_response=types.FunctionResponse(name="t", response=result))
-    event.content = types.Content(role="user", parts=[part])
-    collect_tool_output(event, found, contact)
-    assert list(found) == ["https://example.gov.lk/fees"]
+def test_only_passages_the_model_cites_become_sources():
+    sources = {
+        "S1": {"title": "Fees", "url": "https://gov.lk/fees", "service_slug": "passport"},
+        "S2": {"title": "Visas", "url": "https://gov.lk/other", "service_slug": "passport"},
+        "S3": {"title": "Fees", "url": "https://gov.lk/fees", "service_slug": "passport"},
+    }
+    found: dict = {}
+    text = apply_refs(
+        "File a police complaint first. [S1] Then apply again [S3, S9].", sources, found
+    )
+    assert text == "File a police complaint first. Then apply again."
+    assert list(found) == ["https://gov.lk/fees"]  # S2 was seen but not used; S9 doesn't exist
+
+
+def test_answer_citing_nothing_has_no_passage_sources():
+    found: dict = {}
+    assert apply_refs("I'm not sure. Please contact the office.", {"S1": {}}, found)
+    assert found == {}
