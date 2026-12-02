@@ -34,8 +34,13 @@ def localise(doc: dict, lang: Lang) -> tuple[dict, Lang]:
     return {**content["en"], **{k: v for k, v in content[lang].items() if v}}, lang
 
 
+# A word is letters plus the Sinhala and Tamil blocks (their vowel signs aren't "\w") and the
+# zero-width joiners Sinhala uses, e.g. in "බලපත්‍රය". Plain \w+ cut "හැඳුනුම්පත" down to "පත".
+WORD = re.compile(r"[\w඀-෿஀-௿‌‍]+")
+
+
 def search_terms(q: str) -> list[str]:
-    words = re.findall(r"\w+", q.lower())
+    words = WORD.findall(q.lower())
     return [w for w in words if len(w) > 1 and w not in STOP_WORDS][:8]
 
 

@@ -136,3 +136,29 @@ def test_rule_typos_are_rejected_at_load_time(rule, problem):
 
 def test_fixture_rules_are_valid():
     ServiceDoc.model_validate(passport())
+
+
+def test_translation_with_a_wrong_id_is_rejected():
+    """Checklists match items by id: a translated list with other ids would break that language."""
+    data = passport()
+    si = {k: v for k, v in data["content"]["en"].items()}
+    si["documents"] = [{**d, "name": "x"} for d in si["documents"]]
+    data["content"]["si"] = si
+    ServiceDoc.model_validate(data)  # same ids: fine
+
+    si["documents"][0] = {**si["documents"][0], "id": "renamed"}
+    with pytest.raises(ValidationError, match="content.si.documents: ids differ"):
+        ServiceDoc.model_validate(data)
+
+
+def test_translated_options_must_keep_their_values():
+    data = passport()
+    en_q = data["content"]["en"]["questions"]
+    choice = next(q for q in en_q if q["type"] == "choice")
+    bad = {**choice, "options": [{"value": "x", "label": "x"}] + choice["options"][1:]}
+    data["content"]["ta"] = {
+        **data["content"]["en"],
+        "questions": [bad if q is choice else q for q in en_q],
+    }
+    with pytest.raises(ValidationError, match="option values differ"):
+        ServiceDoc.model_validate(data)
