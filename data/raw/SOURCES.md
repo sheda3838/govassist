@@ -21,7 +21,8 @@ here is the record. Services and slugs are defined in [docs/services.md](../../d
 | birth-certificate | eBMD | https://rgd.gov.lk/web/index.php/en/e-services/e-bmd | page | en | 2026-12-02 | |
 | birth-certificate | Request certified copies online | https://rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online | page | en | 2026-12-02 | Online fee amount not shown |
 | birth-certificate | Contact details | https://rgd.gov.lk/web/index.php/en/contact-us/contact-details | page | en | 2026-12-02 | |
-| driving-licence | New driving licence | https://dmt.gov.lk/index.php?Itemid=164&id=48&lang=en&option=com_content&view=article | page | en | | Blocks automated downloads; save from a browser |
-| driving-licence | Driving licence section | https://dmt.gov.lk/index.php?Itemid=129&id=12&lang=en&option=com_content&view=category | page | en | | |
+| driving-licence | New Driving Licence | https://dmt.gov.lk/driving-licence/new-driving-licence | page (saved PDF) | en | 2026-12-02 | Facts in [driving-licence.md](driving-licence.md); site blocks automated tools, saved from a browser |
+| driving-licence | Charges for Services | https://dmt.gov.lk/driving-licence/charges-for-services | page (saved PDF) | en | 2026-12-02 | Levy Regulations No. 03 of 2022, amendments to 2025-11-17 |
+| driving-licence | Vehicle Classes | https://dmt.gov.lk/driving-licence/vehicle-classes | page (saved PDF) | en | 2026-12-02 | |
 | police-clearance | Obtaining police clearance certificates | https://www.police.lk/?p=21493 | page | en | | |
 | police-clearance | Instructions (English) | https://www.police.lk/wp-content/uploads/2024/04/Instruction-English.pdf | pdf | en | | |
