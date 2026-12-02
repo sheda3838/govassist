@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* GovAssist design tokens (GA-008). Use these names in classes, e.g. bg-brand-700, text-ink-muted. */
+@theme {
+  --color-brand-50: #eef7f8;
+  --color-brand-100: #d5ecef;
+  --color-brand-200: #acd8de;
+  --color-brand-500: #2a8c99;
+  --color-brand-600: #1d7380;
+  --color-brand-700: #175d68;
+  --color-brand-800: #134b54;
+  --color-accent-100: #fdf0d5;
+  --color-accent-500: #d99a1c;
+  --color-accent-700: #8a5d06;
+  --color-ink: #1b2328;
+  --color-ink-muted: #56636b;
+  --color-line: #dde4e7;
+  --color-surface: #f6f8f9;
+  --color-danger: #b42318;
+  --color-ok: #1f7a3d;
+
+  --font-sans: var(--font-noto), var(--font-noto-sinhala), var(--font-noto-tamil), system-ui,
+    sans-serif;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* Visible keyboard focus everywhere (accessibility, GA-031). */
+:focus-visible {
+  outline: 3px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+
+/* Answers from the assistant arrive as Markdown. */
+.prose-answer p {
+  margin: 0.5rem 0;
+}
+.prose-answer ul,
+.prose-answer ol {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+.prose-answer ul {
+  list-style: disc;
+}
+.prose-answer ol {
+  list-style: decimal;
+}
+.prose-answer li {
+  margin: 0.15rem 0;
+}
+.prose-answer strong {
+  font-weight: 600;
+}
+.prose-answer a {
+  color: var(--color-brand-700);
+  text-decoration: underline;
+}

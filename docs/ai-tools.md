@@ -6,4 +6,6 @@ The hackathon rules require listing every AI tool used and how it helped
 | Tool | Used by | What for |
 |---|---|---|
 | Claude Code (Anthropic) | Murad | Researching official service sources, drafting docs (services, wireframes, rules summary) |
-| Google Gemini API | Product | Planned: assistant answers and embeddings (GA-024, GA-025) |
+| Claude Code (Anthropic) | Zaid | Pair-programming the backend, AI pipeline and frontend: explaining concepts, writing code and tests, reviewing PRs. Every change was reviewed and approved by Zaid. |
+| Google Gemini API | Product | Assistant answers (gemini-3.8-flash via Google ADK) and document embeddings (gemini-embedding-2) |
+| Google ADK | Product | The agent framework behind the assistant (orchestrator + tools) |

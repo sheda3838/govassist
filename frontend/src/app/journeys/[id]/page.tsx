@@ -1,0 +1,268 @@
+"use client";
+
+// One saved journey: tick off documents and steps, set the status, and add reminders
+// (GA-017, GA-045, GA-046). Reminders are emailed by the n8n workflow (GA-047).
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Suspense, use, useState } from "react";
+
+import { ChecklistView } from "@/components/ChecklistView";
+import { useLanguage } from "@/components/LanguageProvider";
+import { ErrorBox, Loading } from "@/components/Status";
+import { useApi } from "@/components/useApi";
+import {
+  ApiError,
+  addReminder,
+  buildChecklist,
+  cancelReminder,
+  deleteApplication,
+  getApplication,
+  getService,
+  updateApplication,
+} from "@/lib/api";
+import type { Application, ApplicationStatus, ApplicationUpdate, Lang } from "@/lib/types";
+
+const STATUSES: ApplicationStatus[] = ["not_started", "in_progress", "submitted", "completed"];
+
+async function loadJourney(id: string, lang: Lang) {
+  const app = await getApplication(id);
+  const [service, checklist] = await Promise.all([
+    getService(app.service_slug, lang),
+    buildChecklist(app.service_slug, app.answers, lang),
+  ]);
+  return { app, service, checklist };
+}
+
+// The id in the URL is only known when the page is opened, so it loads inside a Suspense boundary.
+export default function JourneyPage({ params }: PageProps<"/journeys/[id]">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <JourneyView params={params} />
+    </Suspense>
+  );
+}
+
+function JourneyView({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const { lang, t } = useLanguage();
+  const router = useRouter();
+  const journey = useApi(() => loadJourney(id, lang), [id, lang]);
+  const [error, setError] = useState("");
+
+  if (journey.error) return <ErrorBox error={journey.error} onRetry={journey.reload} />;
+  if (!journey.data) return <Loading />;
+  const { app, service, checklist } = journey.data;
+
+  const setApp = (next: Application) => journey.setData({ ...journey.data!, app: next });
+
+  /** Shows the change at once, then saves it; puts it back if saving fails. */
+  async function save(update: ApplicationUpdate) {
+    const before = app;
+    setApp({ ...app, ...update } as Application);
+    setError("");
+    try {
+      setApp(await updateApplication(app.id, update));
+    } catch (e) {
+      setApp(before);
+      setError(e instanceof ApiError ? e.message : t.errorGeneric);
+    }
+  }
+
+  const toggle = (kind: "documents" | "steps", itemId: string) => {
+    const key = kind === "documents" ? "completed_documents" : "completed_steps";
+    const current = app[key];
+    const next = current.includes(itemId) ? current.filter((x) => x !== itemId) : [...current, itemId];
+    const update: ApplicationUpdate = { [key]: next };
+    if (app.status === "not_started") update.status = "in_progress";
+    save(update);
+  };
+
+  async function remove() {
+    if (!confirm(t.confirmRemove)) return;
+    try {
+      await deleteApplication(app.id);
+      router.push("/journeys");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : t.errorGeneric);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <Link href="/journeys" className="text-sm text-ink-muted underline">
+          {t.back}
+        </Link>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold text-brand-800">
+            <Link href={`/services/${service.slug}`} className="hover:underline">
+              {service.name}
+            </Link>
+          </h1>
+          <label className="flex items-center gap-2 text-sm">
+            {t.statusLabel}
+            <select
+              value={app.status}
+              onChange={(e) => save({ status: e.target.value as ApplicationStatus })}
+              className="rounded-lg border border-line bg-white px-2 py-1.5"
+            >
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {t.status[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </div>
+
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
+
+      <ChecklistView
+        checklist={checklist}
+        ticks={{ documents: app.completed_documents, steps: app.completed_steps, onToggle: toggle }}
+      />
+
+      <Reminders app={app} onChange={setApp} onSaveEmail={(email) => save({ notify_email: email })} />
+
+      <button type="button" onClick={remove} className="self-start text-sm text-danger underline">
+        {t.remove}
+      </button>
+    </div>
+  );
+}
+
+function Reminders({
+  app,
+  onChange,
+  onSaveEmail,
+}: {
+  app: Application;
+  onChange: (app: Application) => void;
+  onSaveEmail: (email: string | null) => void;
+}) {
+  const { t, lang } = useLanguage();
+  const [title, setTitle] = useState("");
+  const [when, setWhen] = useState("");
+  const [email, setEmail] = useState(app.notify_email ?? "");
+  const [error, setError] = useState("");
+  const shown = app.reminders.filter((r) => r.status !== "cancelled");
+  const dateFormat = new Intl.DateTimeFormat(lang === "en" ? "en-LK" : `${lang}-LK`, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    try {
+      const reminder = await addReminder(app.id, {
+        kind: "custom",
+        title: title.trim(),
+        due_at: new Date(when).toISOString(),
+      });
+      onChange({ ...app, reminders: [...app.reminders, reminder] });
+      setTitle("");
+      setWhen("");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t.errorGeneric);
+    }
+  }
+
+  async function cancel(reminderId: string) {
+    try {
+      await cancelReminder(app.id, reminderId);
+      onChange({ ...app, reminders: app.reminders.filter((r) => r.id !== reminderId) });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t.errorGeneric);
+    }
+  }
+
+  return (
+    <section className="rounded-xl border border-line bg-white p-4 shadow-sm">
+      <h2 className="mb-3 font-semibold text-brand-800">{t.reminders}</h2>
+
+      {shown.length === 0 ? (
+        <p className="text-sm text-ink-muted">{t.noReminders}</p>
+      ) : (
+        <ul className="mb-3 flex flex-col gap-2">
+          {shown.map((r) => (
+            <li key={r.id} className="flex items-center justify-between gap-3 rounded-lg bg-surface p-2 text-sm">
+              <span>
+                ⏰ <span className="font-medium">{r.title}</span> · {dateFormat.format(new Date(r.due_at))}
+              </span>
+              {r.status === "sent" ? (
+                <span className="text-xs text-ok">{t.reminderSent}</span>
+              ) : (
+                <button type="button" onClick={() => cancel(r.id)} className="text-xs underline">
+                  {t.cancel}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <form onSubmit={add} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
+        <label className="flex flex-1 flex-col gap-1 text-sm">
+          {t.reminderTitle}
+          <input
+            required
+            maxLength={200}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={t.reminderTitlePlaceholder}
+            className="rounded-lg border border-line px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          {t.reminderWhen}
+          <input
+            required
+            type="datetime-local"
+            value={when}
+            onChange={(e) => setWhen(e.target.value)}
+            className="rounded-lg border border-line px-3 py-2"
+          />
+        </label>
+        <button type="submit" className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white">
+          {t.addReminder}
+        </button>
+      </form>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSaveEmail(email.trim() || null);
+        }}
+        className="mt-5 flex flex-col gap-1 border-t border-line pt-4 text-sm"
+      >
+        <label htmlFor="notify-email">{t.emailLabel}</label>
+        <div className="flex gap-2">
+          <input
+            id="notify-email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            className="flex-1 rounded-lg border border-line px-3 py-2"
+          />
+          <button type="submit" className="rounded-lg border border-brand-700 px-3 py-2 font-medium text-brand-700">
+            {t.saveEmail}
+          </button>
+        </div>
+        <p className="text-xs text-ink-muted">{t.emailHelp}</p>
+      </form>
+
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-danger">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
