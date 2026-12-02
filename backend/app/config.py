@@ -22,12 +22,16 @@ class Settings(BaseSettings):
     mongodb_db: str = "govassist"
     gemini_api_key: SecretStr = SecretStr("")
     gemini_model: str = "gemini-3.8-flash"
-    # Used when the main model is overloaded; empty disables the retry.
-    gemini_fallback_model: str = "gemini-3.5-flash"
+    # Backups, tried in order when the main model is overloaded (comma-separated; empty = none).
+    # Each is a different model, not a different key: overload is per model, for everyone.
+    gemini_fallback_models: str = "gemini-3.5-flash,gemini-3.5-flash-lite"
     gemini_embedding_model: str = "gemini-embedding-2"
     embedding_dims: int = 768
     # Give up on a question after this long rather than leave the citizen waiting.
     assistant_timeout_seconds: int = 60
+    # A model that hasn't started answering after this long is treated as busy, so the backups
+    # still have time inside the overall limit. The last model gets whatever time is left.
+    assistant_attempt_seconds: int = 25
     automation_key: SecretStr = SecretStr("")
 
 
