@@ -14,7 +14,8 @@ from dataclasses import dataclass, field
 
 TAG = re.compile(r"\[([A-Z])\]")
 URL = re.compile(r"https?://[^\s|)]+")
-SKIP_SECTIONS = ("sources", "suggested", "links")  # source list and data-team metadata
+# Source list and data-team metadata: never shown to citizens.
+SKIP_SECTIONS = ("sources", "suggested", "links", "open points")
 INTERNAL_COLUMNS = {"source", "fee id", "doc id", "step id", "field"}
 INTERNAL = re.compile(r"unconfirmed|conflict|suggested", re.IGNORECASE)
 

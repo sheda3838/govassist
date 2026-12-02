@@ -1,0 +1,84 @@
+{
+  "_id": "birth-certificate",
+  "category": "civil-registration",
+  "source_url": "https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations",
+  "last_verified": "2026-12-02",
+  "apply_online_url": "https://online.ebmd.rgd.gov.lk",
+  "related": ["nic", "passport"],
+  "fees": [
+    { "id": "copy", "amount": 120, "currency": "LKR" },
+    { "id": "search", "amount": 250, "currency": "LKR" },
+    { "id": "translation", "amount": 600, "currency": "LKR" }
+  ],
+  "rules": [
+    {
+      "when": { "knows_registration_number": false },
+      "notes": ["search-fee"]
+    },
+    {
+      "when": { "need_translation": true },
+      "require_documents": ["translation-form", "certified-copy"],
+      "notes": ["translation-time", "confirm-fee"]
+    },
+    {
+      "when": { "need_translation": false },
+      "exclude_documents": ["translation-form", "certified-copy"],
+      "exclude_steps": ["translate"],
+      "notes": ["confirm-fee"]
+    }
+  ],
+  "content": {
+    "en": {
+      "name": "Get a copy of a birth certificate",
+      "summary": "Get a certified copy of a birth certificate at a Divisional Secretariat or online through eBMD, and an English, Sinhala or Tamil translation if you need one.",
+      "agency": "Registrar General's Department",
+      "processing_time": "At a Divisional Secretariat: same day if the birth is in the eBMD system. Online: about 5 working days. Translations: 3 working days.",
+      "keywords": ["birth", "certificate", "certified copy", "ebmd", "registrar", "translation", "divisional secretariat"],
+      "fees": {
+        "copy": "Certified copy, birth number and registration date known (per copy)",
+        "search": "Certified copy when you don't know those details (search of up to two years, per copy; extra copies Rs 120)",
+        "translation": "Translated copy (per copy)"
+      },
+      "documents": [
+        { "id": "application", "name": "Application form", "description": "\"Application for birth certificate or search registers\", from any Divisional Secretariat or rgd.gov.lk. Online, you fill it in on the eBMD website instead.", "required": true },
+        { "id": "payment-slip", "name": "Payment receipt or bank slip", "description": "From the Divisional Secretariat or the Bank of Ceylon. ATM and online transfers are not accepted at the office.", "required": true },
+        { "id": "envelope", "name": "Stamped, self-addressed envelope", "description": "Only if you want the copy posted to you.", "required": false },
+        { "id": "translation-form", "name": "Translation application form", "description": "For a translated copy.", "required": false },
+        { "id": "certified-copy", "name": "Certified copy to translate", "description": "A certified copy obtained from a Divisional Secretariat.", "required": false }
+      ],
+      "steps": [
+        { "id": "choose", "title": "Choose online or at an office", "detail": "Online at online.ebmd.rgd.gov.lk (about 5 working days), or at the Registrar Division of a Divisional Secretariat. If the birth is in the eBMD system, any Divisional Secretariat can issue it the same day; otherwise go to the one where the birth was registered." },
+        { "id": "fill-form", "title": "Fill in the application", "detail": "Give the details of the birth accurately. Knowing the birth registration number and date of registration makes it cheaper." },
+        { "id": "pay", "title": "Pay the fee", "detail": "Online: a payment link is sent to your email and phone within 2 days; pay by Visa or MasterCard. Office: pay at the Divisional Secretariat or into the Registrar General's account at Bank of Ceylon, Battaramulla (No. 7039827), and keep the slip." },
+        { "id": "submit", "title": "Hand in the form (office only)", "detail": "Give the form and the payment receipt to the Registrar Division. Add a stamped, self-addressed envelope if you want it posted." },
+        { "id": "receive", "title": "Get your copy", "detail": "By post, or collect it from the Divisional Secretariat's Registrar Division." },
+        { "id": "translate", "title": "Get it translated", "detail": "At a translator office, weekdays 9.00am–2.30pm, with the translation form and the certified copy. It takes 3 working days." }
+      ],
+      "offices": [
+        {
+          "name": "Your Divisional Secretariat (Registrar Division)",
+          "address": "The Divisional Secretariat for the place of birth, or any Divisional Secretariat if the birth is in the eBMD system."
+        },
+        {
+          "name": "Registrar General's Department, Head Office",
+          "address": "No. 234/A3, Denzil Kobbekaduwa Mawatha, Battaramulla",
+          "hours": "Translations: weekdays 9.00am–2.30pm.",
+          "phone": "+94 11 2889488 (eBMD help: 011 2889518)"
+        }
+      ],
+      "questions": [
+        { "id": "knows_registration_number", "text": "Do you know the birth registration number and the date it was registered?", "type": "boolean" },
+        { "id": "need_translation", "text": "Do you need a translation (for example, into English)?", "type": "boolean" }
+      ],
+      "forms": [
+        { "id": "application", "name": "Application for birth certificate or search registers", "url": "https://rgd.gov.lk/web/images/pdf/birth/Application_for_birth_certificate_or_search_registeres_2017-04-25.pdf" },
+        { "id": "translation", "name": "Translation application", "url": "https://rgd.gov.lk/web/images/pdf/bmd-translation.pdf" }
+      ],
+      "notes": {
+        "search-fee": "Without the registration number and date, the office has to search the registers: Rs 250 per copy instead of Rs 120.",
+        "translation-time": "Translations take 3 working days. There is no one-day service for translations.",
+        "confirm-fee": "Fees can change. Online, the fee is shown in the payment link. Confirm with the Divisional Secretariat before you pay."
+      }
+    }
+  }
+}

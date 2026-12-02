@@ -35,6 +35,14 @@ def test_only_confirmed_and_cited_facts_are_indexed():
     assert "without any source" not in joined  # nothing to cite
 
 
+def test_open_points_section_is_not_indexed():
+    md = "# X: facts\n\n## Sources\n\n| Tag | Source |\n|---|---|\n| [P] | https://gov.lk/p |\n\n"
+    md += "## Steps\n\n- Bring your birth certificate to the office. [P]\n\n"
+    md += "## Open points (not used in the data)\n\n- The FAQ lists no steps. [P]\n"
+    texts = [c.text for c in chunk_markdown(md, "x")]
+    assert len(texts) == 1 and "birth certificate" in texts[0]
+
+
 def test_chunks_carry_context_and_official_source():
     by_text = {c.text: c for c in chunks()}
     lost = next(c for t, c in by_text.items() if "Lost passport" in t)

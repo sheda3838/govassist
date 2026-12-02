@@ -1,0 +1,117 @@
+{
+  "_id": "nic",
+  "category": "identity",
+  "source_url": "https://drp.gov.lk/en/normal.php",
+  "last_verified": "2026-12-02",
+  "related": ["birth-certificate", "passport"],
+  "fees": [
+    { "id": "first", "amount": 200, "currency": "LKR" },
+    { "id": "amended", "amount": 500, "currency": "LKR" },
+    { "id": "lost", "amount": 1000, "currency": "LKR" },
+    { "id": "one-day", "amount": 2000, "currency": "LKR" },
+    { "id": "post", "amount": 120, "currency": "LKR" },
+    { "id": "late", "amount": 2500, "currency": "LKR" },
+    { "id": "translation", "amount": 2000, "currency": "LKR" }
+  ],
+  "rules": [
+    {
+      "when": { "application_type": "first" },
+      "exclude_documents": ["police-complaint", "old-nic"],
+      "notes": ["apply-at-15"]
+    },
+    {
+      "when": { "application_type": "lost" },
+      "require_documents": ["police-complaint"],
+      "exclude_documents": ["old-nic"],
+      "notes": ["police-first"]
+    },
+    {
+      "when": { "application_type": "change" },
+      "require_documents": ["old-nic"],
+      "exclude_documents": ["police-complaint"]
+    },
+    {
+      "when": { "one_day": true },
+      "notes": ["one-day"]
+    },
+    {
+      "when": { "application_type": ["first", "lost", "change"] },
+      "notes": ["confirm-fee"]
+    }
+  ],
+  "content": {
+    "en": {
+      "name": "Get a National Identity Card (NIC)",
+      "summary": "Apply for your first NIC from age 15, replace a lost one, or change the details on your card.",
+      "agency": "Department for Registration of Persons",
+      "processing_time": "Normal: posted to you within about 3 months. One-day service: within about 3 hours, at the head office in Battaramulla or the Galle provincial office.",
+      "keywords": ["id card", "identity card", "national id", "nic", "lost id", "duplicate", "drp", "one-day"],
+      "fees": {
+        "first": "First NIC",
+        "amended": "Amended NIC (changed details or damaged card)",
+        "lost": "Duplicate of a lost NIC",
+        "one-day": "One-day service (added to the fee above)",
+        "post": "Registered post for a lost or amended card (normal service)",
+        "late": "Fine for applying more than a year after turning 15",
+        "translation": "English translation of an NIC"
+      },
+      "documents": [
+        { "id": "application", "name": "Application form DRP/1,7,8", "description": "Filled in and certified by your certifying officer.", "required": true },
+        { "id": "birth-cert", "name": "Birth certificate", "description": "Or an extract certified by the Additional District Registrar. Bring the original.", "required": true },
+        { "id": "photo-slip", "name": "Photo Reference Slip", "description": "From a DRP-registered photo studio. The photo must be taken within the last 6 months.", "required": true },
+        { "id": "fee-receipt", "name": "Fee receipt", "description": "Proof that you paid the application fee.", "required": true },
+        { "id": "police-complaint", "name": "Police complaint about the lost NIC", "description": "The original copy from the police station where you reported it.", "required": false },
+        { "id": "old-nic", "name": "Your current NIC", "description": "The card you used before, when you change your details or replace a damaged card.", "required": false }
+      ],
+      "steps": [
+        { "id": "photo", "title": "Get your photo taken at a DRP-registered studio", "detail": "The studio sends the photo to the DRP system and gives you a Photo Reference Slip. The photo is valid for 6 months; a studio can charge at most Rs 400." },
+        { "id": "fill-form", "title": "Fill in application form DRP/1,7,8", "detail": "Download it from drp.gov.lk or get it from your Grama Niladhari." },
+        { "id": "certify", "title": "Get the application certified", "detail": "By your Grama Niladhari (then counter-signed by the Divisional Secretary), your school Principal if you apply through school, or the Estate Superintendent if you live on an estate." },
+        { "id": "pay", "title": "Pay the fee", "detail": "Normal service: through your certifying officer. One-day service: at the one-day counter (Terminal D, 9th floor, head office)." },
+        { "id": "submit", "title": "Hand in the application", "detail": "Normal service: through your certifying officer. One-day service: go to Terminal D, 9th floor, DRP head office, Battaramulla, between 7.30am and 12.30pm with all original documents." },
+        { "id": "collect", "title": "Get your NIC", "detail": "Normal service: the card is posted to your home address within about 3 months. One-day service: wait at Terminal C; when you get the SMS, collect the card at Terminal A." }
+      ],
+      "offices": [
+        {
+          "name": "Department for Registration of Persons, Head Office",
+          "address": "Suhurupaya, Sri Subuthipura Road, Battaramulla",
+          "hours": "One-day service: 7.30am–12.30pm (Terminal D, 9th floor). Phone enquiries: weekdays 8.30am–4.15pm.",
+          "phone": "(011) 5226126 (NIC details), (011) 5226100"
+        },
+        {
+          "name": "Southern Provincial Office, Galle",
+          "address": "Galle. Call before you go.",
+          "hours": "Also offers the one-day service.",
+          "phone": "091 2228348"
+        },
+        {
+          "name": "Other provincial offices: Kurunegala, Batticaloa, Vavuniya",
+          "address": "Call the office for the address.",
+          "phone": "Kurunegala 037 222 4337, Batticaloa 065 222 9449, Vavuniya 024 222 7201"
+        }
+      ],
+      "questions": [
+        {
+          "id": "application_type",
+          "text": "What do you need?",
+          "type": "choice",
+          "options": [
+            { "value": "first", "label": "My first NIC" },
+            { "value": "lost", "label": "Replace a lost NIC" },
+            { "value": "change", "label": "Change details or replace a damaged card" }
+          ]
+        },
+        { "id": "one_day", "text": "Do you want the one-day service (Battaramulla or Galle only)?", "type": "boolean" }
+      ],
+      "forms": [
+        { "id": "drp-1-7-8", "name": "Application for a National Identity Card (DRP/1,7,8)", "url": "https://drp.gov.lk/en/assets/formats/application.pdf" }
+      ],
+      "notes": {
+        "apply-at-15": "Apply when you turn 15. Applying more than a year later means an extra fine of Rs 2,500.",
+        "police-first": "Report the lost NIC to the nearest police station first. You need the original police complaint.",
+        "one-day": "One-day service: get the form certified by your Grama Niladhari and Divisional Secretary first, then go to the head office (Battaramulla) or the Galle provincial office with all originals. It costs Rs 2,000 extra and takes about 3 hours.",
+        "confirm-fee": "Fees can change. Check the current fee on drp.gov.lk before you pay."
+      }
+    }
+  }
+}
