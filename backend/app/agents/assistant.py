@@ -83,18 +83,26 @@ def to_api_error(exc: BaseException) -> ApiError:
     return ApiError(503, "upstream_unavailable", "The assistant is unavailable right now.")
 
 
-async def with_deadline(events: AsyncIterator, deadline: float) -> AsyncIterator:
-    """Pass events through, raising TimeoutError once the loop clock passes `deadline`."""
+async def with_deadline(
+    events: AsyncIterator, deadline: float, first_by: float | None = None
+) -> AsyncIterator:
+    """Pass events through, raising TimeoutError once the loop clock passes `deadline`.
+
+    `first_by` is an earlier limit for the first event only: a model that hasn't started
+    answering by then is treated as busy.
+    """
     loop = asyncio.get_running_loop()
+    limit = min(deadline, first_by) if first_by is not None else deadline
     try:
         while True:
-            remaining = deadline - loop.time()
+            remaining = limit - loop.time()
             if remaining <= 0:
                 raise TimeoutError
             try:
                 item = await asyncio.wait_for(anext(events), timeout=remaining)
             except StopAsyncIteration:
                 return
+            limit = deadline  # it started answering: allow the full time
             yield item
     finally:
         await events.aclose()  # runs the inner generator's cleanup (session, context)
@@ -108,31 +116,36 @@ def is_overloaded(exc: BaseException) -> bool:
 class GeminiAssistant:
     """The real assistant: Google ADK orchestrator on Gemini.
 
-    If the main model is overloaded before any text was sent, the question is retried once on
-    the fallback model, so a busy model doesn't become an error for the citizen.
+    If a model is overloaded or slow to start before any text was sent, the question moves to
+    the next backup model (settings.gemini_fallback_models), so a busy model doesn't become an
+    error for the citizen. Overload is per model, so a second API key would not help.
     """
 
     def __init__(self) -> None:
         # ADK reads the key from the environment; our setting is the single source of truth.
         os.environ.setdefault("GOOGLE_API_KEY", settings.gemini_api_key.get_secret_value())
-        os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
+        os.environ.setdefault("GOOGLE_GENAI_USE_ENTERPRISE", "FALSE")  # Gemini API, not Vertex AI
         self.sessions = InMemorySessionService()
-        models = dict.fromkeys(
-            m for m in (settings.gemini_model, settings.gemini_fallback_model) if m
-        )
+        backups = [m.strip() for m in settings.gemini_fallback_models.split(",")]
+        self.models = list(dict.fromkeys(m for m in (settings.gemini_model, *backups) if m))
         self.runners = [
             Runner(app_name=APP_NAME, agent=build_agent(m), session_service=self.sessions)
-            for m in models
+            for m in self.models
         ]
 
     async def ask(self, question: AssistantQuestion, db) -> AsyncIterator[StreamEvent]:
         if not settings.gemini_api_key.get_secret_value():
             raise ApiError(503, "upstream_unavailable", "The assistant is not configured.")
-        deadline = asyncio.get_running_loop().time() + settings.assistant_timeout_seconds
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + settings.assistant_timeout_seconds
+        last = len(self.runners) - 1
         for attempt, runner in enumerate(self.runners):
+            first_by = None if attempt == last else loop.time() + settings.assistant_attempt_seconds
             sent_text = False
             try:
-                async for kind, value in with_deadline(self._run(runner, question, db), deadline):
+                async for kind, value in with_deadline(
+                    self._run(runner, question, db), deadline, first_by
+                ):
                     sent_text = sent_text or kind == "token"
                     yield (kind, value)
                 return
@@ -140,18 +153,19 @@ class GeminiAssistant:
                 raise
             except TimeoutError as e:
                 # A citizen should never wait minutes: Gemini's client retries quietly when busy.
-                log.warning("assistant timed out after %ss", settings.assistant_timeout_seconds)
-                raise ApiError(
-                    503,
-                    "upstream_unavailable",
-                    "The assistant is busy right now. Please try again.",
-                ) from e
+                if sent_text or attempt == last or loop.time() >= deadline:
+                    log.warning("assistant timed out (%s)", self.models[attempt])
+                    raise ApiError(
+                        503,
+                        "upstream_unavailable",
+                        "The assistant is busy right now. Please try again.",
+                    ) from e
+                log.warning("%s slow to start, trying the next model", self.models[attempt])
             except Exception as e:
-                last_runner = attempt == len(self.runners) - 1
-                if sent_text or last_runner or not is_overloaded(e):
+                if sent_text or attempt == last or not is_overloaded(e):
                     log.warning("assistant failed: %s", type(e).__name__)
                     raise to_api_error(e) from e
-                log.warning("model overloaded, retrying on fallback model")
+                log.warning("%s overloaded, trying the next model", self.models[attempt])
 
     async def _run(self, runner: Runner, question: AssistantQuestion, db):
         db_token, lang_token = tools.current_db.set(db), tools.current_lang.set(question.lang)

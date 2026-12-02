@@ -270,3 +270,74 @@ async def test_slow_assistant_gives_up_at_the_deadline():
         async for item in with_deadline(slow(), asyncio.get_running_loop().time() + 0.2):
             got.append(item)
     assert got == [("token", "Hello")] and cleaned == [True]  # partial text kept, cleanup ran
+
+
+# ---------- backup models (no Gemini: each "model" is a scripted fake) ----------
+
+
+def scripted_assistant(monkeypatch, behaviours: dict):
+    """A GeminiAssistant whose models behave as scripted: 'ok', 'busy', 'slow' or 'cut'."""
+    import asyncio
+
+    from pydantic import SecretStr
+
+    from app.agents.assistant import GeminiAssistant
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "gemini_api_key", SecretStr("test-key"))
+    monkeypatch.setattr(settings, "assistant_timeout_seconds", 2)
+    monkeypatch.setattr(settings, "assistant_attempt_seconds", 0.2)
+
+    assistant = object.__new__(GeminiAssistant)  # skip __init__: no ADK runners needed
+    assistant.models = list(behaviours)
+    assistant.runners = list(behaviours)
+    tried = []
+
+    async def run(runner, question, db):
+        tried.append(runner)
+        behaviour = behaviours[runner]
+        if behaviour == "busy":
+            raise gemini_error(503)
+        if behaviour == "slow":
+            await asyncio.sleep(10)
+        yield ("token", f"answer from {runner}")
+        if behaviour == "cut":
+            raise gemini_error(503)
+        yield ("done", make_answer(f"answer from {runner}", "en", [PASSPORT], []))
+
+    assistant._run = run
+    return assistant, tried
+
+
+async def answer_of(assistant):
+    events = [e async for e in assistant.ask(AssistantQuestion(question="Hi"), None)]
+    return events[-1][1].answer
+
+
+async def test_busy_model_falls_back_to_the_next(monkeypatch):
+    assistant, tried = scripted_assistant(monkeypatch, {"main": "busy", "backup": "ok"})
+    assert await answer_of(assistant) == "answer from backup"
+    assert tried == ["main", "backup"]
+
+
+async def test_slow_model_gives_the_backups_time(monkeypatch):
+    """As seen live: the main model hung ~30s; the backup must still get a turn."""
+    models = {"main": "slow", "backup": "busy", "lite": "ok"}
+    assistant, tried = scripted_assistant(monkeypatch, models)
+    assert await answer_of(assistant) == "answer from lite"
+    assert tried == ["main", "backup", "lite"]
+
+
+async def test_no_switch_after_text_was_sent(monkeypatch):
+    """Mixing two models' words in one answer would confuse the citizen."""
+    assistant, tried = scripted_assistant(monkeypatch, {"main": "cut", "backup": "ok"})
+    with pytest.raises(ApiError) as e:
+        await answer_of(assistant)
+    assert e.value.status == 503 and tried == ["main"]
+
+
+async def test_all_models_busy_is_a_friendly_503(monkeypatch):
+    assistant, _ = scripted_assistant(monkeypatch, {"main": "busy", "lite": "slow"})
+    with pytest.raises(ApiError) as e:
+        await answer_of(assistant)
+    assert e.value.status == 503
