@@ -19,6 +19,9 @@ from app.rag.embeddings import Embedder, get_embedder
 current_db: ContextVar[AsyncDatabase | None] = ContextVar("current_db", default=None)
 current_lang: ContextVar[str] = ContextVar("current_lang", default="en")
 current_embedder: ContextVar[Embedder | None] = ContextVar("current_embedder", default=None)
+# Passages shown to the model in this request, by ref ("S1" -> citation). The assistant keeps only
+# the ones the model actually cites in its answer, so a near-miss passage never becomes a source.
+current_sources: ContextVar[dict[str, dict] | None] = ContextVar("current_sources", default=None)
 
 SEARCH_K = 5
 # Passages scoring below this are treated as "not found" (scale 0-1). Tuned on 2 Dec with real
@@ -109,38 +112,38 @@ async def build_personal_checklist(service_slug: str, answers: dict) -> dict:
     }
 
 
-async def search_official_documents(query: str, service_slug: str = "") -> dict:
-    """Search the full text of official guides, forms and FAQs for a specific question that the
+async def search_official_documents(query: str, service_slug: str) -> dict:
+    """Search the full text of one service's official guides for a specific question that the
     service details don't answer (e.g. lost documents, special cases).
 
     Args:
         query: What to look for, in the citizen's words.
-        service_slug: Optional slug to limit the search to one service.
+        service_slug: The service slug from search_services, e.g. "passport". Required: find the
+            service first.
 
     Returns:
-        Relevant passages with their official source, or no passages if nothing reliable exists.
+        Passages, each with a ref such as "S1". Similar wording does not mean a passage answers
+        the question: use only passages that really do, and put their ref in square brackets after
+        the sentence that uses them, e.g. [S1]. If none answer it, say you are not sure.
     """
     vector = await _embedder().embed_query(query)
-    hits = await rag_store.search(_db(), vector, k=SEARCH_K, service_slug=service_slug or None)
+    hits = await rag_store.search(_db(), vector, k=SEARCH_K, service_slug=service_slug)
     relevant = [h for h in hits if h["score"] >= MIN_SCORE]
     if not relevant:
         return {"passages": [], "note": "No official passage matches this question."}
-    return {
-        "passages": [
-            {"title": h["title"], "text": h["text"], "source_url": h["source_url"]}
-            for h in relevant
-        ],
-        # Every passage the agent saw is a source; the API shows these, never model-written links.
-        "citations": [
-            {
+    sources = current_sources.get()
+    passages = []
+    for h in relevant:
+        ref = f"S{len(sources) + 1}" if sources is not None else f"S{len(passages) + 1}"
+        if sources is not None:
+            sources[ref] = {
                 "title": h["title"],
                 "url": h["source_url"],
                 "service_slug": h["service_slug"],
                 "snippet": h["text"][:200],
             }
-            for h in relevant
-        ],
-    }
+        passages.append({"ref": ref, "title": h["title"], "text": h["text"]})
+    return {"passages": passages}
 
 
 ALL_TOOLS = [

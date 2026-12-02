@@ -8,6 +8,7 @@ the model's text, so every source shown is a real record from our database.
 import asyncio
 import logging
 import os
+import re
 import uuid
 from collections.abc import AsyncIterator
 from typing import Any, Protocol
@@ -45,19 +46,33 @@ def build_prompt(q: AssistantQuestion) -> str:
 
 
 def collect_tool_output(event, citations: dict[str, Citation], contact: list) -> None:
-    """Pick citations and the office contact out of tool responses."""
+    """Pick the service page citation and the office contact out of tool responses."""
     for part in (event.content.parts if event.content else None) or []:
         response = part.function_response.response if part.function_response else None
         if not isinstance(response, dict):
             continue
-        found = ([response["citation"]] if response.get("citation") else []) + (
-            response.get("citations") or []
-        )
-        for c in found:
-            # One entry per official page, even if several passages came from it.
-            citations.setdefault(c["url"], Citation(**c))
+        if response.get("citation"):
+            c = response["citation"]
+            citations.setdefault(c["url"], Citation(**c))  # one entry per official page
         if response.get("contact"):
             contact[:] = [response["contact"]]
+
+
+# Passage refs the model writes after a sentence: [S1] or [S1, S2].
+REFS = re.compile(r"\s?\[(S\d+(?:\s*,\s*S\d+)*)\]")
+
+
+def apply_refs(text: str, sources: dict[str, dict], citations: dict[str, Citation]) -> str:
+    """Add a citation for each passage the model cited, and remove the refs from the text.
+
+    Passages the model saw but did not cite are not sources: search finds similar wording, the
+    model decides whether it actually answers the question.
+    """
+    for match in REFS.finditer(text):
+        for ref in re.split(r"\s*,\s*", match.group(1)):
+            if ref in sources:
+                citations.setdefault(sources[ref]["url"], Citation(**sources[ref]))
+    return REFS.sub("", text).strip()
 
 
 def _text(event) -> str:
@@ -169,6 +184,8 @@ class GeminiAssistant:
 
     async def _run(self, runner: Runner, question: AssistantQuestion, db):
         db_token, lang_token = tools.current_db.set(db), tools.current_lang.set(question.lang)
+        sources: dict[str, dict] = {}
+        sources_token = tools.current_sources.set(sources)
         session = await self.sessions.create_session(
             app_name=APP_NAME, user_id="citizen", session_id=uuid.uuid4().hex
         )
@@ -195,11 +212,12 @@ class GeminiAssistant:
         finally:
             tools.current_db.reset(db_token)
             tools.current_lang.reset(lang_token)
+            tools.current_sources.reset(sources_token)
             await self.sessions.delete_session(
                 app_name=APP_NAME, user_id="citizen", session_id=session.id
             )
 
-        answer_text = (final or "".join(streamed)).strip()
+        answer_text = apply_refs(final or "".join(streamed), sources, citations)
         cited = list(citations.values())
         yield ("citations", cited)
         yield ("done", make_answer(answer_text, question.lang, cited, contact))

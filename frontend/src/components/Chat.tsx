@@ -10,6 +10,7 @@ import ReactMarkdown from "react-markdown";
 
 import { useLanguage } from "@/components/LanguageProvider";
 import { ApiError, askAssistant } from "@/lib/api";
+import { hideRefs } from "@/lib/refs";
 import type { ChatTurn, Citation, Office } from "@/lib/types";
 
 type Message =
@@ -198,7 +199,7 @@ function AssistantMessage({ message: m }: { message: Extract<Message, { role: "a
     <article className="max-w-[90%] self-start rounded-2xl rounded-bl-sm border border-line bg-white px-4 py-3 shadow-sm">
       {m.content ? (
         <div className="prose-answer">
-          <ReactMarkdown>{m.content}</ReactMarkdown>
+          <ReactMarkdown>{hideRefs(m.content)}</ReactMarkdown>
         </div>
       ) : (
         m.streaming && <p className="animate-pulse text-ink-muted">{t.thinking}</p>
