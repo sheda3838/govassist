@@ -1,0 +1,124 @@
+{
+  "_id": "driving-licence",
+  "category": "vehicles",
+  "source_url": "https://dmt.gov.lk/driving-licence/new-driving-licence",
+  "last_verified": "2026-12-02",
+  "related": ["nic", "birth-certificate"],
+  "fees": [
+    { "id": "one-class", "amount": 2500, "currency": "LKR" },
+    { "id": "one-class-same-day", "amount": 3500, "currency": "LKR" },
+    { "id": "two-classes", "amount": 3000, "currency": "LKR" },
+    { "id": "two-classes-same-day", "amount": 4000, "currency": "LKR" },
+    { "id": "three-classes", "amount": 3500, "currency": "LKR" },
+    { "id": "three-classes-same-day", "amount": 4500, "currency": "LKR" },
+    { "id": "add-class", "amount": 2500, "currency": "LKR" },
+    { "id": "add-class-same-day", "amount": 3500, "currency": "LKR" },
+    { "id": "written-retest", "amount": 500, "currency": "LKR" },
+    { "id": "practical-retest", "amount": 1000, "currency": "LKR" },
+    { "id": "l-plates", "amount": 1000, "currency": "LKR" },
+    { "id": "post", "amount": 225, "currency": "LKR" }
+  ],
+  "rules": [
+    {
+      "when": { "licence_type": "light" },
+      "exclude_documents": ["current-licence"],
+      "notes": ["light-ages", "confirm-fee"]
+    },
+    {
+      "when": { "licence_type": "heavy" },
+      "require_documents": ["current-licence"],
+      "exclude_documents": ["birth-cert"],
+      "notes": ["heavy-rules", "confirm-fee"]
+    },
+    {
+      "when": { "office_type": "online" },
+      "exclude_documents": ["photos"],
+      "notes": ["photos-at-office"]
+    },
+    {
+      "when": { "office_type": "offline" },
+      "require_documents": ["photos"]
+    }
+  ],
+  "content": {
+    "en": {
+      "name": "Get a driving licence",
+      "summary": "Get your first driving licence (learner's permit, written and practical tests), or add heavy vehicles to your licence.",
+      "agency": "Department of Motor Traffic",
+      "processing_time": "At least 3 months: you practise with a learner's permit (valid up to 18 months) before the practical test. Same-day service is available for a higher fee.",
+      "keywords": ["driving licence", "driving license", "learner", "learner's permit", "dmt", "motor traffic", "car", "motorcycle", "bike", "three-wheeler", "heavy vehicle", "written test", "trial"],
+      "fees": {
+        "one-class": "Learner's permit and licence, one vehicle class, normal service",
+        "one-class-same-day": "Learner's permit and licence, one vehicle class, same-day service",
+        "two-classes": "Learner's permit and licence, two classes at once, normal service",
+        "two-classes-same-day": "Learner's permit and licence, two classes at once, same-day service",
+        "three-classes": "Learner's permit and licence, three or more classes, normal service",
+        "three-classes-same-day": "Learner's permit and licence, three or more classes, same-day service",
+        "add-class": "Adding a vehicle class to your licence (e.g. heavy vehicles), normal service",
+        "add-class-same-day": "Adding a vehicle class to your licence, same-day service",
+        "written-retest": "Re-sitting the written test",
+        "practical-retest": "Re-sitting the practical test",
+        "l-plates": "A pair of \"L\" plates (11\" × 9\"; the 5\" × 4\" size is Rs 500)",
+        "post": "Postal charges (packaging, delivery and courier)"
+      },
+      "documents": [
+        { "id": "nic", "name": "National Identity Card", "description": "Or a valid passport that shows your NIC number.", "required": true },
+        { "id": "birth-cert", "name": "Birth certificate", "description": "The original, for your first driving licence.", "required": true },
+        { "id": "medical", "name": "Medical certificate", "description": "Aptitude Medical Certificate from the National Transport Medical Institution, from the last 6 months.", "required": true },
+        { "id": "photos", "name": "Two photos", "description": "Passport size, black and white, white background. Only at offices that don't take photos themselves.", "required": false },
+        { "id": "current-licence", "name": "Your current driving licence", "description": "A light-vehicle licence (class B or B1) you have held for at least 2 years.", "required": false }
+      ],
+      "steps": [
+        { "id": "medical", "title": "Get your medical certificate", "detail": "From the National Transport Medical Institution. It is valid for 6 months." },
+        { "id": "register", "title": "Register at a Department of Motor Traffic office", "detail": "Go in person with your documents and pay the fee." },
+        { "id": "written-test", "title": "Sit the written test", "detail": "From age 17 for light vehicles, or 20 for heavy vehicles." },
+        { "id": "learner-permit", "title": "Get your learner's permit and practise", "detail": "After passing the written test you get a learner's permit, valid for up to 18 months." },
+        { "id": "practical-test", "title": "Sit the practical test", "detail": "At least 3 months after getting the learner's permit, and from age 18 (21 for heavy vehicles). You must pass it." },
+        { "id": "licence", "title": "Get your smart card licence", "detail": "At the office, or by post for a postal charge." }
+      ],
+      "offices": [
+        {
+          "name": "Department of Motor Traffic, Head Office",
+          "address": "No. 341, Elvitigala Mawatha, Colombo 05",
+          "phone": "+94 11 269 4331, info@dmt.gov.lk"
+        },
+        {
+          "name": "Driving licence head office, Werahera",
+          "address": "Werahera. Photos are taken at the office.",
+          "hours": "Check the hours with the department before you go."
+        },
+        {
+          "name": "District offices that take photos (online method)",
+          "address": "Kurunegala, Hambantota, Gampaha (and the Negombo sub-office), Anuradhapura, Kalutara, Jaffna, Monaragala. Other district offices need two printed photos."
+        }
+      ],
+      "questions": [
+        {
+          "id": "licence_type",
+          "text": "What do you want to drive?",
+          "type": "choice",
+          "options": [
+            { "value": "light", "label": "Car, van, three-wheeler or motorcycle (first licence)" },
+            { "value": "heavy", "label": "Heavy vehicles: lorry or bus (I already have a licence)" }
+          ]
+        },
+        {
+          "id": "office_type",
+          "text": "Which office will you go to?",
+          "type": "choice",
+          "options": [
+            { "value": "online", "label": "Werahera, Kurunegala, Hambantota, Gampaha/Negombo, Anuradhapura, Kalutara, Jaffna or Monaragala" },
+            { "value": "offline", "label": "Another district office" }
+          ]
+        }
+      ],
+      "forms": [],
+      "notes": {
+        "light-ages": "Written test from age 17. Practical test from age 18, at least 3 months after you get the learner's permit.",
+        "heavy-rules": "You need a class B or B1 licence held for at least 2 years. Written test from 20, practical test from 21. Minimum height: 4 feet 10 inches for a light lorry or bus, 5 feet for a lorry or bus.",
+        "photos-at-office": "No need to bring photos: they are taken at the office.",
+        "confirm-fee": "Fees can change. Check the current fee on dmt.gov.lk before you pay."
+      }
+    }
+  }
+}
