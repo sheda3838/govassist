@@ -145,9 +145,36 @@ class ServiceDoc(_Strict):
                     for x in getattr(rule, field)
                     if x not in known
                 ]
+        problems += _translation_problems(self.content)
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+
+def _translation_problems(content: dict[str, ContentDoc]) -> list[str]:
+    """A translation must use the same ids as English, or checklists break in that language.
+
+    Lists replace the English list as a whole, so they need exactly the same ids. Labels (fees,
+    notes) fall back to English one id at a time, so a translation may cover only some of them.
+    Sections left out (or empty) fall back to English.
+    """
+    en, problems = content["en"], []
+    for lang, c in content.items():
+        if lang == "en":
+            continue
+        for section in ("documents", "steps", "questions", "forms"):
+            items = getattr(c, section)
+            if items and {i.id for i in items} != {i.id for i in getattr(en, section)}:
+                problems.append(f"content.{lang}.{section}: ids differ from English")
+        for section in ("notes", "fees"):
+            unknown = set(getattr(c, section)) - set(getattr(en, section))
+            if unknown:
+                problems.append(f"content.{lang}.{section}: unknown ids {sorted(unknown)}")
+        en_options = {q.id: {o.value for o in q.options or []} for q in en.questions}
+        for q in c.questions:
+            if q.id in en_options and {o.value for o in q.options or []} != en_options[q.id]:
+                problems.append(f"content.{lang}.questions.{q.id}: option values differ")
+    return problems
 
 
 class CategoryDoc(_Strict):

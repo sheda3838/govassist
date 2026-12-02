@@ -4,27 +4,63 @@
   "source_url": "https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations",
   "last_verified": "2026-12-02",
   "apply_online_url": "https://online.ebmd.rgd.gov.lk",
-  "related": ["nic", "passport"],
+  "related": [
+    "nic",
+    "passport"
+  ],
   "fees": [
-    { "id": "copy", "amount": 120, "currency": "LKR" },
-    { "id": "search", "amount": 250, "currency": "LKR" },
-    { "id": "translation", "amount": 600, "currency": "LKR" }
+    {
+      "id": "copy",
+      "amount": 120,
+      "currency": "LKR"
+    },
+    {
+      "id": "search",
+      "amount": 250,
+      "currency": "LKR"
+    },
+    {
+      "id": "translation",
+      "amount": 600,
+      "currency": "LKR"
+    }
   ],
   "rules": [
     {
-      "when": { "knows_registration_number": false },
-      "notes": ["search-fee"]
+      "when": {
+        "knows_registration_number": false
+      },
+      "notes": [
+        "search-fee"
+      ]
     },
     {
-      "when": { "need_translation": true },
-      "require_documents": ["translation-form", "certified-copy"],
-      "notes": ["translation-time", "confirm-fee"]
+      "when": {
+        "need_translation": true
+      },
+      "require_documents": [
+        "translation-form",
+        "certified-copy"
+      ],
+      "notes": [
+        "translation-time",
+        "confirm-fee"
+      ]
     },
     {
-      "when": { "need_translation": false },
-      "exclude_documents": ["translation-form", "certified-copy"],
-      "exclude_steps": ["translate"],
-      "notes": ["confirm-fee"]
+      "when": {
+        "need_translation": false
+      },
+      "exclude_documents": [
+        "translation-form",
+        "certified-copy"
+      ],
+      "exclude_steps": [
+        "translate"
+      ],
+      "notes": [
+        "confirm-fee"
+      ]
     }
   ],
   "content": {
@@ -33,26 +69,83 @@
       "summary": "Get a certified copy of a birth certificate at a Divisional Secretariat or online through eBMD, and an English, Sinhala or Tamil translation if you need one.",
       "agency": "Registrar General's Department",
       "processing_time": "At a Divisional Secretariat: same day if the birth is in the eBMD system. Online: about 5 working days. Translations: 3 working days.",
-      "keywords": ["birth", "certificate", "certified copy", "ebmd", "registrar", "translation", "divisional secretariat"],
+      "keywords": [
+        "birth",
+        "certificate",
+        "certified copy",
+        "ebmd",
+        "registrar",
+        "translation",
+        "divisional secretariat"
+      ],
       "fees": {
         "copy": "Certified copy, birth number and registration date known (per copy)",
         "search": "Certified copy when you don't know those details (search of up to two years, per copy; extra copies Rs 120)",
         "translation": "Translated copy (per copy)"
       },
       "documents": [
-        { "id": "application", "name": "Application form", "description": "\"Application for birth certificate or search registers\", from any Divisional Secretariat or rgd.gov.lk. Online, you fill it in on the eBMD website instead.", "required": true },
-        { "id": "payment-slip", "name": "Payment receipt or bank slip", "description": "From the Divisional Secretariat or the Bank of Ceylon. ATM and online transfers are not accepted at the office.", "required": true },
-        { "id": "envelope", "name": "Stamped, self-addressed envelope", "description": "Only if you want the copy posted to you.", "required": false },
-        { "id": "translation-form", "name": "Translation application form", "description": "For a translated copy.", "required": false },
-        { "id": "certified-copy", "name": "Certified copy to translate", "description": "A certified copy obtained from a Divisional Secretariat.", "required": false }
+        {
+          "id": "application",
+          "name": "Application form",
+          "description": "\"Application for birth certificate or search registers\", from any Divisional Secretariat or rgd.gov.lk. Online, you fill it in on the eBMD website instead.",
+          "required": true
+        },
+        {
+          "id": "payment-slip",
+          "name": "Payment receipt or bank slip",
+          "description": "From the Divisional Secretariat or the Bank of Ceylon. ATM and online transfers are not accepted at the office.",
+          "required": true
+        },
+        {
+          "id": "envelope",
+          "name": "Stamped, self-addressed envelope",
+          "description": "Only if you want the copy posted to you.",
+          "required": false
+        },
+        {
+          "id": "translation-form",
+          "name": "Translation application form",
+          "description": "For a translated copy.",
+          "required": false
+        },
+        {
+          "id": "certified-copy",
+          "name": "Certified copy to translate",
+          "description": "A certified copy obtained from a Divisional Secretariat.",
+          "required": false
+        }
       ],
       "steps": [
-        { "id": "choose", "title": "Choose online or at an office", "detail": "Online at online.ebmd.rgd.gov.lk (about 5 working days), or at the Registrar Division of a Divisional Secretariat. If the birth is in the eBMD system, any Divisional Secretariat can issue it the same day; otherwise go to the one where the birth was registered." },
-        { "id": "fill-form", "title": "Fill in the application", "detail": "Give the details of the birth accurately. Knowing the birth registration number and date of registration makes it cheaper." },
-        { "id": "pay", "title": "Pay the fee", "detail": "Online: a payment link is sent to your email and phone within 2 days; pay by Visa or MasterCard. Office: pay at the Divisional Secretariat or into the Registrar General's account at Bank of Ceylon, Battaramulla (No. 7039827), and keep the slip." },
-        { "id": "submit", "title": "Hand in the form (office only)", "detail": "Give the form and the payment receipt to the Registrar Division. Add a stamped, self-addressed envelope if you want it posted." },
-        { "id": "receive", "title": "Get your copy", "detail": "By post, or collect it from the Divisional Secretariat's Registrar Division." },
-        { "id": "translate", "title": "Get it translated", "detail": "At a translator office, weekdays 9.00am–2.30pm, with the translation form and the certified copy. It takes 3 working days." }
+        {
+          "id": "choose",
+          "title": "Choose online or at an office",
+          "detail": "Online at online.ebmd.rgd.gov.lk (about 5 working days), or at the Registrar Division of a Divisional Secretariat. If the birth is in the eBMD system, any Divisional Secretariat can issue it the same day; otherwise go to the one where the birth was registered."
+        },
+        {
+          "id": "fill-form",
+          "title": "Fill in the application",
+          "detail": "Give the details of the birth accurately. Knowing the birth registration number and date of registration makes it cheaper."
+        },
+        {
+          "id": "pay",
+          "title": "Pay the fee",
+          "detail": "Online: a payment link is sent to your email and phone within 2 days; pay by Visa or MasterCard. Office: pay at the Divisional Secretariat or into the Registrar General's account at Bank of Ceylon, Battaramulla (No. 7039827), and keep the slip."
+        },
+        {
+          "id": "submit",
+          "title": "Hand in the form (office only)",
+          "detail": "Give the form and the payment receipt to the Registrar Division. Add a stamped, self-addressed envelope if you want it posted."
+        },
+        {
+          "id": "receive",
+          "title": "Get your copy",
+          "detail": "By post, or collect it from the Divisional Secretariat's Registrar Division."
+        },
+        {
+          "id": "translate",
+          "title": "Get it translated",
+          "detail": "At a translator office, weekdays 9.00am–2.30pm, with the translation form and the certified copy. It takes 3 working days."
+        }
       ],
       "offices": [
         {
@@ -67,17 +160,283 @@
         }
       ],
       "questions": [
-        { "id": "knows_registration_number", "text": "Do you know the birth registration number and the date it was registered?", "type": "boolean" },
-        { "id": "need_translation", "text": "Do you need a translation (for example, into English)?", "type": "boolean" }
+        {
+          "id": "knows_registration_number",
+          "text": "Do you know the birth registration number and the date it was registered?",
+          "type": "boolean"
+        },
+        {
+          "id": "need_translation",
+          "text": "Do you need a translation (for example, into English)?",
+          "type": "boolean"
+        }
       ],
       "forms": [
-        { "id": "application", "name": "Application for birth certificate or search registers", "url": "https://rgd.gov.lk/web/images/pdf/birth/Application_for_birth_certificate_or_search_registeres_2017-04-25.pdf" },
-        { "id": "translation", "name": "Translation application", "url": "https://rgd.gov.lk/web/images/pdf/bmd-translation.pdf" }
+        {
+          "id": "application",
+          "name": "Application for birth certificate or search registers",
+          "url": "https://rgd.gov.lk/web/images/pdf/birth/Application_for_birth_certificate_or_search_registeres_2017-04-25.pdf"
+        },
+        {
+          "id": "translation",
+          "name": "Translation application",
+          "url": "https://rgd.gov.lk/web/images/pdf/bmd-translation.pdf"
+        }
       ],
       "notes": {
         "search-fee": "Without the registration number and date, the office has to search the registers: Rs 250 per copy instead of Rs 120.",
         "translation-time": "Translations take 3 working days. There is no one-day service for translations.",
         "confirm-fee": "Fees can change. Online, the fee is shown in the payment link. Confirm with the Divisional Secretariat before you pay."
+      }
+    },
+    "si": {
+      "name": "උප්පැන්න සහතිකයක පිටපතක් ලබාගැනීම",
+      "summary": "ප්‍රාදේශීය ලේකම් කාර්යාලයකින් හෝ eBMD හරහා මාර්ගගතව උප්පැන්න සහතිකයක සහතික කළ පිටපතක් ලබාගන්න. අවශ්‍ය නම් ඉංග්‍රීසි, සිංහල හෝ දෙමළ පරිවර්තනයක්ද ලබාගන්න.",
+      "agency": "රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව",
+      "processing_time": "ප්‍රාදේශීය ලේකම් කාර්යාලයේදී: උප්පැන්නය eBMD පද්ධතියේ ඇත්නම් එදිනම. මාර්ගගතව: වැඩ කරන දින 5ක් පමණ. පරිවර්තන: වැඩ කරන දින 3.",
+      "keywords": [
+        "උප්පැන්න සහතිකය",
+        "උප්පැන්නය",
+        "සහතික කළ පිටපත",
+        "රෙජිස්ට්‍රාර්",
+        "පරිවර්තනය",
+        "ප්‍රාදේශීය ලේකම්",
+        "ebmd"
+      ],
+      "fees": {
+        "copy": "සහතික කළ පිටපත, උප්පැන්න අංකය සහ ලියාපදිංචි දිනය දන්නා විට (පිටපතකට)",
+        "search": "එම තොරතුරු නොදන්නා විට සහතික කළ පිටපත (වසර දෙකක් දක්වා සෙවීම, පිටපතකට; අමතර පිටපත් රු. 120)",
+        "translation": "පරිවර්තිත පිටපත (පිටපතකට)"
+      },
+      "documents": [
+        {
+          "id": "application",
+          "name": "අයදුම් පත්‍රය",
+          "description": "\"උප්පැන්න සහතිකය හෝ ලේඛන සෙවීම සඳහා අයදුම්පත\", ඕනෑම ප්‍රාදේශීය ලේකම් කාර්යාලයකින් හෝ rgd.gov.lk වෙතින්. මාර්ගගතව නම්, ඒ වෙනුවට eBMD වෙබ් අඩවියේ එය පුරවන්න.",
+          "required": true
+        },
+        {
+          "id": "payment-slip",
+          "name": "ගෙවීම් රිසිට්පත හෝ බැංකු පත්‍රිකාව",
+          "description": "ප්‍රාදේශීය ලේකම් කාර්යාලයෙන් හෝ ලංකා බැංකුවෙන්. කාර්යාලයේදී ATM හෝ මාර්ගගත මුදල් පැවරීම් භාර නොගනී.",
+          "required": true
+        },
+        {
+          "id": "envelope",
+          "name": "මුද්දර ඇලවූ, ඔබේ ලිපිනය සහිත ලියුම් කවරය",
+          "description": "පිටපත තැපෑලෙන් ලබාගැනීමට අවශ්‍ය නම් පමණි.",
+          "required": false
+        },
+        {
+          "id": "translation-form",
+          "name": "පරිවර්තන අයදුම් පත්‍රය",
+          "description": "පරිවර්තිත පිටපතක් සඳහා.",
+          "required": false
+        },
+        {
+          "id": "certified-copy",
+          "name": "පරිවර්තනය කළ යුතු සහතික කළ පිටපත",
+          "description": "ප්‍රාදේශීය ලේකම් කාර්යාලයකින් ලබාගත් සහතික කළ පිටපතක්.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "choose",
+          "title": "මාර්ගගතව ද කාර්යාලයේ ද යන්න තෝරන්න",
+          "detail": "මාර්ගගතව online.ebmd.rgd.gov.lk හි (වැඩ කරන දින 5ක් පමණ), නැතහොත් ප්‍රාදේශීය ලේකම් කාර්යාලයක රෙජිස්ට්‍රාර් අංශයේ. උප්පැන්නය eBMD පද්ධතියේ ඇත්නම්, ඕනෑම ප්‍රාදේශීය ලේකම් කාර්යාලයකින් එදිනම ලබාගත හැක; නැතිනම් උප්පැන්නය ලියාපදිංචි කළ කාර්යාලයට යන්න."
+        },
+        {
+          "id": "fill-form",
+          "title": "අයදුම්පත පුරවන්න",
+          "detail": "උප්පැන්නයේ තොරතුරු නිවැරදිව දෙන්න. උප්පැන්න ලියාපදිංචි අංකය සහ ලියාපදිංචි දිනය දැන සිටීම ගාස්තුව අඩු කරයි."
+        },
+        {
+          "id": "pay",
+          "title": "ගාස්තුව ගෙවන්න",
+          "detail": "මාර්ගගතව: දින 2ක් ඇතුළත ඔබේ ඊමේල් සහ දුරකථනයට ගෙවීම් සබැඳියක් එවනු ලැබේ; Visa හෝ MasterCard මගින් ගෙවන්න. කාර්යාලයේදී: ප්‍රාදේශීය ලේකම් කාර්යාලයේ හෝ ලංකා බැංකුව බත්තරමුල්ල ශාඛාවේ රෙජිස්ට්‍රාර් ජනරාල්ගේ ගිණුමට (අංක 7039827) ගෙවා පත්‍රිකාව තබාගන්න."
+        },
+        {
+          "id": "submit",
+          "title": "අයදුම්පත භාර දෙන්න (කාර්යාලයේදී පමණි)",
+          "detail": "අයදුම්පත සහ ගෙවීම් රිසිට්පත රෙජිස්ට්‍රාර් අංශයට දෙන්න. තැපෑලෙන් අවශ්‍ය නම් මුද්දර ඇලවූ, ඔබේ ලිපිනය සහිත ලියුම් කවරයක් එක් කරන්න."
+        },
+        {
+          "id": "receive",
+          "title": "ඔබේ පිටපත ලබාගන්න",
+          "detail": "තැපෑලෙන්, නැතහොත් ප්‍රාදේශීය ලේකම් කාර්යාලයේ රෙජිස්ට්‍රාර් අංශයෙන් ලබාගන්න."
+        },
+        {
+          "id": "translate",
+          "title": "පරිවර්තනය කරවා ගන්න",
+          "detail": "පරිවර්තන අයදුම්පත සහ සහතික කළ පිටපත සමඟ, සතියේ දිනවල පෙ.ව. 9.00–ප.ව. 2.30 පරිවර්තක කාර්යාලයකදී. වැඩ කරන දින 3ක් ගත වේ."
+        }
+      ],
+      "offices": [
+        {
+          "name": "ඔබේ ප්‍රාදේශීය ලේකම් කාර්යාලය (රෙජිස්ට්‍රාර් අංශය)",
+          "address": "උප්පැන්නය සිදුවූ ප්‍රදේශයේ ප්‍රාදේශීය ලේකම් කාර්යාලය, නැතහොත් උප්පැන්නය eBMD පද්ධතියේ ඇත්නම් ඕනෑම ප්‍රාදේශීය ලේකම් කාර්යාලයක්."
+        },
+        {
+          "name": "රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව, ප්‍රධාන කාර්යාලය",
+          "address": "No. 234/A3, Denzil Kobbekaduwa Mawatha, Battaramulla",
+          "hours": "පරිවර්තන: සතියේ දිනවල පෙ.ව. 9.00–ප.ව. 2.30.",
+          "phone": "+94 11 2889488 (eBMD help: 011 2889518)"
+        }
+      ],
+      "questions": [
+        {
+          "id": "knows_registration_number",
+          "text": "උප්පැන්න ලියාපදිංචි අංකය සහ එය ලියාපදිංචි කළ දිනය ඔබ දන්නවාද?",
+          "type": "boolean"
+        },
+        {
+          "id": "need_translation",
+          "text": "ඔබට පරිවර්තනයක් අවශ්‍යද (උදාහරණයක් ලෙස ඉංග්‍රීසියට)?",
+          "type": "boolean"
+        }
+      ],
+      "forms": [
+        {
+          "id": "application",
+          "name": "උප්පැන්න සහතිකය හෝ ලේඛන සෙවීම සඳහා අයදුම්පත",
+          "url": "https://rgd.gov.lk/web/images/pdf/birth/Application_for_birth_certificate_or_search_registeres_2017-04-25.pdf"
+        },
+        {
+          "id": "translation",
+          "name": "පරිවර්තන අයදුම්පත",
+          "url": "https://rgd.gov.lk/web/images/pdf/bmd-translation.pdf"
+        }
+      ],
+      "notes": {
+        "search-fee": "ලියාපදිංචි අංකය සහ දිනය නොමැතිව, කාර්යාලයට ලේඛන සෙවීමට සිදුවේ: පිටපතකට රු. 120 වෙනුවට රු. 250.",
+        "translation-time": "පරිවර්තන සඳහා වැඩ කරන දින 3ක් ගත වේ. පරිවර්තන සඳහා එක්දින සේවාවක් නැත.",
+        "confirm-fee": "ගාස්තු වෙනස් විය හැක. මාර්ගගතව, ගාස්තුව ගෙවීම් සබැඳියේ පෙන්වයි. ගෙවීමට පෙර ප්‍රාදේශීය ලේකම් කාර්යාලයෙන් තහවුරු කරගන්න."
+      }
+    },
+    "ta": {
+      "name": "பிறப்புச் சான்றிதழின் பிரதி பெறுதல்",
+      "summary": "பிரதேச செயலகத்தில் அல்லது eBMD மூலம் இணையவழியில் பிறப்புச் சான்றிதழின் உறுதிப்படுத்தப்பட்ட பிரதியைப் பெறுங்கள். தேவையெனில் ஆங்கில, சிங்கள அல்லது தமிழ் மொழிபெயர்ப்பும் பெறலாம்.",
+      "agency": "பதிவாளர் நாயகம் திணைக்களம்",
+      "processing_time": "பிரதேச செயலகத்தில்: பிறப்பு eBMD முறைமையில் இருந்தால் அதே நாளில். இணையவழி: சுமார் 5 வேலை நாட்கள். மொழிபெயர்ப்பு: 3 வேலை நாட்கள்.",
+      "keywords": [
+        "பிறப்புச் சான்றிதழ்",
+        "பிறப்பு",
+        "உறுதிப்படுத்தப்பட்ட பிரதி",
+        "பதிவாளர்",
+        "மொழிபெயர்ப்பு",
+        "பிரதேச செயலகம்",
+        "ebmd"
+      ],
+      "fees": {
+        "copy": "உறுதிப்படுத்தப்பட்ட பிரதி, பிறப்பு இலக்கமும் பதிவுத் திகதியும் தெரிந்தால் (ஒரு பிரதிக்கு)",
+        "search": "அந்த விவரங்கள் தெரியாவிட்டால் உறுதிப்படுத்தப்பட்ட பிரதி (இரண்டு ஆண்டுகள் வரை தேடல், ஒரு பிரதிக்கு; மேலதிகப் பிரதிகள் ரூ. 120)",
+        "translation": "மொழிபெயர்க்கப்பட்ட பிரதி (ஒரு பிரதிக்கு)"
+      },
+      "documents": [
+        {
+          "id": "application",
+          "name": "விண்ணப்பப் படிவம்",
+          "description": "\"பிறப்புச் சான்றிதழ் அல்லது பதிவேடுகளைத் தேடுவதற்கான விண்ணப்பம்\", எந்தப் பிரதேச செயலகத்திலும் அல்லது rgd.gov.lk இலிருந்து. இணையவழியில் எனில், அதற்குப் பதிலாக eBMD இணையத்தளத்தில் நிரப்புங்கள்.",
+          "required": true
+        },
+        {
+          "id": "payment-slip",
+          "name": "கட்டணப் பற்றுச்சீட்டு அல்லது வங்கிச் சீட்டு",
+          "description": "பிரதேச செயலகத்திலிருந்து அல்லது இலங்கை வங்கியிலிருந்து. அலுவலகத்தில் ATM அல்லது இணையவழிப் பணப் பரிமாற்றங்கள் ஏற்கப்படாது.",
+          "required": true
+        },
+        {
+          "id": "envelope",
+          "name": "முத்திரை ஒட்டிய, உங்கள் முகவரியிட்ட கடித உறை",
+          "description": "பிரதியைத் தபாலில் பெற விரும்பினால் மட்டும்.",
+          "required": false
+        },
+        {
+          "id": "translation-form",
+          "name": "மொழிபெயர்ப்பு விண்ணப்பப் படிவம்",
+          "description": "மொழிபெயர்க்கப்பட்ட பிரதிக்கு.",
+          "required": false
+        },
+        {
+          "id": "certified-copy",
+          "name": "மொழிபெயர்க்க வேண்டிய உறுதிப்படுத்தப்பட்ட பிரதி",
+          "description": "பிரதேச செயலகத்தில் பெற்ற உறுதிப்படுத்தப்பட்ட பிரதி.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "choose",
+          "title": "இணையவழியா அலுவலகமா எனத் தெரிவுசெய்யுங்கள்",
+          "detail": "இணையவழியில் online.ebmd.rgd.gov.lk இல் (சுமார் 5 வேலை நாட்கள்), அல்லது பிரதேச செயலகத்தின் பதிவாளர் பிரிவில். பிறப்பு eBMD முறைமையில் இருந்தால், எந்தப் பிரதேச செயலகமும் அதே நாளில் வழங்கலாம்; இல்லையெனில் பிறப்புப் பதிவுசெய்யப்பட்ட அலுவலகத்துக்குச் செல்லுங்கள்."
+        },
+        {
+          "id": "fill-form",
+          "title": "விண்ணப்பத்தை நிரப்புங்கள்",
+          "detail": "பிறப்பு விவரங்களைச் சரியாக வழங்குங்கள். பிறப்புப் பதிவு இலக்கமும் பதிவுத் திகதியும் தெரிந்தால் கட்டணம் குறைவு."
+        },
+        {
+          "id": "pay",
+          "title": "கட்டணத்தைச் செலுத்துங்கள்",
+          "detail": "இணையவழி: 2 நாட்களுக்குள் உங்கள் மின்னஞ்சலுக்கும் தொலைபேசிக்கும் கட்டண இணைப்பு அனுப்பப்படும்; Visa அல்லது MasterCard மூலம் செலுத்துங்கள். அலுவலகம்: பிரதேச செயலகத்தில் அல்லது இலங்கை வங்கி பத்தரமுல்லைக் கிளையில் பதிவாளர் நாயகத்தின் கணக்குக்கு (இல. 7039827) செலுத்தி, சீட்டை வைத்திருங்கள்."
+        },
+        {
+          "id": "submit",
+          "title": "படிவத்தைக் கையளியுங்கள் (அலுவலகத்தில் மட்டும்)",
+          "detail": "படிவத்தையும் கட்டணப் பற்றுச்சீட்டையும் பதிவாளர் பிரிவில் கொடுங்கள். தபாலில் வேண்டுமெனில் முத்திரை ஒட்டிய, உங்கள் முகவரியிட்ட கடித உறையைச் சேர்க்கவும்."
+        },
+        {
+          "id": "receive",
+          "title": "உங்கள் பிரதியைப் பெறுங்கள்",
+          "detail": "தபாலில், அல்லது பிரதேச செயலகத்தின் பதிவாளர் பிரிவில் பெறுங்கள்."
+        },
+        {
+          "id": "translate",
+          "title": "மொழிபெயர்ப்புச் செய்யுங்கள்",
+          "detail": "மொழிபெயர்ப்பு விண்ணப்பப் படிவம் மற்றும் உறுதிப்படுத்தப்பட்ட பிரதியுடன், வார நாட்களில் மு.ப. 9.00–பி.ப. 2.30 மொழிபெயர்ப்பாளர் அலுவலகத்தில். 3 வேலை நாட்கள் ஆகும்."
+        }
+      ],
+      "offices": [
+        {
+          "name": "உங்கள் பிரதேச செயலகம் (பதிவாளர் பிரிவு)",
+          "address": "பிறப்பு நிகழ்ந்த இடத்தின் பிரதேச செயலகம், அல்லது பிறப்பு eBMD முறைமையில் இருந்தால் எந்தப் பிரதேச செயலகமும்."
+        },
+        {
+          "name": "பதிவாளர் நாயகம் திணைக்களம், தலைமை அலுவலகம்",
+          "address": "No. 234/A3, Denzil Kobbekaduwa Mawatha, Battaramulla",
+          "hours": "மொழிபெயர்ப்பு: வார நாட்களில் மு.ப. 9.00–பி.ப. 2.30.",
+          "phone": "+94 11 2889488 (eBMD help: 011 2889518)"
+        }
+      ],
+      "questions": [
+        {
+          "id": "knows_registration_number",
+          "text": "பிறப்புப் பதிவு இலக்கமும் அது பதிவுசெய்யப்பட்ட திகதியும் உங்களுக்குத் தெரியுமா?",
+          "type": "boolean"
+        },
+        {
+          "id": "need_translation",
+          "text": "உங்களுக்கு மொழிபெயர்ப்பு தேவையா (உதாரணமாக ஆங்கிலத்துக்கு)?",
+          "type": "boolean"
+        }
+      ],
+      "forms": [
+        {
+          "id": "application",
+          "name": "பிறப்புச் சான்றிதழ் அல்லது பதிவேடுகளைத் தேடுவதற்கான விண்ணப்பம்",
+          "url": "https://rgd.gov.lk/web/images/pdf/birth/Application_for_birth_certificate_or_search_registeres_2017-04-25.pdf"
+        },
+        {
+          "id": "translation",
+          "name": "மொழிபெயர்ப்பு விண்ணப்பம்",
+          "url": "https://rgd.gov.lk/web/images/pdf/bmd-translation.pdf"
+        }
+      ],
+      "notes": {
+        "search-fee": "பதிவு இலக்கமும் திகதியும் இல்லாவிட்டால், அலுவலகம் பதிவேடுகளைத் தேட வேண்டும்: ஒரு பிரதிக்கு ரூ. 120 க்குப் பதிலாக ரூ. 250.",
+        "translation-time": "மொழிபெயர்ப்புக்கு 3 வேலை நாட்கள் ஆகும். மொழிபெயர்ப்புக்கு ஒருநாள் சேவை இல்லை.",
+        "confirm-fee": "கட்டணங்கள் மாறலாம். இணையவழியில், கட்டணம் கட்டண இணைப்பில் காட்டப்படும். செலுத்தும் முன் பிரதேச செயலகத்தில் உறுதிப்படுத்துங்கள்."
       }
     }
   }

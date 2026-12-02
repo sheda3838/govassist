@@ -133,3 +133,18 @@ def test_loader_rejects_bad_data(tmp_path):
         read(tmp_path)
     message = str(exc.value)
     assert "unknown category" in message and "visa" in message and "id" in message
+
+
+@pytest.mark.parametrize(
+    ("query", "terms"),
+    [
+        ("හැඳුනුම්පත", ["හැඳුනුම්පත"]),  # Sinhala vowel signs stay inside the word
+        ("ගමන් බලපත්‍රය", ["ගමන්", "බලපත්‍රය"]),  # zero-width joiner kept
+        ("கடவுச்சீட்டு", ["கடவுச்சீட்டு"]),  # Tamil vowel signs too
+        ("Renew my passport!", ["renew", "passport"]),
+    ],
+)
+def test_search_keeps_sinhala_and_tamil_words_whole(query, terms):
+    from app.catalogue import search_terms
+
+    assert search_terms(query) == terms
