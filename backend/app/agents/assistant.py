@@ -2,7 +2,8 @@
 
 The stream yields ("token", str) while the answer is written, then ("citations", list[Citation]),
 then ("done", AssistantAnswer). Citations and the fallback contact come from tool results, not from
-the model's text, so every source shown is a real record from our database.
+the model's text, so every source shown is a real record from our database. Tools also record them
+in the request context, which is how citations from a specialist (GA-043) reach the answer.
 """
 
 import asyncio
@@ -62,6 +63,10 @@ def collect_tool_output(event, citations: dict[str, Citation], contact: list) ->
 REFS = re.compile(r"\s?\[(S\d+(?:\s*,\s*S\d+)*)\]")
 
 
+# The language line we send to the model ([Language: en]); seen live copied into a reply once.
+LANG_TAG = re.compile(r"^\s*\[Language:\s*[a-z]{2}\]\s*", re.IGNORECASE)
+
+
 def apply_refs(text: str, sources: dict[str, dict], citations: dict[str, Citation]) -> str:
     """Add a citation for each passage the model cited, and remove the refs from the text.
 
@@ -99,17 +104,20 @@ def to_api_error(exc: BaseException) -> ApiError:
 
 
 async def with_deadline(
-    events: AsyncIterator, deadline: float, first_by: float | None = None
+    events: AsyncIterator, deadline: float, idle: float | None = None
 ) -> AsyncIterator:
     """Pass events through, raising TimeoutError once the loop clock passes `deadline`.
 
-    `first_by` is an earlier limit for the first event only: a model that hasn't started
-    answering by then is treated as busy.
+    `idle` limits each wait until the first ("token", ...) event: a model that goes that long
+    without any sign of progress before it starts answering is treated as busy. Tool activity
+    (("progress", None) events) is progress, so an agent working through its tools, or waiting
+    for a specialist, isn't mistaken for a busy model.
     """
     loop = asyncio.get_running_loop()
-    limit = min(deadline, first_by) if first_by is not None else deadline
+    answering = idle is None
     try:
         while True:
+            limit = deadline if answering else min(deadline, loop.time() + idle)
             remaining = limit - loop.time()
             if remaining <= 0:
                 raise TimeoutError
@@ -117,7 +125,7 @@ async def with_deadline(
                 item = await asyncio.wait_for(anext(events), timeout=remaining)
             except StopAsyncIteration:
                 return
-            limit = deadline  # it started answering: allow the full time
+            answering = answering or item[0] == "token"  # it started answering: full time
             yield item
     finally:
         await events.aclose()  # runs the inner generator's cleanup (session, context)
@@ -155,12 +163,14 @@ class GeminiAssistant:
         deadline = loop.time() + settings.assistant_timeout_seconds
         last = len(self.runners) - 1
         for attempt, runner in enumerate(self.runners):
-            first_by = None if attempt == last else loop.time() + settings.assistant_attempt_seconds
+            idle = None if attempt == last else settings.assistant_attempt_seconds
             sent_text = False
             try:
                 async for kind, value in with_deadline(
-                    self._run(runner, question, db), deadline, first_by
+                    self._run(runner, question, db), deadline, idle
                 ):
+                    if kind == "progress":  # internal: keeps a working model from timing out
+                        continue
                     sent_text = sent_text or kind == "token"
                     yield (kind, value)
                 return
@@ -186,6 +196,13 @@ class GeminiAssistant:
         db_token, lang_token = tools.current_db.set(db), tools.current_lang.set(question.lang)
         sources: dict[str, dict] = {}
         sources_token = tools.current_sources.set(sources)
+        # Filled by the tools themselves, also inside a specialist (see tools.current_citations).
+        recorded: dict[str, dict] = {}
+        recorded_contact: list = []
+        recorded_tokens = (
+            tools.current_citations.set(recorded),
+            tools.current_contact.set(recorded_contact),
+        )
         session = await self.sessions.create_session(
             app_name=APP_NAME, user_id="citizen", session_id=uuid.uuid4().hex
         )
@@ -201,6 +218,8 @@ class GeminiAssistant:
                 run_config=RunConfig(streaming_mode=StreamingMode.SSE, max_llm_calls=12),
             ):
                 collect_tool_output(event, citations, contact)
+                if event.get_function_calls() or event.get_function_responses():
+                    yield ("progress", None)
                 text = _text(event)
                 if not text:
                     continue
@@ -213,11 +232,16 @@ class GeminiAssistant:
             tools.current_db.reset(db_token)
             tools.current_lang.reset(lang_token)
             tools.current_sources.reset(sources_token)
+            tools.current_citations.reset(recorded_tokens[0])
+            tools.current_contact.reset(recorded_tokens[1])
             await self.sessions.delete_session(
                 app_name=APP_NAME, user_id="citizen", session_id=session.id
             )
 
-        answer_text = apply_refs(final or "".join(streamed), sources, citations)
+        for c in recorded.values():
+            citations.setdefault(c["url"], Citation(**c))
+        contact = contact or recorded_contact
+        answer_text = LANG_TAG.sub("", apply_refs(final or "".join(streamed), sources, citations))
         cited = list(citations.values())
         yield ("citations", cited)
         yield ("done", make_answer(answer_text, question.lang, cited, contact))

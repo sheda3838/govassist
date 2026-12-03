@@ -300,6 +300,10 @@ def scripted_assistant(monkeypatch, behaviours: dict):
             raise gemini_error(503)
         if behaviour == "slow":
             await asyncio.sleep(10)
+        if behaviour == "working":  # tool calls / a specialist: slower overall, never idle long
+            for _ in range(5):
+                await asyncio.sleep(0.1)
+                yield ("progress", None)
         yield ("token", f"answer from {runner}")
         if behaviour == "cut":
             raise gemini_error(503)
@@ -326,6 +330,14 @@ async def test_slow_model_gives_the_backups_time(monkeypatch):
     assistant, tried = scripted_assistant(monkeypatch, models)
     assert await answer_of(assistant) == "answer from lite"
     assert tried == ["main", "backup", "lite"]
+
+
+async def test_model_using_tools_is_not_mistaken_for_busy(monkeypatch):
+    """0.5s of tool work exceeds the 0.2s idle limit in total, but never goes 0.2s silent."""
+    assistant, tried = scripted_assistant(monkeypatch, {"main": "working", "backup": "ok"})
+    events = [e async for e in assistant.ask(AssistantQuestion(question="Hi"), None)]
+    assert events[-1][1].answer == "answer from main" and tried == ["main"]
+    assert all(kind != "progress" for kind, _ in events)  # internal only, never sent out
 
 
 async def test_no_switch_after_text_was_sent(monkeypatch):
