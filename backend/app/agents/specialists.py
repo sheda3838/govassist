@@ -1,4 +1,4 @@
-"""Service specialist agents (GA-043). Proof of concept: passport only.
+"""Service specialist agents (GA-043): one per service.
 
 A specialist is an ADK LlmAgent for one service. The orchestrator calls it through ADK's
 AgentTool: it sends a request, the specialist works with its own tools, and its final text comes
@@ -11,6 +11,7 @@ back to the orchestrator as the tool result.
 """
 
 import json
+from dataclasses import dataclass
 
 from google.adk.agents import LlmAgent
 from google.adk.agents.readonly_context import ReadonlyContext
@@ -20,8 +21,56 @@ from google.genai import types
 from app.agents import tools
 from app.agents.rules import RULES
 
-# Services that have a specialist: slug -> how the instructions name the service.
-SPECIALISTS = {"passport": "passport"}
+
+@dataclass(frozen=True)
+class Specialist:
+    label: str  # how the instructions name the service
+    # What matters most for this service. Only points taken from its own official data
+    # (data/raw/<slug>.md, data/structured/services/<slug>.json): never facts of its own.
+    focus: str
+
+
+# Services that have a specialist, by slug.
+SPECIALISTS = {
+    "passport": Specialist(
+        "passport",
+        "- Covers applying for or renewing a passport in Sri Lanka.\n"
+        "- The checklist depends on: renewal or first passport, and age group (under 16 or "
+        "adult); for under 16, whether the parents have passports.",
+    ),
+    "nic": Specialist(
+        "National Identity Card (NIC)",
+        "- Covers a first NIC (from age 15), replacing a lost NIC, and changing details or "
+        "replacing a damaged card.\n"
+        "- The checklist depends on the application type (first, lost or change) and whether "
+        "the citizen wants the one-day service.\n"
+        "- A lost NIC must be reported to the police first (see the notes).",
+    ),
+    "birth-certificate": Specialist(
+        "birth certificate copies",
+        "- Covers getting certified copies (and translations) of a birth certificate that is "
+        "already registered. Registering a new birth is not covered.\n"
+        "- The fee depends on whether the citizen knows the registration number and date, and "
+        "whether they need a translation.",
+    ),
+    "driving-licence": Specialist(
+        "driving licence",
+        "- Covers getting a new driving licence: learner's permit, written and practical tests, "
+        "and the smart card licence, including adding heavy-vehicle classes.\n"
+        "- The checklist depends on light or heavy vehicles, and on whether the DMT office uses "
+        "the online method (photos taken there) or the offline method (bring photos).\n"
+        "- Ages, the 2-year rule for heavy vehicles and the minimum height are in the notes.\n"
+        "- The total time to receive the card is not published: don't estimate it.",
+    ),
+    "police-clearance": Specialist(
+        "police clearance certificate",
+        "- Covers applying for a police clearance certificate, online or with the paper form.\n"
+        "- The fee and processing time are not published on the pages we checked: never give "
+        "an amount or a number of days. Point to the official portal and the Clearance Branch.\n"
+        "- The checklist depends on whether the citizen applies or a relative applies for "
+        "them, and whether they are married.",
+    ),
+}
 
 HOW = """\
 You are GovAssist's {label} specialist. You answer one request about the Sri Lankan {label}
@@ -43,6 +92,12 @@ How to work:
    also list the usual documents from the details that still apply, and the fee.
 5. If part of the request is not about the {label} service, say that part is outside what you
    cover and don't answer it.
+6. If the citizen doesn't have a document that the details list as required for them (for
+   example an NIC or a birth certificate), that is not a "not sure" case: say it is required
+   and that they need to get it first.
+
+About this service:
+{focus}
 
 """
 
@@ -53,8 +108,9 @@ def agent_name(slug: str) -> str:
 
 def instruction_for(slug: str):
     """The specialist's instruction, with its service details loaded by code."""
-    label = SPECIALISTS[slug]
-    fixed = HOW.format(label=label, key=slug.replace("-", "_")) + RULES
+    spec = SPECIALISTS[slug]
+    label = spec.label
+    fixed = HOW.format(label=label, key=slug.replace("-", "_"), focus=spec.focus) + RULES
 
     async def instruction(_: ReadonlyContext) -> str:
         details = await tools.get_service_details(slug)  # also records citation and contact
@@ -70,7 +126,7 @@ def build_specialist(slug: str, model: str | BaseLlm) -> LlmAgent:
     Built per orchestrator, with the orchestrator's model: each backup model gets its own copy, so
     a question that moved to a backup model is answered by that model at every level.
     """
-    label = SPECIALISTS[slug]
+    label = SPECIALISTS[slug].label
     return LlmAgent(
         name=agent_name(slug),
         description=f"The {label} specialist. Call it for any question about the {label} "

@@ -4,9 +4,11 @@ It works out which service the citizen means, asks the follow-up questions that 
 checklist, and answers only from tool results.
 
 AGENT_MODE (settings.agent_mode):
-- "single": the orchestrator answers everything with the four tools.
-- "multi": services with a specialist (GA-043, passport for now) go to that specialist, called as
-  a tool through ADK's AgentTool. The other services still use the four tools.
+- "single": the orchestrator answers everything with the service tools.
+- "multi": each service has a specialist (GA-043), called as a tool through ADK's AgentTool. The
+  orchestrator finds the service(s) and combines the specialists' replies. Its general service
+  tools stay, guarded: any service with a specialist is sent to it (a new service without one
+  would still be answered with them).
 """
 
 from google.adk.agents import LlmAgent
@@ -56,6 +58,9 @@ Specialists:
 - The specialist answers from the official tools. Pass its reply on to the citizen without
   adding facts. Keep every passage ref such as [S1] exactly where it is. If it asks questions,
   ask the citizen those questions.
+- If the question involves several services (e.g. a passport, but no NIC yet), call each
+  relevant specialist with only its part of the question, then combine their replies into one
+  answer, service by service, keeping each reply's facts and refs.
 
 """
 
