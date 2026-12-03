@@ -24,5 +24,6 @@ here is the record. Services and slugs are defined in [docs/services.md](../../d
 | driving-licence | New Driving Licence | https://dmt.gov.lk/driving-licence/new-driving-licence | page (saved PDF) | en | 2026-12-02 | Facts in [driving-licence.md](driving-licence.md); site blocks automated tools, saved from a browser |
 | driving-licence | Charges for Services | https://dmt.gov.lk/driving-licence/charges-for-services | page (saved PDF) | en | 2026-12-02 | Levy Regulations No. 03 of 2022, amendments to 2025-11-17 |
 | driving-licence | Vehicle Classes | https://dmt.gov.lk/driving-licence/vehicle-classes | page (saved PDF) | en | 2026-12-02 | |
-| police-clearance | Obtaining police clearance certificates | https://www.police.lk/?p=21493 | page | en | | |
-| police-clearance | Instructions (English) | https://www.police.lk/wp-content/uploads/2024/04/Instruction-English.pdf | pdf | en | | |
+| police-clearance | Clearance Certificates | https://police.lk/clearance-certificates/ | page (saved PDF) | en | 2026-12-02 | Facts in [police-clearance.md](police-clearance.md); contacts only, instructions linked |
+| police-clearance | Online application | https://eservices.police.lk/ClearanceCertificate/apply | page (saved PDF) | en | 2026-12-02 | Needs JavaScript; saved from a browser. Fee not shown |
+| police-clearance | Application form | https://police.lk/wp-content/uploads/2026/01/clearance_application.pdf | pdf | en | 2026-12-02 | Old links (?p=21493, Instruction-English.pdf) now 404 |

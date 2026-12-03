@@ -63,21 +63,24 @@ function ServiceView({ params }: { params: Promise<{ slug: string }> }) {
       {/* Remount when the language changes, so answers and the checklist start fresh. */}
       <Personalise key={lang} service={s} />
 
-      <Card title={t.fees}>
-        <table className="w-full text-sm">
-          <tbody>
-            {s.fees.map((f) => (
-              <tr key={f.label} className="border-b border-line last:border-0">
-                <td className="py-2 pr-4">{f.label}</td>
-                <td className="py-2 text-right font-medium whitespace-nowrap">
-                  Rs {lkr.format(f.amount)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="mt-2 text-xs text-ink-muted">{t.feeConfirm}</p>
-      </Card>
+      {/* No confirmed fee (e.g. police clearance): show none rather than a guess. */}
+      {s.fees.length > 0 && (
+        <Card title={t.fees}>
+          <table className="w-full text-sm">
+            <tbody>
+              {s.fees.map((f) => (
+                <tr key={f.label} className="border-b border-line last:border-0">
+                  <td className="py-2 pr-4">{f.label}</td>
+                  <td className="py-2 text-right font-medium whitespace-nowrap">
+                    Rs {lkr.format(f.amount)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-xs text-ink-muted">{t.feeConfirm}</p>
+        </Card>
+      )}
 
       {s.processing_time && (
         <Card title={t.processingTime}>
