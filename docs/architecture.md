@@ -22,8 +22,7 @@ flowchart LR
     checklist[Checklist engine]
     subgraph ADK[Google ADK agents · Gemini]
       orch[Orchestrator agent]
-      pass[Passport specialist]
-      more[Other specialists<br/>if time allows]
+      pass[5 service specialists<br/>passport · NIC · birth certificate<br/>driving licence · police clearance]
     end
     tools[Shared tools:<br/>retrieve · checklist · official links]
   end
@@ -70,8 +69,8 @@ flowchart LR
 | Backend | Python 3.12, FastAPI | OpenAPI out of the box; Google ADK's main SDK is Python |
 | Frontend | Next.js + TypeScript + Tailwind, Node 22 | Fast to build, good i18n support |
 | **AI model** | **Gemini API** (Google AI Studio key) | **Required:** Google AI product at the core; handles Sinhala and Tamil |
-| **Agents** | **Google ADK**: orchestrator + passport specialist (more if time allows) | From the concept doc; specialists share tools instead of copying data |
-| Specialists (GA-043) | `AGENT_MODE=multi`: the orchestrator calls the passport specialist through ADK's `AgentTool`. Code loads the passport details into the specialist's instruction before every model call (so citation, office contact and the usual documents are always there); its tools are the checklist, search and `report_not_sure` locked to `passport`. The orchestrator's general tools send passport questions to it. `single` (default) keeps one agent | Proof of concept before more specialists. `AgentTool` returns only the specialist's text, not its tool events, so tools also record citations in the request context. Waiting on a working specialist is not "busy": the 25 s limit applies to silence, not to total time |
+| **Agents** | **Google ADK**: orchestrator + one specialist per service (`AGENT_MODE=multi`) | From the concept doc; specialists share tools instead of copying data |
+| Specialists (GA-043) | `AGENT_MODE=multi`: the orchestrator calls one specialist per service (passport, NIC, birth certificate, driving licence, police clearance) through ADK's `AgentTool`, several in parallel for questions about more than one service. One factory (`build_specialist`) builds them all. Code loads each service's details into its specialist's instruction before every model call, in the citizen's language (so citation, office contact and the usual documents are always there); its tools are the checklist, search and `report_not_sure` locked to its service. A short per-service note comes only from that service's data. The orchestrator's general tools send each service to its specialist. `single` (default) keeps one agent | Each specialist only sees its own service. `AgentTool` returns only the specialist's text, not its tool events, so tools also record citations in the request context. Waiting on a working specialist is not "busy": the 25 s limit applies to silence, not to total time |
 | "Not sure" answers | Agents call `report_not_sure` before saying they are not sure; the answer is then a fallback with the office contact, even if a service page was read | Seen live: a "not sure" answer was shown as confident because the page had been read |
 | Model backups | gemini-3.5-flash-lite → gemini-3.8-flash → gemini-3.5-flash (lite first: fastest and least overloaded in live tests); a model silent for 25 s before it starts answering counts as busy (tool calls count as activity), 60 s in total. Overload (500/503/504) and rate limits (429) both move the question to the next model | Overload and the free-tier limit (15 requests a minute) are per model (seen live on 2 and 3 Dec), so the backup is another model, not another key. Never switch after text was sent |
 | Embeddings | Gemini embedding model | Same provider; multilingual |
