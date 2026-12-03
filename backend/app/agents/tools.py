@@ -30,6 +30,8 @@ current_citations: ContextVar[dict[str, dict] | None] = ContextVar(
     "current_citations", default=None
 )
 current_contact: ContextVar[list | None] = ContextVar("current_contact", default=None)
+# Set by report_not_sure: the answer is a fallback even if a service page was read.
+current_flags: ContextVar[dict | None] = ContextVar("current_flags", default=None)
 
 SEARCH_K = 5
 # Passages scoring below this are treated as "not found" (scale 0-1). Tuned on 2 Dec with real
@@ -168,11 +170,42 @@ async def search_official_documents(query: str, service_slug: str) -> dict:
     return {"passages": passages}
 
 
+async def record_service_contact(service_slug: str) -> None:
+    """Note the service's office as this request's contact (shown if the answer is a fallback)."""
+    doc = await _db().services.find_one({"_id": service_slug})
+    if doc is not None:
+        content, _ = catalogue.localise(doc, current_lang.get())
+        found = current_contact.get()
+        contact = _contact(content, content["agency"])
+        if contact and found is not None:
+            found[:] = [contact]
+
+
+async def report_not_sure(service_slug: str = "") -> dict:
+    """Call this when the official information doesn't answer the citizen's question about one of
+    our services, before you reply that you are not sure. The citizen is then shown the office
+    to contact. Not for questions outside our services: decline those without calling this.
+
+    Args:
+        service_slug: The service the question is about, e.g. "passport", if known.
+
+    Returns:
+        A confirmation. Then tell the citizen you are not sure and to contact the office.
+    """
+    flags = current_flags.get()
+    if flags is not None:
+        flags["not_sure"] = True
+    if service_slug:
+        await record_service_contact(service_slug)
+    return {"ok": True}
+
+
 ALL_TOOLS = [
     search_services,
     get_service_details,
     build_personal_checklist,
     search_official_documents,
+    report_not_sure,
 ]
 
 
@@ -180,15 +213,13 @@ ALL_TOOLS = [
 
 
 def scoped_tools(slug: str, label: str) -> list:
-    """The three service tools locked to one service, for that service's specialist.
+    """Service tools locked to one service, for that service's specialist.
 
     The slug is fixed in code, so a specialist can't read another service's data or passages.
     They call the same functions as ALL_TOOLS, so data, rules and citations work the same way.
+    The service details don't need a tool: the specialist gets them in its instruction.
     """
     key = slug.replace("-", "_")
-
-    async def details() -> dict:
-        return await get_service_details(slug)
 
     async def checklist_(answers: dict) -> dict:
         return await build_personal_checklist(slug, answers)
@@ -196,17 +227,21 @@ def scoped_tools(slug: str, label: str) -> list:
     async def search(query: str) -> dict:
         return await search_official_documents(query, slug)
 
-    details.__name__ = f"get_{key}_details"
-    details.__doc__ = f"""Get the official {label} details: fees, documents, steps, offices, forms,
-    processing time, and the questions that personalise its checklist.
+    async def not_sure() -> dict:
+        return await report_not_sure(slug)
+
+    not_sure.__name__ = "report_not_sure"
+    not_sure.__doc__ = """Call this when the official information doesn't answer the citizen's
+    question, before you reply that you are not sure. The citizen is then shown the office to
+    contact.
 
     Returns:
-        The service details.
+        A confirmation. Then say you are not sure and to contact the office.
     """
     checklist_.__name__ = f"build_{key}_checklist"
     checklist_.__doc__ = f"""Build the citizen's personalised {label} list of documents and steps.
 
-    Ask the service's questions first (from get_{key}_details) and pass the answers here.
+    Ask the service's questions first (they are in the official details) and pass the answers.
     Unanswered questions are fine: documents that depend on them come back as optional.
 
     Args:
@@ -229,7 +264,7 @@ def scoped_tools(slug: str, label: str) -> list:
         the question: use only passages that really do, and put their ref in square brackets
         after the sentence that uses them, e.g. [S1]. If none answer it, say you are not sure.
     """
-    return [details, checklist_, search]
+    return [checklist_, search, not_sure]
 
 
 def delegating(tool, specialists: dict[str, str]):

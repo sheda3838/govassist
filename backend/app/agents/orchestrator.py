@@ -21,6 +21,7 @@ from app.agents.tools import (
     build_personal_checklist,
     delegating,
     get_service_details,
+    report_not_sure,
     search_official_documents,
     search_services,
 )
@@ -73,6 +74,7 @@ def build_agent(model: str | BaseLlm | None = None, mode: str | None = None) -> 
             search_services,
             *specialists,
             *(delegating(t, names) for t in service_tools),
+            report_not_sure,
         ]
         listed = ", ".join(f"{name} ({slug})" for slug, name in names.items())
         instruction = HOW + DELEGATION.format(names=listed) + RULES

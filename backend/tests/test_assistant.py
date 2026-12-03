@@ -228,15 +228,15 @@ def gemini_error(code: int):
 
 
 @pytest.mark.parametrize(
-    ("code", "status", "overloaded"),
-    [(503, 503, True), (500, 503, True), (429, 429, False), (400, 503, False)],
+    ("code", "status", "next_model"),
+    [(503, 503, True), (500, 503, True), (429, 429, True), (400, 503, False)],
 )
-def test_wrapped_gemini_errors_map_to_contract_errors(code, status, overloaded):
-    from app.agents.assistant import is_overloaded, to_api_error
+def test_wrapped_gemini_errors_map_to_contract_errors(code, status, next_model):
+    from app.agents.assistant import can_try_next_model, to_api_error
 
     err = gemini_error(code)
     assert to_api_error(err).status == status
-    assert is_overloaded(err) is overloaded
+    assert can_try_next_model(err) is next_model  # limits are per model: 429 tries the next
     assert to_api_error(ValueError("boom")).status == 503  # unknown failures never leak details
 
 
@@ -276,7 +276,8 @@ async def test_slow_assistant_gives_up_at_the_deadline():
 
 
 def scripted_assistant(monkeypatch, behaviours: dict):
-    """A GeminiAssistant whose models behave as scripted: 'ok', 'busy', 'slow' or 'cut'."""
+    """A GeminiAssistant whose models behave as scripted: 'ok', 'busy', 'limited' (429),
+    'slow', 'working', 'cut' (503 after text) or 'cut-limited' (429 after text)."""
     import asyncio
 
     from pydantic import SecretStr
@@ -298,6 +299,8 @@ def scripted_assistant(monkeypatch, behaviours: dict):
         behaviour = behaviours[runner]
         if behaviour == "busy":
             raise gemini_error(503)
+        if behaviour == "limited":
+            raise gemini_error(429)
         if behaviour == "slow":
             await asyncio.sleep(10)
         if behaviour == "working":  # tool calls / a specialist: slower overall, never idle long
@@ -307,6 +310,8 @@ def scripted_assistant(monkeypatch, behaviours: dict):
         yield ("token", f"answer from {runner}")
         if behaviour == "cut":
             raise gemini_error(503)
+        if behaviour == "cut-limited":
+            raise gemini_error(429)
         yield ("done", make_answer(f"answer from {runner}", "en", [PASSPORT], []))
 
     assistant._run = run
@@ -346,6 +351,36 @@ async def test_no_switch_after_text_was_sent(monkeypatch):
     with pytest.raises(ApiError) as e:
         await answer_of(assistant)
     assert e.value.status == 503 and tried == ["main"]
+
+
+async def test_rate_limited_model_falls_back_to_the_next(monkeypatch):
+    """Free tier: 15 requests a minute per model, so the next model may still have room."""
+    assistant, tried = scripted_assistant(monkeypatch, {"main": "limited", "backup": "ok"})
+    assert await answer_of(assistant) == "answer from backup"
+    assert tried == ["main", "backup"]
+
+
+async def test_no_switch_after_text_was_sent_even_when_rate_limited(monkeypatch):
+    assistant, tried = scripted_assistant(monkeypatch, {"main": "cut-limited", "backup": "ok"})
+    with pytest.raises(ApiError) as e:
+        await answer_of(assistant)
+    assert e.value.status == 429 and tried == ["main"]
+
+
+async def test_all_models_rate_limited_is_a_429(monkeypatch):
+    assistant, tried = scripted_assistant(monkeypatch, {"main": "limited", "lite": "limited"})
+    with pytest.raises(ApiError) as e:
+        await answer_of(assistant)
+    assert e.value.status == 429 and tried == ["main", "lite"]
+
+
+def test_not_sure_answer_is_a_fallback_even_with_a_page_read():
+    """Issue 4 (seen live in single mode): a "not sure" answer was shown as confident because
+    the service page had been read."""
+    contact = [{"name": "Head Office", "address": "Battaramulla", "agency": "DIE"}]
+    answer = make_answer("I'm not sure.", "en", [PASSPORT], contact, not_sure=True)
+    assert answer.fallback is True and answer.contact.name == "Head Office"
+    assert make_answer("Bring your NIC.", "en", [PASSPORT], contact).fallback is False
 
 
 async def test_all_models_busy_is_a_friendly_503(monkeypatch):
