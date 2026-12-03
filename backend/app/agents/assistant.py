@@ -2,7 +2,8 @@
 
 The stream yields ("token", str) while the answer is written, then ("citations", list[Citation]),
 then ("done", AssistantAnswer). Citations and the fallback contact come from tool results, not from
-the model's text, so every source shown is a real record from our database.
+the model's text, so every source shown is a real record from our database. Tools also record them
+in the request context, which is how citations from a specialist (GA-043) reach the answer.
 """
 
 import asyncio
@@ -62,6 +63,10 @@ def collect_tool_output(event, citations: dict[str, Citation], contact: list) ->
 REFS = re.compile(r"\s?\[(S\d+(?:\s*,\s*S\d+)*)\]")
 
 
+# The language line we send to the model ([Language: en]); seen live copied into a reply once.
+LANG_TAG = re.compile(r"^\s*\[Language:\s*[a-z]{2}\]\s*", re.IGNORECASE)
+
+
 def apply_refs(text: str, sources: dict[str, dict], citations: dict[str, Citation]) -> str:
     """Add a citation for each passage the model cited, and remove the refs from the text.
 
@@ -99,17 +104,20 @@ def to_api_error(exc: BaseException) -> ApiError:
 
 
 async def with_deadline(
-    events: AsyncIterator, deadline: float, first_by: float | None = None
+    events: AsyncIterator, deadline: float, idle: float | None = None
 ) -> AsyncIterator:
     """Pass events through, raising TimeoutError once the loop clock passes `deadline`.
 
-    `first_by` is an earlier limit for the first event only: a model that hasn't started
-    answering by then is treated as busy.
+    `idle` limits each wait until the first ("token", ...) event: a model that goes that long
+    without any sign of progress before it starts answering is treated as busy. Tool activity
+    (("progress", None) events) is progress, so an agent working through its tools, or waiting
+    for a specialist, isn't mistaken for a busy model.
     """
     loop = asyncio.get_running_loop()
-    limit = min(deadline, first_by) if first_by is not None else deadline
+    answering = idle is None
     try:
         while True:
+            limit = deadline if answering else min(deadline, loop.time() + idle)
             remaining = limit - loop.time()
             if remaining <= 0:
                 raise TimeoutError
@@ -117,23 +125,30 @@ async def with_deadline(
                 item = await asyncio.wait_for(anext(events), timeout=remaining)
             except StopAsyncIteration:
                 return
-            limit = deadline  # it started answering: allow the full time
+            answering = answering or item[0] == "token"  # it started answering: full time
             yield item
     finally:
         await events.aclose()  # runs the inner generator's cleanup (session, context)
 
 
-def is_overloaded(exc: BaseException) -> bool:
+def can_try_next_model(exc: BaseException) -> bool:
+    """Overloaded (500/503/504) or rate-limited (429): another model may still answer.
+
+    Gemini's limits are per model (free tier: 15 requests a minute each), so a 429 on one model
+    says nothing about the next. Other errors (e.g. a bad request) would fail on every model.
+    """
     api = upstream_error(exc)
-    return api is not None and api.code in (500, 503, 504)
+    return api is not None and api.code in (429, 500, 503, 504)
 
 
 class GeminiAssistant:
     """The real assistant: Google ADK orchestrator on Gemini.
 
-    If a model is overloaded or slow to start before any text was sent, the question moves to
-    the next backup model (settings.gemini_fallback_models), so a busy model doesn't become an
-    error for the citizen. Overload is per model, so a second API key would not help.
+    If a model is overloaded, rate-limited or slow to start before any text was sent, the
+    question moves to the next backup model (settings.gemini_fallback_models), so a busy model
+    doesn't become an error for the citizen. Limits and overload are per model, so a second API
+    key would not help. In multi mode the specialist runs on the same model as the orchestrator
+    (see build_agent), and its errors reach us the same way, so it moves with the question.
     """
 
     def __init__(self) -> None:
@@ -155,12 +170,14 @@ class GeminiAssistant:
         deadline = loop.time() + settings.assistant_timeout_seconds
         last = len(self.runners) - 1
         for attempt, runner in enumerate(self.runners):
-            first_by = None if attempt == last else loop.time() + settings.assistant_attempt_seconds
+            idle = None if attempt == last else settings.assistant_attempt_seconds
             sent_text = False
             try:
                 async for kind, value in with_deadline(
-                    self._run(runner, question, db), deadline, first_by
+                    self._run(runner, question, db), deadline, idle
                 ):
+                    if kind == "progress":  # internal: keeps a working model from timing out
+                        continue
                     sent_text = sent_text or kind == "token"
                     yield (kind, value)
                 return
@@ -177,15 +194,24 @@ class GeminiAssistant:
                     ) from e
                 log.warning("%s slow to start, trying the next model", self.models[attempt])
             except Exception as e:
-                if sent_text or attempt == last or not is_overloaded(e):
+                if sent_text or attempt == last or not can_try_next_model(e):
                     log.warning("assistant failed: %s", type(e).__name__)
                     raise to_api_error(e) from e
-                log.warning("%s overloaded, trying the next model", self.models[attempt])
+                log.warning("%s busy or rate-limited, trying the next model", self.models[attempt])
 
     async def _run(self, runner: Runner, question: AssistantQuestion, db):
         db_token, lang_token = tools.current_db.set(db), tools.current_lang.set(question.lang)
         sources: dict[str, dict] = {}
         sources_token = tools.current_sources.set(sources)
+        # Filled by the tools themselves, also inside a specialist (see tools.current_citations).
+        recorded: dict[str, dict] = {}
+        recorded_contact: list = []
+        flags: dict = {}
+        recorded_tokens = (
+            tools.current_citations.set(recorded),
+            tools.current_contact.set(recorded_contact),
+            tools.current_flags.set(flags),
+        )
         session = await self.sessions.create_session(
             app_name=APP_NAME, user_id="citizen", session_id=uuid.uuid4().hex
         )
@@ -201,6 +227,8 @@ class GeminiAssistant:
                 run_config=RunConfig(streaming_mode=StreamingMode.SSE, max_llm_calls=12),
             ):
                 collect_tool_output(event, citations, contact)
+                if event.get_function_calls() or event.get_function_responses():
+                    yield ("progress", None)
                 text = _text(event)
                 if not text:
                     continue
@@ -213,19 +241,32 @@ class GeminiAssistant:
             tools.current_db.reset(db_token)
             tools.current_lang.reset(lang_token)
             tools.current_sources.reset(sources_token)
+            tools.current_citations.reset(recorded_tokens[0])
+            tools.current_contact.reset(recorded_tokens[1])
+            tools.current_flags.reset(recorded_tokens[2])
             await self.sessions.delete_session(
                 app_name=APP_NAME, user_id="citizen", session_id=session.id
             )
 
-        answer_text = apply_refs(final or "".join(streamed), sources, citations)
+        for c in recorded.values():
+            citations.setdefault(c["url"], Citation(**c))
+        contact = recorded_contact or contact  # the latest office noted by any tool
+        answer_text = LANG_TAG.sub("", apply_refs(final or "".join(streamed), sources, citations))
         cited = list(citations.values())
         yield ("citations", cited)
-        yield ("done", make_answer(answer_text, question.lang, cited, contact))
+        not_sure = flags.get("not_sure", False)
+        yield ("done", make_answer(answer_text, question.lang, cited, contact, not_sure))
 
 
-def make_answer(text: str, lang: str, cited: list[Citation], contact: list) -> AssistantAnswer:
-    """A confident answer must cite an official source; otherwise it is a fallback (GA-026)."""
-    fallback = not cited
+def make_answer(
+    text: str, lang: str, cited: list[Citation], contact: list, not_sure: bool = False
+) -> AssistantAnswer:
+    """A confident answer must cite an official source; otherwise it is a fallback (GA-026).
+
+    An agent that said it is not sure (report_not_sure) gives a fallback too, even though it read
+    a service page: the citizen should see the office to contact, not a confident answer.
+    """
+    fallback = not cited or not_sure
     if not text:
         text = "Sorry, I couldn't answer that. Please contact the relevant government office."
         fallback = True

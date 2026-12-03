@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -31,9 +32,13 @@ class Settings(BaseSettings):
     embedding_dims: int = 768
     # Give up on a question after this long rather than leave the citizen waiting.
     assistant_timeout_seconds: int = 60
-    # A model that hasn't started answering after this long is treated as busy, so the backups
-    # still have time inside the overall limit. The last model gets whatever time is left.
+    # A model silent for this long before it starts answering is treated as busy, so the backups
+    # still have time inside the overall limit. Tool calls (and a specialist at work) count as
+    # activity. The last model gets whatever time is left.
     assistant_attempt_seconds: int = 25
+    # "single": one orchestrator with the four tools (the proven setup).
+    # "multi": the orchestrator hands passport questions to the passport specialist (GA-043).
+    agent_mode: Literal["single", "multi"] = "single"
     automation_key: SecretStr = SecretStr("")
 
 

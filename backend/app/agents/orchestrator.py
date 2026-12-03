@@ -1,17 +1,33 @@
 """GovAssist orchestrator agent (GA-042): Google ADK LlmAgent on Gemini.
 
 It works out which service the citizen means, asks the follow-up questions that change their
-checklist, and answers only from tool results. Specialist agents (GA-043) are added as
-`sub_agents`; the orchestrator then delegates to them.
+checklist, and answers only from tool results.
+
+AGENT_MODE (settings.agent_mode):
+- "single": the orchestrator answers everything with the four tools.
+- "multi": services with a specialist (GA-043, passport for now) go to that specialist, called as
+  a tool through ADK's AgentTool. The other services still use the four tools.
 """
 
 from google.adk.agents import LlmAgent
+from google.adk.models import BaseLlm
+from google.adk.tools.agent_tool import AgentTool
 from google.genai import types
 
-from app.agents.tools import ALL_TOOLS
+from app.agents.rules import RULES
+from app.agents.specialists import SPECIALISTS, agent_name, build_specialist
+from app.agents.tools import (
+    ALL_TOOLS,
+    build_personal_checklist,
+    delegating,
+    get_service_details,
+    report_not_sure,
+    search_official_documents,
+    search_services,
+)
 from app.config import settings
 
-INSTRUCTION = """\
+HOW = """\
 You are GovAssist, a friendly guide that helps Sri Lankan citizens understand and prepare for
 government services. You cover only the services that search_services returns (currently passport,
 National Identity Card, birth certificate copies, driving licence and police clearance).
@@ -29,32 +45,45 @@ How to work:
    answering the question: use only those that do, and put the passage ref in square brackets
    after each sentence that uses it, e.g. "File a police complaint first. [S1]".
 
-Rules you must always follow:
-- Use only information returned by the tools. Never add requirements, fees, documents, dates or
-  offices from your own knowledge, even if you think you know them.
-- If official passages disagree with each other, say the official information is unclear
-  and tell the citizen to confirm with the office before relying on it.
-- Fees can change: when you mention a fee, add that it should be confirmed on the official site.
-- If the tools don't contain the answer, say clearly that you are not sure and tell the citizen to
-  contact the office named in the service details. Do not guess.
-- Politely decline anything outside government-service guidance (legal advice, other countries'
-  procedures, payments, filling or submitting applications for them). Overseas applications through
-  embassies are out of scope: point to the official page instead.
-- Never ask for or repeat personal details such as NIC numbers, addresses or phone numbers.
-- Reply in the citizen's language, given as [Language: en|si|ta]: English, Sinhala or Tamil.
-- Be short and clear. Use simple words and short bullet lists. Don't paste URLs; sources are shown
-  to the citizen separately.
-- You give guidance only. You cannot see or track the status of a real application.
 """
 
+DELEGATION = """\
+Specialists:
+- These services have a specialist that you call as a tool: {names}. For any question about
+  those services, call the specialist instead of steps 2-5. In `request`, start with the
+  [Language: ...] line, then give the citizen's question and every relevant detail from the
+  conversation so far.
+- The specialist answers from the official tools. Pass its reply on to the citizen without
+  adding facts. Keep every passage ref such as [S1] exactly where it is. If it asks questions,
+  ask the citizen those questions.
 
-def build_agent(model: str | None = None) -> LlmAgent:
+"""
+
+INSTRUCTION = HOW + RULES
+
+
+def build_agent(model: str | BaseLlm | None = None, mode: str | None = None) -> LlmAgent:
+    model = model or settings.gemini_model
+    mode = mode or settings.agent_mode
+    tools, instruction = ALL_TOOLS, INSTRUCTION
+    if mode == "multi":
+        names = {slug: agent_name(slug) for slug in SPECIALISTS}
+        specialists = [AgentTool(build_specialist(slug, model)) for slug in SPECIALISTS]
+        service_tools = (get_service_details, build_personal_checklist, search_official_documents)
+        tools = [
+            search_services,
+            *specialists,
+            *(delegating(t, names) for t in service_tools),
+            report_not_sure,
+        ]
+        listed = ", ".join(f"{name} ({slug})" for slug, name in names.items())
+        instruction = HOW + DELEGATION.format(names=listed) + RULES
     return LlmAgent(
         name="govassist_orchestrator",
         description="Understands citizen requests about Sri Lankan government services and guides "
         "them using verified official information.",
-        model=model or settings.gemini_model,
-        instruction=INSTRUCTION,
-        tools=ALL_TOOLS,
+        model=model,
+        instruction=instruction,
+        tools=tools,
         generate_content_config=types.GenerateContentConfig(temperature=0.2),
     )

@@ -7,6 +7,7 @@ into the answer's sources, so the model can't invent a link.
 The database comes from a context variable set per request (tests point it at a temp database).
 """
 
+import functools
 from contextvars import ContextVar
 
 from pymongo.asynchronous.database import AsyncDatabase
@@ -22,6 +23,15 @@ current_embedder: ContextVar[Embedder | None] = ContextVar("current_embedder", d
 # Passages shown to the model in this request, by ref ("S1" -> citation). The assistant keeps only
 # the ones the model actually cites in its answer, so a near-miss passage never becomes a source.
 current_sources: ContextVar[dict[str, dict] | None] = ContextVar("current_sources", default=None)
+# Service page citations (url -> citation) and the office contact from tool calls in this request.
+# Recorded here as well as returned, because ADK does not pass a specialist's tool events (inside
+# an AgentTool) on to the orchestrator's event stream: only its final text comes back.
+current_citations: ContextVar[dict[str, dict] | None] = ContextVar(
+    "current_citations", default=None
+)
+current_contact: ContextVar[list | None] = ContextVar("current_contact", default=None)
+# Set by report_not_sure: the answer is a fallback even if a service page was read.
+current_flags: ContextVar[dict | None] = ContextVar("current_flags", default=None)
 
 SEARCH_K = 5
 # Passages scoring below this are treated as "not found" (scale 0-1). Tuned on 2 Dec with real
@@ -45,6 +55,16 @@ def _citation(doc: dict, name: str) -> dict:
 def _contact(content: dict, agency: str) -> dict | None:
     offices = content.get("offices") or []
     return {**offices[0], "agency": agency} if offices else None
+
+
+def _record(citation: dict, contact: dict | None = None) -> None:
+    """Note a citation (and contact) for this request; see current_citations."""
+    citations = current_citations.get()
+    if citations is not None:
+        citations.setdefault(citation["url"], citation)
+    found = current_contact.get()
+    if contact and found is not None:
+        found[:] = [contact]
 
 
 async def search_services(query: str) -> dict:
@@ -76,10 +96,12 @@ async def get_service_details(service_slug: str) -> dict:
         return {"error": f"Unknown service '{service_slug}'. Use search_services first."}
     service = catalogue.to_service(doc, current_lang.get())
     content, _ = catalogue.localise(doc, current_lang.get())
+    citation, contact = _citation(doc, service.name), _contact(content, service.agency)
+    _record(citation, contact)
     return {
         "service": service.model_dump(mode="json", exclude_none=True),
-        "citation": _citation(doc, service.name),
-        "contact": _contact(content, service.agency),
+        "citation": citation,
+        "contact": contact,
     }
 
 
@@ -106,9 +128,11 @@ async def build_personal_checklist(service_slug: str, answers: dict) -> dict:
     except checklist.AnswerError as e:
         return {"error": "Invalid answers.", "details": e.details}
     name = catalogue.localise(doc, current_lang.get())[0]["name"]
+    citation = _citation(doc, name)
+    _record(citation)
     return {
         "checklist": result.model_dump(mode="json", exclude_none=True),
-        "citation": _citation(doc, name),
+        "citation": citation,
     }
 
 
@@ -146,9 +170,118 @@ async def search_official_documents(query: str, service_slug: str) -> dict:
     return {"passages": passages}
 
 
+async def record_service_contact(service_slug: str) -> None:
+    """Note the service's office as this request's contact (shown if the answer is a fallback)."""
+    doc = await _db().services.find_one({"_id": service_slug})
+    if doc is not None:
+        content, _ = catalogue.localise(doc, current_lang.get())
+        found = current_contact.get()
+        contact = _contact(content, content["agency"])
+        if contact and found is not None:
+            found[:] = [contact]
+
+
+async def report_not_sure(service_slug: str = "") -> dict:
+    """Call this when the official information doesn't answer the citizen's question about one of
+    our services, before you reply that you are not sure. The citizen is then shown the office
+    to contact. Not for questions outside our services: decline those without calling this.
+
+    Args:
+        service_slug: The service the question is about, e.g. "passport", if known.
+
+    Returns:
+        A confirmation. Then tell the citizen you are not sure and to contact the office.
+    """
+    flags = current_flags.get()
+    if flags is not None:
+        flags["not_sure"] = True
+    if service_slug:
+        await record_service_contact(service_slug)
+    return {"ok": True}
+
+
 ALL_TOOLS = [
     search_services,
     get_service_details,
     build_personal_checklist,
     search_official_documents,
+    report_not_sure,
 ]
+
+
+# ---------- specialists (GA-043) ----------
+
+
+def scoped_tools(slug: str, label: str) -> list:
+    """Service tools locked to one service, for that service's specialist.
+
+    The slug is fixed in code, so a specialist can't read another service's data or passages.
+    They call the same functions as ALL_TOOLS, so data, rules and citations work the same way.
+    The service details don't need a tool: the specialist gets them in its instruction.
+    """
+    key = slug.replace("-", "_")
+
+    async def checklist_(answers: dict) -> dict:
+        return await build_personal_checklist(slug, answers)
+
+    async def search(query: str) -> dict:
+        return await search_official_documents(query, slug)
+
+    async def not_sure() -> dict:
+        return await report_not_sure(slug)
+
+    not_sure.__name__ = "report_not_sure"
+    not_sure.__doc__ = """Call this when the official information doesn't answer the citizen's
+    question, before you reply that you are not sure. The citizen is then shown the office to
+    contact.
+
+    Returns:
+        A confirmation. Then say you are not sure and to contact the office.
+    """
+    checklist_.__name__ = f"build_{key}_checklist"
+    checklist_.__doc__ = f"""Build the citizen's personalised {label} list of documents and steps.
+
+    Ask the service's questions first (they are in the official details) and pass the answers.
+    Unanswered questions are fine: documents that depend on them come back as optional.
+
+    Args:
+        answers: Question id -> answer. Yes/no questions take true/false; choice questions take
+            one of the option values.
+
+    Returns:
+        Documents (required or optional), steps in order, and notes; or an error describing
+        which answers are invalid.
+    """
+    search.__name__ = f"search_{key}_documents"
+    search.__doc__ = f"""Search the full text of the official {label} guides for a specific question
+    that the details don't answer (e.g. lost documents, special cases).
+
+    Args:
+        query: What to look for, in the citizen's words.
+
+    Returns:
+        Passages, each with a ref such as "S1". Similar wording does not mean a passage answers
+        the question: use only passages that really do, and put their ref in square brackets
+        after the sentence that uses them, e.g. [S1]. If none answer it, say you are not sure.
+    """
+    return [checklist_, search, not_sure]
+
+
+def delegating(tool, specialists: dict[str, str]):
+    """`tool` (one of the service tools), but services with a specialist are sent to it.
+
+    `specialists` maps a service slug to its specialist's name. This keeps the orchestrator from
+    answering a passport question itself with the general tools.
+    """
+
+    @functools.wraps(tool)
+    async def wrapper(*args, **kwargs):
+        slug = kwargs.get("service_slug", args[0] if args else None)
+        if slug in specialists:
+            return {
+                "error": f"The '{slug}' service is handled by {specialists[slug]}. "
+                f"Call {specialists[slug]} with the citizen's request instead."
+            }
+        return await tool(*args, **kwargs)
+
+    return wrapper
