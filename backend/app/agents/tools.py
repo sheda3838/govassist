@@ -10,12 +10,15 @@ The database comes from a context variable set per request (tests point it at a 
 import functools
 from contextvars import ContextVar
 
+from pydantic import ValidationError
 from pymongo.asynchronous.database import AsyncDatabase
 
-from app import catalogue, checklist
+from app import catalogue, checklist, journeys
+from app.checklist import AnswerError
 from app.db import get_db
 from app.rag import store as rag_store
 from app.rag.embeddings import Embedder, get_embedder
+from app.schemas.journeys import PlanRequest
 
 current_db: ContextVar[AsyncDatabase | None] = ContextVar("current_db", default=None)
 current_lang: ContextVar[str] = ContextVar("current_lang", default="en")
@@ -32,6 +35,8 @@ current_citations: ContextVar[dict[str, dict] | None] = ContextVar(
 current_contact: ContextVar[list | None] = ContextVar("current_contact", default=None)
 # Set by report_not_sure: the answer is a fallback even if a service page was read.
 current_flags: ContextVar[dict | None] = ContextVar("current_flags", default=None)
+# Set by plan_journey: the journey the answer suggests, so the chat can offer to save it.
+current_plan: ContextVar[dict | None] = ContextVar("current_plan", default=None)
 
 SEARCH_K = 5
 # Passages scoring below this are treated as "not found" (scale 0-1). Tuned on 2 Dec with real
@@ -198,6 +203,41 @@ async def report_not_sure(service_slug: str = "") -> dict:
     if service_slug:
         await record_service_contact(service_slug)
     return {"ok": True}
+
+
+async def plan_journey(goal_service: str, answers: dict, already_have: list[str]) -> dict:
+    """Plan which services the citizen needs, in which order, to reach a goal service. Use it
+    when they may not have a document that another service provides (an NIC, a birth
+    certificate, a passport), or ask what to do first. The order comes from the official data,
+    not from you.
+
+    Args:
+        goal_service: The slug of the service they want, e.g. "passport".
+        answers: Answers you know, per service slug, e.g.
+            {"passport": {"is_renewal": false, "age_group": "adult"}}. Use {} if none.
+        already_have: Slugs of services whose document they already have, e.g. ["nic"] if
+            they have an NIC, ["birth-certificate"] if they have their birth certificate.
+
+    Returns:
+        steps: services in order (prerequisites first, the goal last), each with what it waits
+        for and which document it provides; questions: unanswered questions that decide whether
+        another service is needed; prerequisites: services the journey may need (ask the citizen
+        which they already have if you don't know). Or an error.
+    """
+    services = {doc["_id"]: doc async for doc in _db().services.find({})}
+    try:
+        request = PlanRequest(goal=goal_service, answers=answers, have=already_have)
+        result = journeys.plan(services, request, current_lang.get())
+    except journeys.UnknownService:
+        return {"error": f"Unknown service '{goal_service}'. Use search_services first."}
+    except (AnswerError, ValidationError) as e:
+        details = e.details if isinstance(e, AnswerError) else str(e)
+        return {"error": "Invalid request.", "details": details}
+    found = current_plan.get()
+    if found is not None and len(result.steps) > 1:  # a single step is not a journey
+        found.clear()
+        found.update(request.model_dump())
+    return result.model_dump(mode="json")
 
 
 ALL_TOOLS = [

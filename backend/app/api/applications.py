@@ -1,4 +1,5 @@
-"""Sessions (GA-016), saved journeys (GA-017), reminders (GA-046) and n8n automation (GA-047).
+"""Sessions (GA-016), saved journeys (GA-017), the journey planner (GA-048), reminders (GA-046)
+and n8n automation (GA-047).
 
 Everything under /api/applications is scoped to the caller's session: another session's
 application looks exactly like one that does not exist (404), so ids can't be probed.
@@ -8,12 +9,14 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Response
+from fastapi import APIRouter, Depends, Path, Query, Response
 from pymongo import ReturnDocument
 from pymongo.asynchronous.database import AsyncDatabase
 
+from app import journeys
 from app.api.errors import ApiError, not_found
 from app.auth import create_session, current_session, require_automation_key
+from app.checklist import AnswerError
 from app.db import database
 from app.schemas.applications import (
     Application,
@@ -26,6 +29,8 @@ from app.schemas.applications import (
     ReminderCreate,
     Session,
 )
+from app.schemas.catalogue import Lang
+from app.schemas.journeys import Journey, JourneyCreate, JourneyPlan, PlanRequest
 
 MAX_REMINDERS = 20
 
@@ -34,14 +39,48 @@ Db = Annotated[AsyncDatabase, Depends(database)]
 CurrentSession = Annotated[dict, Depends(current_session)]
 AppId = Annotated[uuid.UUID, Path()]
 ReminderId = Annotated[uuid.UUID, Path()]
+LangQ = Annotated[Lang, Query(description="Content language")]
 
 
-def _out(doc: dict) -> Application:
-    return Application(id=doc["_id"], **{k: v for k, v in doc.items() if k != "_id"})
+def _out(doc: dict, waiting: list[str] | None = None) -> Application:
+    fields = {k: v for k, v in doc.items() if k not in ("_id", "session_id")}
+    return Application(id=doc["_id"], locked=bool(waiting), waiting_for=waiting or [], **fields)
 
 
-def _mine(app_id: uuid.UUID, session: dict) -> dict:
+def _mine(app_id: uuid.UUID | str, session: dict) -> dict:
     return {"_id": str(app_id), "session_id": session["_id"]}
+
+
+async def _waiting(db: AsyncDatabase, session: dict, docs: list[dict]) -> dict[str, list[str]]:
+    """For each application, the services it still waits for (GA-048).
+
+    Calculated on every read, never stored, so it can't go out of date: an application is
+    locked while an application it depends on exists and isn't completed. A deleted one no
+    longer blocks.
+    """
+    ids = {d for doc in docs for d in doc.get("depends_on", [])}
+    if not ids:
+        return {}
+    deps = {
+        d["_id"]: d
+        async for d in db.applications.find(
+            {"_id": {"$in": list(ids)}, "session_id": session["_id"]},
+            {"status": 1, "service_slug": 1},
+        )
+    }
+    return {
+        doc["_id"]: [
+            deps[d]["service_slug"]
+            for d in doc.get("depends_on", [])
+            if d in deps and deps[d]["status"] != "completed"
+        ]
+        for doc in docs
+    }
+
+
+async def _out_all(db: AsyncDatabase, session: dict, docs: list[dict]) -> list[Application]:
+    waiting = await _waiting(db, session, docs)
+    return [_out(doc, waiting.get(doc["_id"])) for doc in docs]
 
 
 async def _service_ids(db: AsyncDatabase, slug: str) -> tuple[set[str], set[str]] | None:
@@ -67,7 +106,7 @@ async def start_session(db: Db) -> Session:
 @router.get("/applications", tags=["applications"], response_model=ApplicationList)
 async def list_applications(db: Db, session: CurrentSession) -> ApplicationList:
     cursor = db.applications.find({"session_id": session["_id"]}).sort("updated_at", -1)
-    return ApplicationList(items=[_out(doc) async for doc in cursor])
+    return ApplicationList(items=await _out_all(db, session, [doc async for doc in cursor]))
 
 
 @router.post("/applications", tags=["applications"], status_code=201, response_model=Application)
@@ -99,7 +138,7 @@ async def get_application(db: Db, session: CurrentSession, application_id: AppId
     doc = await db.applications.find_one(_mine(application_id, session))
     if doc is None:
         raise not_found("Application")
-    return _out(doc)
+    return (await _out_all(db, session, [doc]))[0]
 
 
 @router.patch("/applications/{application_id}", tags=["applications"], response_model=Application)
@@ -110,6 +149,17 @@ async def update_application(
     if current is None:
         raise not_found("Application")
     changes = body.model_dump(exclude_unset=True)
+
+    # A locked journey step (GA-048) can't be personalised or progressed until the steps it
+    # waits for are completed. Only the reminder email can change.
+    waiting = (await _waiting(db, session, [current])).get(current["_id"])
+    if waiting and set(changes) - {"notify_email"}:
+        raise ApiError(
+            409,
+            "locked",
+            "Complete the earlier steps of this journey first.",
+            [{"field": "waiting_for", "message": slug} for slug in waiting],
+        )
 
     # Ticks must be real ids of this service (never positions; see GA-009 review).
     ids = await _service_ids(db, current["service_slug"]) or (set(), set())
@@ -136,7 +186,7 @@ async def update_application(
     )
     if doc is None:  # deleted in the meantime
         raise not_found("Application")
-    return _out(doc)
+    return (await _out_all(db, session, [doc]))[0]
 
 
 @router.delete("/applications/{application_id}", tags=["applications"], status_code=204)
@@ -145,6 +195,55 @@ async def delete_application(db: Db, session: CurrentSession, application_id: Ap
     if result.deleted_count == 0:
         raise not_found("Application")
     return Response(status_code=204)
+
+
+# ---------- journeys (GA-048) ----------
+
+
+async def _plan(db: AsyncDatabase, body: PlanRequest, lang: Lang) -> JourneyPlan:
+    services = {doc["_id"]: doc async for doc in db.services.find({})}
+    try:
+        return journeys.plan(services, body, lang)
+    except journeys.UnknownService:
+        raise not_found(f"Service '{body.goal}'") from None
+    except AnswerError as e:
+        raise ApiError(422, "validation_error", "Request is invalid.", e.details) from None
+
+
+@router.post("/journeys/plan", tags=["journeys"], response_model=JourneyPlan)
+async def plan_journey(db: Db, body: PlanRequest, lang: LangQ = "en") -> JourneyPlan:
+    """Which services, in which order, for a goal. Saves nothing."""
+    return await _plan(db, body, lang)
+
+
+@router.post("/journeys", tags=["journeys"], status_code=201, response_model=Journey)
+async def create_journey(db: Db, session: CurrentSession, body: JourneyCreate) -> Journey:
+    """Save the plan: one application per step, each locked until the steps it waits for are
+    completed."""
+    plan = await _plan(db, body, "en")
+    journey_id = str(uuid.uuid4())
+    ids = {step.service_slug: str(uuid.uuid4()) for step in plan.steps}
+    now = datetime.now(UTC)
+    docs = [
+        {
+            "_id": ids[step.service_slug],
+            "session_id": session["_id"],
+            "service_slug": step.service_slug,
+            "answers": body.answers.get(step.service_slug, {}),
+            "completed_documents": [],
+            "completed_steps": [],
+            "status": "not_started",
+            "notify_email": body.notify_email,
+            "reminders": [],
+            "journey_id": journey_id,
+            "depends_on": [ids[slug] for slug in step.waits_for],
+            "created_at": now,
+            "updated_at": now,
+        }
+        for step in plan.steps
+    ]
+    await db.applications.insert_many(docs)
+    return Journey(id=journey_id, goal=plan.goal, applications=await _out_all(db, session, docs))
 
 
 # ---------- reminders ----------

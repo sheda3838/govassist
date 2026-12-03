@@ -216,6 +216,7 @@ def test_multi_mode_has_a_specialist_per_service():
         "get_service_details",
         "build_personal_checklist",
         "search_official_documents",
+        "plan_journey",
         "report_not_sure",
     ]
     for slug in SLUGS:
@@ -317,9 +318,15 @@ class ScriptedLlm(BaseLlm):
             turn = sum(1 for c in contents if c.role == "model")
             route = self.route or default_route()
             if turn < len(route):
-                parts = [call(name, request=req) for name, req in route[turn]]
+                # A specialist takes a request; another tool (plan_journey) takes its args.
+                parts = [
+                    call(name, **req) if isinstance(req, dict) else call(name, request=req)
+                    for name, req in route[turn]
+                ]
             else:
-                passed_on = "\n".join(r.response["result"] for r in responses)
+                passed_on = "\n".join(
+                    r.response["result"] for r in responses if "result" in r.response
+                )
                 parts = [text_part(self.orchestrator_reply or passed_on)]
         else:
             slug = next(s for s in SLUGS if f"search_{key(s)}_documents" in llm_request.tools_dict)
@@ -538,3 +545,70 @@ async def test_bad_request_is_not_retried_on_another_model(real_db, fake_search,
     with pytest.raises(ApiError) as e:
         await ask_all(multi_assistant(main, backup), real_db)
     assert e.value.status == 503 and backup.requests == []
+
+
+# ---------- journey planner in the chat (GA-048) ----------
+
+ADULT = {"passport": {"is_renewal": False, "age_group": "adult"}}
+
+
+async def test_plan_journey_tool_gives_the_order_from_the_data(use_real):
+    plan = {}
+    token = tools.current_plan.set(plan)
+    try:
+        result = await tools.plan_journey("passport", ADULT, ["birth-certificate"])
+        single = await tools.plan_journey("birth-certificate", {}, [])
+        bad = await tools.plan_journey("passport", {"passport": {"age_group": "old"}}, [])
+        unknown = await tools.plan_journey("visa", {}, [])
+    finally:
+        tools.current_plan.reset(token)
+    assert [s["service_slug"] for s in result["steps"]] == ["nic", "passport"]
+    assert "error" in bad and "error" in unknown
+    # The journey to offer is the last real (multi-step) plan; one step is not a journey.
+    assert single["steps"][0]["service_slug"] == "birth-certificate"
+    assert plan == {"goal": "passport", "answers": ADULT, "have": ["birth-certificate"]}
+
+
+async def test_chat_answer_offers_the_planned_journey(real_db, fake_search):
+    """'Passport, no NIC': the orchestrator plans (deterministic order), asks both specialists,
+    and the answer carries the planner's journey for the "Start this journey" button."""
+    llm = scripted(
+        route=[
+            [
+                (
+                    "plan_journey",
+                    {
+                        "goal_service": "passport",
+                        "answers": ADULT,
+                        "already_have": ["birth-certificate"],
+                    },
+                )
+            ],
+            [
+                ("nic_specialist", "[Language: en] First NIC."),
+                ("passport_specialist", "[Language: en] Passport after the NIC."),
+            ],
+        ],
+        replies={"nic": "Get your NIC first. [{ref}]", "passport": "Then the passport. [{ref}]"},
+    )
+    answer = (await run_multi(llm, real_db))[-1][1]
+    assert answer.fallback is False
+    assert answer.journey.model_dump() == {
+        "goal": "passport",
+        "answers": ADULT,
+        "have": ["birth-certificate"],
+    }
+    # The planner's result reached the orchestrator, in order.
+    plan_result = next(
+        p.function_response.response
+        for r in llm.requests
+        for c in r.contents
+        for p in (c.parts or [])
+        if p.function_response and p.function_response.name == "plan_journey"
+    )
+    assert [s["service_slug"] for s in plan_result["steps"]] == ["nic", "passport"]
+
+
+async def test_answer_without_a_plan_offers_no_journey(seeded_db, fake_search):
+    answer = (await run_multi(scripted(), seeded_db))[-1][1]
+    assert answer.journey is None

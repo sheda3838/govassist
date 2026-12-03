@@ -7,6 +7,10 @@
     "nic",
     "birth-certificate"
   ],
+  "prerequisites": [
+    { "document": "nic", "service": "nic" },
+    { "document": "birth-cert", "service": "birth-certificate" }
+  ],
   "fees": [
     {
       "id": "one-class",

@@ -8,6 +8,10 @@
     "passport",
     "nic"
   ],
+  "prerequisites": [
+    { "document": "passport", "service": "passport" },
+    { "document": "nic", "service": "nic" }
+  ],
   "fees": [],
   "rules": [
     {

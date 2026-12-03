@@ -173,6 +173,52 @@ export interface paths {
         patch: operations["updateApplication"];
         trace?: never;
     };
+    "/api/journeys/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan a journey (which services, in which order); saves nothing
+         * @description Deterministic (no AI). A service needs a document from another service (e.g. the passport
+         *     needs an NIC) only when the citizen's checklist requires it and they don't have it
+         *     (`have`). Steps come in order: prerequisites first, the goal last. A document that may be
+         *     needed, depending on a question not answered yet, adds no step: its question is in
+         *     `questions`.
+         */
+        post: operations["planJourney"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/journeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a planned journey
+         * @description Plans the journey (as `/api/journeys/plan`) and saves one application per step, linked
+         *     with `journey_id` and `depends_on`. A step is `locked` until every step it waits for has
+         *     status `completed`.
+         */
+        post: operations["createJourney"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/applications/{application_id}/reminders": {
         parameters: {
             query?: never;
@@ -299,7 +345,7 @@ export interface components {
         Error: {
             error: {
                 /** @enum {string} */
-                code: "not_found" | "validation_error" | "unauthorized" | "rate_limited" | "upstream_unavailable" | "internal_error";
+                code: "not_found" | "validation_error" | "unauthorized" | "locked" | "rate_limited" | "upstream_unavailable" | "internal_error";
                 /** @description Human-readable; safe to show to users */
                 message: string;
                 details?: {
@@ -472,6 +518,60 @@ export interface components {
             created_at: string;
             /** Format: date-time */
             updated_at: string;
+            /** @description Set when the application was created as a step of a journey */
+            journey_id?: string | null;
+            /** @description Ids of applications that must be completed before this one */
+            depends_on?: string[];
+            /** @description Calculated on every read; true while an application in `depends_on` isn't completed */
+            locked?: boolean;
+            /** @description Service slugs of the applications this one still waits for */
+            waiting_for?: components["schemas"]["Slug"][];
+        };
+        PlanRequest: {
+            goal: components["schemas"]["Slug"];
+            /** @description Checklist answers per service slug */
+            answers?: {
+                [key: string]: components["schemas"]["Answers"];
+            };
+            /** @description Services whose document the citizen already has (e.g. `nic` = has an NIC) */
+            have?: components["schemas"]["Slug"][];
+        };
+        JourneyCreate: {
+            notify_email?: components["schemas"]["NotifyEmail"];
+        } & components["schemas"]["PlanRequest"];
+        PlanStep: {
+            service_slug: components["schemas"]["Slug"];
+            name: string;
+            /** @description Services that must be completed first */
+            waits_for: components["schemas"]["Slug"][];
+            /** @description Which later service needs which document from this one */
+            needed_for: {
+                service_slug: components["schemas"]["Slug"];
+                document_id: components["schemas"]["Slug"];
+                document_name: string;
+            }[];
+        };
+        JourneyPlan: {
+            goal: components["schemas"]["Slug"];
+            lang: components["schemas"]["Lang"];
+            /** @description In order, prerequisites first and the goal last */
+            steps: components["schemas"]["PlanStep"][];
+            /** @description Unanswered questions that decide whether another service is needed */
+            questions: ({
+                service_slug: components["schemas"]["Slug"];
+            } & components["schemas"]["Question"])[];
+            /** @description Services this journey may need, to ask which the citizen already has */
+            prerequisites: {
+                service_slug: components["schemas"]["Slug"];
+                name: string;
+            }[];
+        };
+        Journey: {
+            /** Format: uuid */
+            id: string;
+            goal: components["schemas"]["Slug"];
+            /** @description One per plan step, in plan order */
+            applications: components["schemas"]["Application"][];
         };
         ReminderCreate: {
             /** @enum {string} */
@@ -532,6 +632,11 @@ export interface components {
             suggested_questions?: string[];
             /** @description Official office to contact; present when `fallback` is true */
             contact?: components["schemas"]["Office"];
+            /**
+             * @description A journey of several services that the answer explains, from the journey planner
+             *     (not the model's words). The chat can offer to save it with `POST /api/journeys`.
+             */
+            journey?: components["schemas"]["PlanRequest"];
         };
     };
     responses: {
@@ -1190,6 +1295,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Application"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /**
+             * @description The application is a locked journey step (`locked: true`): it can't be personalised
+             *     or progressed until the applications it waits for are completed. Only
+             *     `notify_email` can change.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "locked",
+                     *         "message": "Complete the earlier steps of this journey first.",
+                     *         "details": [
+                     *           {
+                     *             "field": "waiting_for",
+                     *             "message": "nic"
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    planJourney: {
+        parameters: {
+            query?: {
+                /** @description Content language */
+                lang?: components["parameters"]["Lang"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "goal": "passport",
+                 *       "answers": {
+                 *         "passport": {
+                 *           "is_renewal": false,
+                 *           "age_group": "adult"
+                 *         }
+                 *       },
+                 *       "have": [
+                 *         "birth-certificate"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            /** @description The plan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "goal": "passport",
+                     *       "lang": "en",
+                     *       "steps": [
+                     *         {
+                     *           "service_slug": "nic",
+                     *           "name": "Get a National Identity Card (NIC)",
+                     *           "waits_for": [],
+                     *           "needed_for": [
+                     *             {
+                     *               "service_slug": "passport",
+                     *               "document_id": "nic",
+                     *               "document_name": "National Identity Card"
+                     *             }
+                     *           ]
+                     *         },
+                     *         {
+                     *           "service_slug": "passport",
+                     *           "name": "Apply for or renew a passport",
+                     *           "waits_for": [
+                     *             "nic"
+                     *           ],
+                     *           "needed_for": []
+                     *         }
+                     *       ],
+                     *       "questions": [],
+                     *       "prerequisites": [
+                     *         {
+                     *           "service_slug": "nic",
+                     *           "name": "Get a National Identity Card (NIC)"
+                     *         },
+                     *         {
+                     *           "service_slug": "birth-certificate",
+                     *           "name": "Get a copy of a birth certificate"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["JourneyPlan"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    createJourney: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JourneyCreate"];
+            };
+        };
+        responses: {
+            /** @description Journey created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journey"];
                 };
             };
             401: components["responses"]["Unauthorized"];

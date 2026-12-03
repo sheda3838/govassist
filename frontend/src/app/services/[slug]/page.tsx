@@ -5,11 +5,13 @@ import Link from "next/link";
 import { Suspense, use, useState } from "react";
 
 import { ChecklistView } from "@/components/ChecklistView";
+import { JourneyPlanner } from "@/components/JourneyPlanner";
 import { useLanguage } from "@/components/LanguageProvider";
+import { QuestionField } from "@/components/QuestionField";
 import { ErrorBox, Loading } from "@/components/Status";
 import { useApi } from "@/components/useApi";
 import { ApiError, buildChecklist, createApplication, getService } from "@/lib/api";
-import type { Answers, Application, Checklist, Question, Service } from "@/lib/types";
+import type { Answers, Application, Checklist, Service } from "@/lib/types";
 
 const lkr = new Intl.NumberFormat("en-LK");
 
@@ -184,101 +186,63 @@ function Personalise({ service }: { service: Service }) {
   };
 
   return (
-    <section className="rounded-xl border-2 border-brand-200 bg-brand-50 p-4">
-      {service.questions.length > 0 && (
-        <>
-          <h2 className="font-semibold text-brand-800">{t.personalise}</h2>
-          <p className="mb-3 text-sm text-ink-muted">{t.personaliseHelp}</p>
-          <div className="flex flex-col gap-3">
-            {service.questions.map((q) => (
-              <QuestionField key={q.id} question={q} value={answers[q.id]} onChange={setAnswer} />
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={show}
-            disabled={busy}
-            className="mt-4 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50"
-          >
-            {t.showChecklist}
-          </button>
-        </>
-      )}
-
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-danger">
-          {error}
-        </p>
-      )}
-
-      <div className="mt-5">
-        {checklist && <h2 className="mb-3 font-semibold text-brand-800">{t.yourChecklist}</h2>}
-        <ChecklistView checklist={shown} />
-      </div>
-
-      <div className="mt-4">
-        {saved ? (
-          <p className="text-sm text-ok">
-            ✓ {t.saved} ·{" "}
-            <Link href={`/journeys/${saved.id}`} className="font-medium underline">
-              {t.openJourney}
-            </Link>
-          </p>
-        ) : (
-          <button
-            type="button"
-            onClick={save}
-            disabled={busy}
-            className="rounded-lg border border-brand-700 bg-white px-4 py-2 text-sm font-medium text-brand-700 disabled:opacity-50"
-          >
-            {t.saveJourney}
-          </button>
+    <>
+      <section className="rounded-xl border-2 border-brand-200 bg-brand-50 p-4">
+        {service.questions.length > 0 && (
+          <>
+            <h2 className="font-semibold text-brand-800">{t.personalise}</h2>
+            <p className="mb-3 text-sm text-ink-muted">{t.personaliseHelp}</p>
+            <div className="flex flex-col gap-3">
+              {service.questions.map((q) => (
+                <QuestionField key={q.id} question={q} value={answers[q.id]} onChange={setAnswer} />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={show}
+              disabled={busy}
+              className="mt-4 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50"
+            >
+              {t.showChecklist}
+            </button>
+          </>
         )}
-      </div>
-    </section>
+
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-danger">
+            {error}
+          </p>
+        )}
+
+        <div className="mt-5">
+          {checklist && <h2 className="mb-3 font-semibold text-brand-800">{t.yourChecklist}</h2>}
+          <ChecklistView checklist={shown} />
+        </div>
+
+        <div className="mt-4">
+          {saved ? (
+            <p className="text-sm text-ok">
+              ✓ {t.saved} ·{" "}
+              <Link href={`/journeys/${saved.id}`} className="font-medium underline">
+                {t.openJourney}
+              </Link>
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={save}
+              disabled={busy}
+              className="rounded-lg border border-brand-700 bg-white px-4 py-2 text-sm font-medium text-brand-700 disabled:opacity-50"
+            >
+              {t.saveJourney}
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Services that need documents from other services: plan the order (GA-048). */}
+      <JourneyPlanner service={service} answers={answers} />
+    </>
   );
 }
 
-function QuestionField({
-  question: q,
-  value,
-  onChange,
-}: {
-  question: Question;
-  value: boolean | string | undefined;
-  onChange: (id: string, value: boolean | string) => void;
-}) {
-  const { t } = useLanguage();
-  const options: { value: boolean | string; label: string }[] =
-    q.type === "boolean"
-      ? [
-          { value: true, label: t.yes },
-          { value: false, label: t.no },
-        ]
-      : (q.options ?? []);
-
-  return (
-    <fieldset>
-      <legend className="mb-1 text-sm font-medium">{q.text}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((o) => (
-          <label
-            key={String(o.value)}
-            className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm has-focus-visible:outline-3 has-focus-visible:outline-accent-500 ${
-              value === o.value ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-white"
-            }`}
-          >
-            <input
-              type="radio"
-              name={q.id}
-              checked={value === o.value}
-              onChange={() => onChange(q.id, o.value)}
-              className="sr-only"
-            />
-            {o.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}

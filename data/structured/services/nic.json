@@ -7,6 +7,9 @@
     "birth-certificate",
     "passport"
   ],
+  "prerequisites": [
+    { "document": "birth-cert", "service": "birth-certificate" }
+  ],
   "fees": [
     {
       "id": "first",

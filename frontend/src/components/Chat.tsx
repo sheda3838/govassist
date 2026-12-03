@@ -9,9 +9,9 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { useLanguage } from "@/components/LanguageProvider";
-import { ApiError, askAssistant } from "@/lib/api";
+import { ApiError, askAssistant, createJourney } from "@/lib/api";
 import { hideRefs } from "@/lib/refs";
-import type { ChatTurn, Citation, Office } from "@/lib/types";
+import type { ChatTurn, Citation, Office, PlanRequest } from "@/lib/types";
 
 type Message =
   | { role: "user"; content: string }
@@ -21,6 +21,7 @@ type Message =
       citations: Citation[];
       fallback?: boolean;
       contact?: Office;
+      journey?: PlanRequest;
       error?: string;
       streaming?: boolean;
     };
@@ -86,6 +87,7 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
         citations: answer.citations,
         fallback: answer.fallback,
         contact: answer.contact,
+        journey: answer.journey,
         streaming: false,
       });
     } catch (e) {
@@ -217,6 +219,8 @@ function AssistantMessage({ message: m }: { message: Extract<Message, { role: "a
         </div>
       )}
 
+      {m.journey && !m.streaming && <StartJourney journey={m.journey} />}
+
       {m.citations.length > 0 && (
         <div className="mt-3 border-t border-line pt-2">
           <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">{t.sources}</p>
@@ -233,5 +237,47 @@ function AssistantMessage({ message: m }: { message: Extract<Message, { role: "a
         </div>
       )}
     </article>
+  );
+}
+
+/** The planner's journey behind this answer (GA-048): saved only when the citizen clicks. */
+function StartJourney({ journey }: { journey: PlanRequest }) {
+  const { t } = useLanguage();
+  const [state, setState] = useState<"idle" | "busy" | "saved" | "error">("idle");
+
+  async function start() {
+    setState("busy");
+    try {
+      await createJourney(journey);
+      setState("saved");
+    } catch {
+      setState("error");
+    }
+  }
+
+  return (
+    <div className="mt-3 rounded-lg border border-brand-200 bg-brand-50 p-3 text-sm">
+      {state === "saved" ? (
+        <p className="text-ok">
+          ✓ {t.journeyStarted} ·{" "}
+          <Link href="/journeys" className="font-medium underline">
+            {t.openJourney}
+          </Link>
+        </p>
+      ) : (
+        <>
+          <p className="mb-2">{t.chatJourney}</p>
+          <button
+            type="button"
+            onClick={start}
+            disabled={state === "busy"}
+            className="rounded-lg bg-brand-700 px-3 py-1.5 font-medium text-white hover:bg-brand-800 disabled:opacity-50"
+          >
+            {t.startJourney}
+          </button>
+          {state === "error" && <p className="mt-2 text-danger">{t.errorGeneric}</p>}
+        </>
+      )}
+    </div>
   );
 }

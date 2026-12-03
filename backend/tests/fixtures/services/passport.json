@@ -4,6 +4,7 @@
   "source_url": "https://www.immigration.gov.lk/",
   "last_verified": "2026-12-01",
   "apply_online_url": "https://www.immigration.gov.lk/",
+  "prerequisites": [{ "document": "nic", "service": "nic" }],
   "related": ["nic"],
   "fees": [
     { "id": "normal", "amount": 10000, "currency": "LKR" },

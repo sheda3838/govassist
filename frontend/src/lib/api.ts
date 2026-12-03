@@ -13,7 +13,11 @@ import type {
   Checklist,
   Citation,
   ErrorBody,
+  Journey,
+  JourneyCreate,
+  JourneyPlan,
   Lang,
+  PlanRequest,
   Reminder,
   ReminderCreate,
   Service,
@@ -127,6 +131,16 @@ export const updateApplication = (id: string, update: ApplicationUpdate) =>
 
 export const deleteApplication = (id: string) =>
   authed<void>(`/api/applications/${id}`, { method: "DELETE" });
+
+// ---------- journey planner (GA-048) ----------
+
+/** Which services, in which order, for a goal. Saves nothing; no session needed. */
+export const planJourney = (body: PlanRequest, lang: Lang) =>
+  request<JourneyPlan>(`/api/journeys/plan?lang=${lang}`, { method: "POST", body: json(body) });
+
+/** Saves the plan: one application per step, later steps locked until earlier ones are done. */
+export const createJourney = (body: JourneyCreate) =>
+  authed<Journey>("/api/journeys", { method: "POST", body: json(body) });
 
 export const addReminder = (id: string, reminder: ReminderCreate) =>
   authed<Reminder>(`/api/applications/${id}/reminders`, {
