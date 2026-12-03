@@ -26,6 +26,26 @@ class DataError(Exception):
     pass
 
 
+def _prerequisite_loops(raws: list[dict]) -> list[str]:
+    """A journey must have an order: service A can't (indirectly) need service B and B need A."""
+    needs = {r["_id"]: [p.get("service") for p in r.get("prerequisites", [])] for r in raws}
+    errors, done = [], set()
+
+    def visit(slug: str, path: list[str]) -> None:
+        if slug in path:
+            errors.append("prerequisites loop: " + " -> ".join([*path[path.index(slug) :], slug]))
+            return
+        if slug in done or slug not in needs:
+            return
+        for nxt in needs[slug]:
+            visit(nxt, [*path, slug])
+        done.add(slug)
+
+    for slug in needs:
+        visit(slug, [])
+    return errors
+
+
 def read(folder: Path) -> tuple[list[dict], list[dict]]:
     """Validate the folder and return (categories, services) as MongoDB documents."""
     errors: list[str] = []
@@ -67,6 +87,12 @@ def read(folder: Path) -> tuple[list[dict], list[dict]]:
         for rel in r.get("related", []):
             if rel not in slugs:
                 errors.append(f"{r['_id']}: related service '{rel}' is not in the data")
+        for p in r.get("prerequisites", []):
+            if p.get("service") not in slugs:
+                errors.append(
+                    f"{r['_id']}: prerequisite service '{p.get('service')}' is not in the data"
+                )
+    errors += _prerequisite_loops(raws)
     if errors:
         raise DataError("\n".join(errors))
     return categories, services

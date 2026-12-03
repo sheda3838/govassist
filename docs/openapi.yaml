@@ -362,6 +362,19 @@ paths:
               schema: { $ref: "#/components/schemas/Application" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: |
+            The application is a locked journey step (`locked: true`): it can't be personalised
+            or progressed until the applications it waits for are completed. Only
+            `notify_email` can change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: locked
+                  message: Complete the earlier steps of this journey first.
+                  details: [{ field: waiting_for, message: nic }]
         "422": { $ref: "#/components/responses/ValidationError" }
     delete:
       tags: [applications]
@@ -372,6 +385,79 @@ paths:
         "204": { description: Deleted }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/journeys/plan:
+    post:
+      tags: [journeys]
+      operationId: planJourney
+      summary: Plan a journey (which services, in which order); saves nothing
+      description: |
+        Deterministic (no AI). A service needs a document from another service (e.g. the passport
+        needs an NIC) only when the citizen's checklist requires it and they don't have it
+        (`have`). Steps come in order: prerequisites first, the goal last. A document that may be
+        needed, depending on a question not answered yet, adds no step: its question is in
+        `questions`.
+      parameters:
+        - $ref: "#/components/parameters/Lang"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlanRequest" }
+            example:
+              goal: passport
+              answers: { passport: { is_renewal: false, age_group: adult } }
+              have: [birth-certificate]
+      responses:
+        "200":
+          description: The plan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JourneyPlan" }
+              example:
+                goal: passport
+                lang: en
+                steps:
+                  - service_slug: nic
+                    name: Get a National Identity Card (NIC)
+                    waits_for: []
+                    needed_for:
+                      [{ service_slug: passport, document_id: nic, document_name: National Identity Card }]
+                  - service_slug: passport
+                    name: Apply for or renew a passport
+                    waits_for: [nic]
+                    needed_for: []
+                questions: []
+                prerequisites:
+                  - { service_slug: nic, name: Get a National Identity Card (NIC) }
+                  - { service_slug: birth-certificate, name: Get a copy of a birth certificate }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/journeys:
+    post:
+      tags: [journeys]
+      operationId: createJourney
+      summary: Save a planned journey
+      description: |
+        Plans the journey (as `/api/journeys/plan`) and saves one application per step, linked
+        with `journey_id` and `depends_on`. A step is `locked` until every step it waits for has
+        status `completed`.
+      security: [{ SessionToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JourneyCreate" }
+      responses:
+        "201":
+          description: Journey created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Journey" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
 
   /api/applications/{application_id}/reminders:
     parameters:
@@ -634,7 +720,7 @@ components:
           properties:
             code:
               type: string
-              enum: [not_found, validation_error, unauthorized, rate_limited, upstream_unavailable, internal_error]
+              enum: [not_found, validation_error, unauthorized, locked, rate_limited, upstream_unavailable, internal_error]
             message:
               type: string
               description: Human-readable; safe to show to users
@@ -862,6 +948,105 @@ components:
         reminders: { type: array, items: { $ref: "#/components/schemas/Reminder" } }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+        journey_id:
+          type: [string, "null"]
+          description: Set when the application was created as a step of a journey
+        depends_on:
+          type: array
+          description: Ids of applications that must be completed before this one
+          items: { type: string, format: uuid }
+        locked:
+          type: boolean
+          description: Calculated on every read; true while an application in `depends_on` isn't completed
+        waiting_for:
+          type: array
+          description: Service slugs of the applications this one still waits for
+          items: { $ref: "#/components/schemas/Slug" }
+
+    PlanRequest:
+      type: object
+      required: [goal]
+      properties:
+        goal: { $ref: "#/components/schemas/Slug" }
+        answers:
+          type: object
+          description: Checklist answers per service slug
+          maxProperties: 10
+          additionalProperties: { $ref: "#/components/schemas/Answers" }
+        have:
+          type: array
+          description: Services whose document the citizen already has (e.g. `nic` = has an NIC)
+          maxItems: 10
+          items: { $ref: "#/components/schemas/Slug" }
+
+    JourneyCreate:
+      allOf:
+        - { $ref: "#/components/schemas/PlanRequest" }
+      type: object
+      properties:
+        notify_email: { $ref: "#/components/schemas/NotifyEmail" }
+
+    PlanStep:
+      type: object
+      required: [service_slug, name, waits_for, needed_for]
+      properties:
+        service_slug: { $ref: "#/components/schemas/Slug" }
+        name: { type: string }
+        waits_for:
+          type: array
+          description: Services that must be completed first
+          items: { $ref: "#/components/schemas/Slug" }
+        needed_for:
+          type: array
+          description: Which later service needs which document from this one
+          items:
+            type: object
+            required: [service_slug, document_id, document_name]
+            properties:
+              service_slug: { $ref: "#/components/schemas/Slug" }
+              document_id: { $ref: "#/components/schemas/Slug" }
+              document_name: { type: string }
+
+    JourneyPlan:
+      type: object
+      required: [goal, lang, steps, questions, prerequisites]
+      properties:
+        goal: { $ref: "#/components/schemas/Slug" }
+        lang: { $ref: "#/components/schemas/Lang" }
+        steps:
+          type: array
+          description: In order, prerequisites first and the goal last
+          items: { $ref: "#/components/schemas/PlanStep" }
+        questions:
+          type: array
+          description: Unanswered questions that decide whether another service is needed
+          items:
+            allOf:
+              - { $ref: "#/components/schemas/Question" }
+            type: object
+            required: [service_slug]
+            properties:
+              service_slug: { $ref: "#/components/schemas/Slug" }
+        prerequisites:
+          type: array
+          description: Services this journey may need, to ask which the citizen already has
+          items:
+            type: object
+            required: [service_slug, name]
+            properties:
+              service_slug: { $ref: "#/components/schemas/Slug" }
+              name: { type: string }
+
+    Journey:
+      type: object
+      required: [id, goal, applications]
+      properties:
+        id: { type: string, format: uuid }
+        goal: { $ref: "#/components/schemas/Slug" }
+        applications:
+          type: array
+          description: One per plan step, in plan order
+          items: { $ref: "#/components/schemas/Application" }
 
     ReminderCreate:
       type: object
@@ -949,3 +1134,8 @@ components:
         contact:
           description: Official office to contact; present when `fallback` is true
           $ref: "#/components/schemas/Office"
+        journey:
+          description: |
+            A journey of several services that the answer explains, from the journey planner
+            (not the model's words). The chat can offer to save it with `POST /api/journeys`.
+          $ref: "#/components/schemas/PlanRequest"

@@ -25,6 +25,7 @@ from app.agents.orchestrator import build_agent
 from app.api.errors import ApiError
 from app.config import settings
 from app.schemas.assistant import AssistantAnswer, AssistantQuestion, Citation, Office
+from app.schemas.journeys import PlanRequest
 
 APP_NAME = "govassist"
 log = logging.getLogger(__name__)
@@ -207,10 +208,12 @@ class GeminiAssistant:
         recorded: dict[str, dict] = {}
         recorded_contact: list = []
         flags: dict = {}
+        plan: dict = {}
         recorded_tokens = (
             tools.current_citations.set(recorded),
             tools.current_contact.set(recorded_contact),
             tools.current_flags.set(flags),
+            tools.current_plan.set(plan),
         )
         session = await self.sessions.create_session(
             app_name=APP_NAME, user_id="citizen", session_id=uuid.uuid4().hex
@@ -244,6 +247,7 @@ class GeminiAssistant:
             tools.current_citations.reset(recorded_tokens[0])
             tools.current_contact.reset(recorded_tokens[1])
             tools.current_flags.reset(recorded_tokens[2])
+            tools.current_plan.reset(recorded_tokens[3])
             await self.sessions.delete_session(
                 app_name=APP_NAME, user_id="citizen", session_id=session.id
             )
@@ -255,7 +259,10 @@ class GeminiAssistant:
         cited = list(citations.values())
         yield ("citations", cited)
         not_sure = flags.get("not_sure", False)
-        yield ("done", make_answer(answer_text, question.lang, cited, contact, not_sure))
+        answer = make_answer(answer_text, question.lang, cited, contact, not_sure)
+        if plan:  # the planner's journey, not the model's words (see tools.plan_journey)
+            answer.journey = PlanRequest(**plan)
+        yield ("done", answer)
 
 
 def make_answer(

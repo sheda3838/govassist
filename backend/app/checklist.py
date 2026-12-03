@@ -64,32 +64,66 @@ def match(rule: dict, answers: Answers) -> Match:
     return Match.UNKNOWN if unknown else Match.YES
 
 
-def build(doc: dict, answers: Answers, lang: Lang) -> Checklist:
-    validate_answers(doc, answers)
-    content, used = localise(doc, lang)
+def _ids(rule_list: list[dict], field: str) -> set[str]:
+    return {x for rule in rule_list for x in rule.get(field, [])}
+
+
+def document_states(doc: dict, answers: Answers) -> dict[str, str]:
+    """Each document's state for these answers (answers must be valid):
+
+    - "required": applies;
+    - "maybe": a rule could require it, but depends on a question not answered yet;
+    - "optional": shown as optional, no rule requires it;
+    - "hidden": excluded, or every rule that could require it is ruled out.
+    """
     rules = doc.get("rules", [])
     results = [(rule, match(rule, answers)) for rule in rules]
     applied = [rule for rule, m in results if m is Match.YES]
     possible = [rule for rule, m in results if m is Match.UNKNOWN]
+    required_now = _ids(applied, "require_documents")
+    maybe = _ids(possible, "require_documents")
+    mentioned = _ids(rules, "require_documents")
+    excluded = _ids(applied, "exclude_documents")
 
-    def ids(rule_list: list[dict], field: str) -> set[str]:
-        return {x for rule in rule_list for x in rule.get(field, [])}
+    states = {}
+    for d in doc["content"]["en"].get("documents", []):
+        if d["id"] in excluded:
+            states[d["id"]] = "hidden"
+        elif d.get("required", True) or d["id"] in required_now:
+            states[d["id"]] = "required"
+        elif d["id"] in maybe:
+            states[d["id"]] = "maybe"
+        elif d["id"] not in mentioned:
+            states[d["id"]] = "optional"
+        else:
+            states[d["id"]] = "hidden"  # every rule that could require it is ruled out
+    return states
 
-    required_now = ids(applied, "require_documents")
-    maybe = ids(possible, "require_documents")
-    mentioned = ids(rules, "require_documents")
-    excluded_docs = ids(applied, "exclude_documents")
-    excluded_steps = ids(applied, "exclude_steps")
 
-    documents = []
-    for d in content.get("documents", []):
-        if d["id"] in excluded_docs:
-            continue
-        if d.get("required", True) or d["id"] in required_now:
-            documents.append(RequiredDocument(**{**d, "required": True}))
-        elif d["id"] in maybe or d["id"] not in mentioned:
-            documents.append(RequiredDocument(**{**d, "required": False}))
-        # else: every rule that could require it is ruled out -> not shown
+def deciding_questions(doc: dict, answers: Answers, document_id: str) -> list[str]:
+    """Unanswered question ids that decide whether a "maybe" document is required."""
+    found = []
+    for rule in doc.get("rules", []):
+        if document_id in rule.get("require_documents", []) and match(rule, answers) is (
+            Match.UNKNOWN
+        ):
+            found += [q for q in rule["when"] if q not in answers]
+    return list(dict.fromkeys(found))
+
+
+def build(doc: dict, answers: Answers, lang: Lang) -> Checklist:
+    validate_answers(doc, answers)
+    content, used = localise(doc, lang)
+    rules = doc.get("rules", [])
+    applied = [rule for rule in rules if match(rule, answers) is Match.YES]
+    states = document_states(doc, answers)
+    excluded_steps = _ids(applied, "exclude_steps")
+
+    documents = [
+        RequiredDocument(**{**d, "required": states[d["id"]] == "required"})
+        for d in content.get("documents", [])
+        if states.get(d["id"], "hidden") != "hidden"
+    ]
 
     kept_steps = [s for s in content.get("steps", []) if s["id"] not in excluded_steps]
     # `order` is the position in this personalised list; `id` stays stable for ticking.

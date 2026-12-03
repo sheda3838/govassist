@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.catalogue import SLUG, Lang, OfficeDoc
+from app.schemas.journeys import PlanRequest
 
 
 class ChatTurn(BaseModel):
@@ -38,3 +39,6 @@ class AssistantAnswer(BaseModel):
     citations: list[Citation]
     suggested_questions: list[str] | None = Field(default=None, max_length=3)
     contact: Office | None = None
+    # A journey of several services the answer explains (GA-048), from the planner (not the
+    # model's words): the chat offers to save it with POST /api/journeys.
+    journey: PlanRequest | None = None

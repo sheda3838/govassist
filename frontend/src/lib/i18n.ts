@@ -96,6 +96,25 @@ const en = {
   emailHelp: "Only used to send your reminders. Leave empty to keep reminders on this page only.",
   saveEmail: "Save email",
 
+  planTitle: "Plan your journey",
+  planHelp:
+    "Some documents for this service come from other services. Tell us what you already have and we'll put the steps in order.",
+  alreadyHave: "I already have:",
+  planQuestions: "A few questions decide which services you need:",
+  planSteps: "Your steps, in order",
+  waitsFor: (names: string) => `Starts after: ${names}`,
+  provides: (doc: string, service: string) => `Gives you: ${doc} (for ${service})`,
+  startJourney: "Start this journey",
+  journeyStarted: "Journey saved",
+  journeyLabel: "Journey",
+  lockedTitle: "🔒 Locked",
+  lockedHelp: (names: string) =>
+    `This step unlocks when you have received: ${names}. You can already see what you'll need.`,
+  waitingFor: (names: string) => `Waiting for: ${names}`,
+  received: "I've received it",
+  confirmReceived: "Mark this step as completed? The next step will unlock.",
+  chatJourney: "This needs more than one service. Save the steps, in order, to My journeys?",
+
   errorGeneric: "Something went wrong. Please try again.",
   retry: "Try again",
   notFound: "We couldn't find that.",
@@ -189,6 +208,25 @@ const si: Dictionary = {
     "ඔබේ සිහිකැඳවීම් යැවීමට පමණක් භාවිතා වේ. සිහිකැඳවීම් මෙම පිටුවේ පමණක් තබා ගැනීමට හිස්ව තබන්න.",
   saveEmail: "ඊමේල් සුරකින්න",
 
+  planTitle: "ඔබේ ගමන සැලසුම් කරන්න",
+  planHelp:
+    "මෙම සේවාවට අවශ්‍ය සමහර ලේඛන වෙනත් සේවාවලින් ලැබේ. ඔබ සතුව දැනටමත් ඇති දේ අපට කියන්න, අපි පියවර පිළිවෙළට සකසන්නෙමු.",
+  alreadyHave: "මා සතුව දැනටමත් ඇත:",
+  planQuestions: "ඔබට අවශ්‍ය සේවා තීරණය කිරීමට ප්‍රශ්න කිහිපයක්:",
+  planSteps: "ඔබේ පියවර, පිළිවෙළට",
+  waitsFor: (names: string) => `මෙයට පසුව ආරම්භ වේ: ${names}`,
+  provides: (doc: string, service: string) => `ලබා දෙයි: ${doc} (${service} සඳහා)`,
+  startJourney: "මෙම ගමන ආරම්භ කරන්න",
+  journeyStarted: "ගමන සුරැකිණි",
+  journeyLabel: "ගමන",
+  lockedTitle: "🔒 අගුළු දමා ඇත",
+  lockedHelp: (names: string) =>
+    `ඔබට මේවා ලැබුණු පසු මෙම පියවර විවෘත වේ: ${names}. ඔබට අවශ්‍ය දේ දැන්ම බලාගත හැක.`,
+  waitingFor: (names: string) => `බලාපොරොත්තුවෙන්: ${names}`,
+  received: "මට එය ලැබුණා",
+  confirmReceived: "මෙම පියවර සම්පූර්ණ ලෙස සලකුණු කරන්නද? ඊළඟ පියවර විවෘත වේ.",
+  chatJourney: "මේ සඳහා සේවා එකකට වඩා අවශ්‍යයි. පියවර පිළිවෙළට මගේ ගමන් වෙත සුරකින්නද?",
+
   errorGeneric: "යමක් වැරදුණා. කරුණාකර නැවත උත්සාහ කරන්න.",
   retry: "නැවත උත්සාහ කරන්න",
   notFound: "අපට එය සොයාගත නොහැකි විය.",
@@ -279,6 +317,26 @@ const ta: Dictionary = {
   emailHelp:
     "உங்கள் நினைவூட்டல்களை அனுப்ப மட்டுமே பயன்படுத்தப்படும். நினைவூட்டல்களை இந்தப் பக்கத்தில் மட்டும் வைத்திருக்க காலியாக விடுங்கள்.",
   saveEmail: "மின்னஞ்சலைச் சேமி",
+
+  planTitle: "உங்கள் பயணத்தைத் திட்டமிடுங்கள்",
+  planHelp:
+    "இந்தச் சேவைக்கான சில ஆவணங்கள் பிற சேவைகளிலிருந்து கிடைக்கின்றன. உங்களிடம் ஏற்கனவே உள்ளவற்றைச் சொல்லுங்கள், படிகளை வரிசைப்படுத்துவோம்.",
+  alreadyHave: "என்னிடம் ஏற்கனவே உள்ளது:",
+  planQuestions: "உங்களுக்குத் தேவையான சேவைகளைத் தீர்மானிக்க சில கேள்விகள்:",
+  planSteps: "உங்கள் படிகள், வரிசைப்படி",
+  waitsFor: (names: string) => `இதற்குப் பிறகு தொடங்கும்: ${names}`,
+  provides: (doc: string, service: string) => `வழங்குவது: ${doc} (${service} க்கு)`,
+  startJourney: "இந்தப் பயணத்தைத் தொடங்கு",
+  journeyStarted: "பயணம் சேமிக்கப்பட்டது",
+  journeyLabel: "பயணம்",
+  lockedTitle: "🔒 பூட்டப்பட்டது",
+  lockedHelp: (names: string) =>
+    `இவை கிடைத்ததும் இந்தப் படி திறக்கும்: ${names}. உங்களுக்குத் தேவையானவற்றை இப்போதே பார்க்கலாம்.`,
+  waitingFor: (names: string) => `காத்திருக்கிறது: ${names}`,
+  received: "எனக்குக் கிடைத்துவிட்டது",
+  confirmReceived: "இந்தப் படியை முடிந்ததாகக் குறிக்கவா? அடுத்த படி திறக்கும்.",
+  chatJourney:
+    "இதற்கு ஒன்றுக்கு மேற்பட்ட சேவைகள் தேவை. படிகளை வரிசைப்படி எனது பயணங்களில் சேமிக்கவா?",
 
   errorGeneric: "ஏதோ தவறு நடந்துவிட்டது. மீண்டும் முயற்சிக்கவும்.",
   retry: "மீண்டும் முயற்சி",

@@ -23,6 +23,7 @@ from app.agents.tools import (
     build_personal_checklist,
     delegating,
     get_service_details,
+    plan_journey,
     report_not_sure,
     search_official_documents,
     search_services,
@@ -61,6 +62,12 @@ Specialists:
 - If the question involves several services (e.g. a passport, but no NIC yet), call each
   relevant specialist with only its part of the question, then combine their replies into one
   answer, service by service, keeping each reply's facts and refs.
+- If the citizen may not have a document that another service provides (an NIC, a birth
+  certificate, a passport), or asks what to do first, call plan_journey. Use its order of steps:
+  never your own. If it returns questions, or prerequisites and you don't know which of those
+  documents they already have, ask them. Then explain the steps in order, using the
+  specialists for each step's details. Needing another service first is not a "not sure" case.
+  The website offers to save the journey and unlocks each step when the one before is done.
 
 """
 
@@ -79,6 +86,7 @@ def build_agent(model: str | BaseLlm | None = None, mode: str | None = None) -> 
             search_services,
             *specialists,
             *(delegating(t, names) for t in service_tools),
+            plan_journey,
             report_not_sure,
         ]
         listed = ", ".join(f"{name} ({slug})" for slug, name in names.items())

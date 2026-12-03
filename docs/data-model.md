@@ -26,6 +26,9 @@ Language-neutral fields at the top, translatable text under `content.<lang>`. Th
   "last_verified": "2026-12-01",
   "apply_online_url": "https://www.immigration.gov.lk/",
   "related": ["nic", "birth-certificate"],
+  // Journey planner (GA-048): this service's document `nic` comes from the `nic` service.
+  // It only counts when the citizen's checklist requires that document and they don't have it.
+  "prerequisites": [{ "document": "nic", "service": "nic" }],
   "fees": [{ "id": "normal", "amount": 10000, "currency": "LKR" }],
   "content": {
     "en": {
@@ -85,7 +88,8 @@ Put files in `data/structured/`: `categories.json` (a list of `{ "_id", "names":
 cd backend && python -m app.load_services
 ```
 
-Every file is validated first (unknown fields, missing ids, unknown categories or related services);
+Every file is validated first (unknown fields, missing ids, unknown categories, related or
+prerequisite services, and prerequisite loops such as A needs B and B needs A);
 if anything is wrong nothing is loaded and each problem is listed. Steps get their `order` from their
 position in the list; `id`s never change.
 

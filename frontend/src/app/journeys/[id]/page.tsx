@@ -8,6 +8,7 @@ import { Suspense, use, useState } from "react";
 
 import { ChecklistView } from "@/components/ChecklistView";
 import { useLanguage } from "@/components/LanguageProvider";
+import { QuestionField } from "@/components/QuestionField";
 import { ErrorBox, Loading } from "@/components/Status";
 import { useApi } from "@/components/useApi";
 import {
@@ -18,6 +19,7 @@ import {
   deleteApplication,
   getApplication,
   getService,
+  searchServices,
   updateApplication,
 } from "@/lib/api";
 import type { Application, ApplicationStatus, ApplicationUpdate, Lang } from "@/lib/types";
@@ -26,11 +28,13 @@ const STATUSES: ApplicationStatus[] = ["not_started", "in_progress", "submitted"
 
 async function loadJourney(id: string, lang: Lang) {
   const app = await getApplication(id);
-  const [service, checklist] = await Promise.all([
+  const [service, checklist, services] = await Promise.all([
     getService(app.service_slug, lang),
     buildChecklist(app.service_slug, app.answers, lang),
+    searchServices(lang),
   ]);
-  return { app, service, checklist };
+  const names = new Map(services.items.map((s) => [s.slug, s.name]));
+  return { app, service, checklist, names };
 }
 
 // The id in the URL is only known when the page is opened, so it loads inside a Suspense boundary.
@@ -51,9 +55,23 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
 
   if (journey.error) return <ErrorBox error={journey.error} onRetry={journey.reload} />;
   if (!journey.data) return <Loading />;
-  const { app, service, checklist } = journey.data;
+  const { app, service, checklist, names } = journey.data;
+  const locked = app.locked ?? false;
+  const waiting = (app.waiting_for ?? []).map((s) => names.get(s) ?? s).join(", ");
+  // Journey steps (GA-048) are saved before they're personalised: ask what's still open.
+  const open = locked ? [] : service.questions.filter((q) => !(q.id in app.answers));
 
   const setApp = (next: Application) => journey.setData({ ...journey.data!, app: next });
+
+  /** New answers change the checklist, so reload it after saving. */
+  async function answer(id: string, value: boolean | string) {
+    await save({ answers: { ...app.answers, [id]: value } });
+    journey.reload();
+  }
+
+  function received() {
+    if (confirm(t.confirmReceived)) save({ status: "completed" });
+  }
 
   /** Shows the change at once, then saves it; puts it back if saving fails. */
   async function save(update: ApplicationUpdate) {
@@ -103,8 +121,9 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
             {t.statusLabel}
             <select
               value={app.status}
+              disabled={locked}
               onChange={(e) => save({ status: e.target.value as ApplicationStatus })}
-              className="rounded-lg border border-line bg-white px-2 py-1.5"
+              className="rounded-lg border border-line bg-white px-2 py-1.5 disabled:opacity-50"
             >
               {STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -122,10 +141,44 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
         </p>
       )}
 
+      {locked && (
+        <div className="rounded-xl border border-line bg-surface p-4">
+          <p className="font-semibold text-brand-800">{t.lockedTitle}</p>
+          <p className="text-sm">{t.lockedHelp(waiting)}</p>
+        </div>
+      )}
+
+      {open.length > 0 && (
+        <section className="rounded-xl border-2 border-brand-200 bg-brand-50 p-4">
+          <h2 className="font-semibold text-brand-800">{t.personalise}</h2>
+          <p className="mb-3 text-sm text-ink-muted">{t.personaliseHelp}</p>
+          <div className="flex flex-col gap-3">
+            {open.map((q) => (
+              <QuestionField key={q.id} question={q} value={undefined} onChange={answer} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Locked: show what will be needed, but nothing can be ticked yet. */}
       <ChecklistView
         checklist={checklist}
-        ticks={{ documents: app.completed_documents, steps: app.completed_steps, onToggle: toggle }}
+        ticks={
+          locked
+            ? undefined
+            : { documents: app.completed_documents, steps: app.completed_steps, onToggle: toggle }
+        }
       />
+
+      {app.journey_id && !locked && app.status !== "completed" && (
+        <button
+          type="button"
+          onClick={received}
+          className="self-start rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800"
+        >
+          ✓ {t.received}
+        </button>
+      )}
 
       <Reminders app={app} onChange={setApp} onSaveEmail={(email) => save({ notify_email: email })} />
 

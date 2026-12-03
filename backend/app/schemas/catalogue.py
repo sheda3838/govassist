@@ -96,6 +96,18 @@ class RuleDoc(_Strict):
     notes: list[str] = []
 
 
+class PrerequisiteDoc(_Strict):
+    """One of this service's documents comes from another service (journey planner, GA-048).
+
+    Example (passport): {"document": "nic", "service": "nic"}: the passport needs your NIC,
+    which you get from the NIC service. It only counts when the citizen's checklist requires
+    that document and they don't have it yet.
+    """
+
+    document: str = Slug
+    service: str = Slug
+
+
 class ServiceDoc(_Strict):
     id: str = Field(alias="_id", pattern=SLUG, max_length=64)
     category: str = Slug
@@ -105,6 +117,7 @@ class ServiceDoc(_Strict):
     related: list[str] = []
     fees: list[FeeDoc] = []
     rules: list[RuleDoc] = []  # checklist rules (GA-015)
+    prerequisites: list[PrerequisiteDoc] = []  # documents another service provides (GA-048)
     content: dict[Lang, ContentDoc]
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
@@ -145,6 +158,11 @@ class ServiceDoc(_Strict):
                     for x in getattr(rule, field)
                     if x not in known
                 ]
+        for i, p in enumerate(self.prerequisites):
+            if p.document not in docs:
+                problems.append(f"prerequisites[{i}]: unknown document '{p.document}'")
+            if p.service == self.id:
+                problems.append(f"prerequisites[{i}]: a service can't depend on itself")
         problems += _translation_problems(self.content)
         if problems:
             raise ValueError("; ".join(problems))

@@ -68,6 +68,11 @@ class Application(BaseModel):
     reminders: list[Reminder]
     created_at: datetime
     updated_at: datetime
+    # Journeys (GA-048): applications created together by the journey planner.
+    journey_id: str | None = None
+    depends_on: list[str] = []  # ids of applications that must be completed first
+    locked: bool = False  # calculated on every read: some depends_on isn't completed
+    waiting_for: list[str] = []  # service slugs of those applications
 
 
 class ApplicationList(BaseModel):
