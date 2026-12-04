@@ -219,7 +219,9 @@ async def test_saved_journey_locks_the_passport_until_the_nic_is_completed(api):
         r = await api.patch(url, headers=auth, json=change)
         assert r.status_code == 409, change
         assert check(r, "/api/applications/{application_id}", "patch")["error"]["code"] == "locked"
-    r = await api.patch(url, headers=auth, json={"notify_email": "new@example.com"})
+    r = await api.patch(
+        url, headers=auth, json={"notify_email": "new@example.com", "reminders_enabled": False}
+    )
     assert r.status_code == 200 and r.json()["locked"] is True
 
     # Working on the NIC doesn't unlock it; receiving it (completed) does.

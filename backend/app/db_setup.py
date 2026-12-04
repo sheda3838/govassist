@@ -92,6 +92,7 @@ VALIDATORS: dict[str, dict] = {
             "completed_steps": {"bsonType": "array", "items": _slug},
             "status": {"enum": ["not_started", "in_progress", "submitted", "completed"]},
             "notify_email": {"bsonType": ["string", "null"]},
+            "reminders_enabled": {"bsonType": "bool"},
             "reminders": {
                 "bsonType": "array",
                 "items": {
@@ -102,7 +103,15 @@ VALIDATORS: dict[str, dict] = {
                             "enum": ["appointment", "pending_document", "pending_step", "custom"]
                         },
                         "due_at": _date,
-                        "status": {"enum": ["scheduled", "sent", "cancelled"]},
+                        "status": {"enum": ["scheduled", "sent", "cancelled", "skipped", "failed"]},
+                        "lang": {"enum": ["en", "si", "ta"]},
+                        "timezone": _str,
+                        "claimed_until": {"bsonType": ["date", "null"]},
+                        "sent_at": _date,
+                        "attempts": {"bsonType": "int"},
+                        "skip_reason": {
+                            "enum": ["no_email", "reminders_off", "step_completed", "step_locked"]
+                        },
                     },
                 },
             },

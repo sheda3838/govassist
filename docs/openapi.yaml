@@ -366,7 +366,7 @@ paths:
           description: |
             The application is a locked journey step (`locked: true`): it can't be personalised
             or progressed until the applications it waits for are completed. Only
-            `notify_email` can change.
+            `notify_email` and `reminders_enabled` can change.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -518,42 +518,40 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
 
-  /api/automation/reminders/due:
-    get:
+  /api/automation/reminders/claim:
+    post:
       tags: [automation]
-      operationId: listDueReminders
-      summary: Reminders due now (called by the n8n workflow)
-      description: Returns scheduled reminders with `due_at` up to now whose application has a `notify_email`.
+      operationId: claimReminders
+      summary: Claim the reminder emails to send now (called by the n8n workflow)
+      description: |
+        The backend decides; n8n only sends. A due, scheduled reminder is returned only if its
+        application has a `notify_email`, `reminders_enabled` is not false, its status is not
+        `completed` and it is not `locked` (an earlier journey step isn't completed). A due reminder
+        that fails a rule becomes `skipped` with a `skip_reason`, so it never fires late.
+        Each returned reminder is reserved for 10 minutes, so an overlapping run can't send it
+        twice; report each one with `/sent` or `/failed`. At most 50 per call.
       security: [{ AutomationKey: [] }]
       responses:
         "200":
-          description: Due reminders with what the email needs
+          description: Emails ready to send (text already written, in the citizen's language)
           content:
             application/json:
-              schema:
-                type: object
-                required: [items]
-                properties:
-                  items:
-                    type: array
-                    items: { $ref: "#/components/schemas/DueReminder" }
+              schema: { $ref: "#/components/schemas/ClaimedReminderList" }
               example:
                 items:
                   - reminder_id: 7c2d9e4f-1a3b-4c5d-8e6f-9a0b1c2d3e4f
-                    application_id: 6f1c2b8e-2a4d-4c1e-9b7a-3d5e8f0a1b2c
-                    email: citizen@example.com
-                    service_name: Apply for a passport
-                    title: Get your birth certificate copy
-                    due_at: "2026-12-05T03:30:00Z"
-                    pending_steps: [Visit the office with your documents]
-                    link: https://www.immigration.gov.lk/
+                    to: citizen@example.com
+                    subject: "GovAssist reminder: Passport office appointment"
+                    text: "Hello,
+
+This is the reminder you asked GovAssist for: ..."
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/automation/reminders/{reminder_id}/sent:
     post:
       tags: [automation]
       operationId: markReminderSent
-      summary: Mark a reminder as sent so it is not emailed twice
+      summary: The email was sent; never send this reminder again
       security: [{ AutomationKey: [] }]
       parameters:
         - name: reminder_id
@@ -563,7 +561,31 @@ paths:
       responses:
         "204": { description: Marked as sent }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "404": { $ref: "#/components/responses/NotFound" }
+        "404":
+          description: No claimed reminder with this id (never claimed, or already reported)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/automation/reminders/{reminder_id}/failed:
+    post:
+      tags: [automation]
+      operationId: markReminderFailed
+      summary: The email could not be sent; retry on a later run (3 attempts in total)
+      security: [{ AutomationKey: [] }]
+      parameters:
+        - name: reminder_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: "Released for a retry, or `failed` after the third attempt" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: No claimed reminder with this id
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 
   /api/assistant/ask:
     post:
@@ -930,6 +952,7 @@ components:
           items: { $ref: "#/components/schemas/Slug" }
         status: { $ref: "#/components/schemas/ApplicationStatus" }
         notify_email: { $ref: "#/components/schemas/NotifyEmail" }
+        reminders_enabled: { type: boolean, description: Email reminders on or off }
 
     Application:
       type: object
@@ -945,6 +968,9 @@ components:
           items: { $ref: "#/components/schemas/Slug" }
         status: { $ref: "#/components/schemas/ApplicationStatus" }
         notify_email: { $ref: "#/components/schemas/NotifyEmail" }
+        reminders_enabled:
+          type: boolean
+          description: Email reminders on (default) or off; off skips due reminders
         reminders: { type: array, items: { $ref: "#/components/schemas/Reminder" } }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
@@ -1055,6 +1081,13 @@ components:
         kind: { type: string, enum: [appointment, pending_document, pending_step, custom] }
         title: { type: string, minLength: 1, maxLength: 200 }
         due_at: { type: string, format: date-time }
+        lang:
+          $ref: "#/components/schemas/Lang"
+          description: Language of the reminder email
+        timezone:
+          type: string
+          maxLength: 64
+          description: IANA time zone the email shows the time in (the browser's own); Asia/Colombo if left out
 
     Reminder:
       allOf:
@@ -1063,20 +1096,31 @@ components:
           required: [id, status]
           properties:
             id: { type: string, format: uuid }
-            status: { type: string, enum: [scheduled, sent, cancelled] }
+            status:
+              type: string
+              enum: [scheduled, sent, cancelled, skipped, failed]
+              description: |
+                `skipped`: not emailed because it wasn't relevant any more when due (see
+                `skip_reason`); `failed`: the email couldn't be sent after 3 attempts
+            sent_at: { type: [string, "null"], format: date-time }
+            skip_reason:
+              type: [string, "null"]
+              enum: [no_email, reminders_off, step_completed, step_locked, null]
 
-    DueReminder:
+    ClaimedReminder:
       type: object
-      required: [reminder_id, application_id, email, service_name, title, due_at]
+      required: [reminder_id, to, subject, text]
       properties:
         reminder_id: { type: string, format: uuid }
-        application_id: { type: string, format: uuid }
-        email: { type: string, format: email }
-        service_name: { type: string }
-        title: { type: string }
-        due_at: { type: string, format: date-time }
-        pending_steps: { type: array, items: { type: string } }
-        link: { type: string, format: uri }
+        to: { type: string, format: email }
+        subject: { type: string }
+        text: { type: string, description: Plain-text email body }
+
+    ClaimedReminderList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ClaimedReminder" } }
 
     ChatTurn:
       type: object

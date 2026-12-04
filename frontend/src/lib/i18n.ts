@@ -92,6 +92,10 @@ const en = {
   reminderWhen: "When",
   cancel: "Cancel",
   reminderSent: "Sent",
+  reminderSkipped: "Not sent: no longer needed",
+  reminderFailed: "Couldn't send",
+  remindersEnabled: "Email me these reminders",
+  remindersEnabledHelp: "For every step of this journey. Steps that are done or still locked get no email.",
   emailLabel: "Email for reminders (optional)",
   emailHelp: "Only used to send your reminders. Leave empty to keep reminders on this page only.",
   saveEmail: "Save email",
@@ -203,6 +207,10 @@ const si: Dictionary = {
   reminderWhen: "කවදාද",
   cancel: "අවලංගු කරන්න",
   reminderSent: "යවා ඇත",
+  reminderSkipped: "යවා නැත: තවදුරටත් අවශ්‍ය නැත",
+  reminderFailed: "යැවීමට නොහැකි විය",
+  remindersEnabled: "මෙම සිහිකැඳවීම් මට ඊමේල් කරන්න",
+  remindersEnabledHelp: "මෙම ගමනේ සෑම පියවරකටම. සම්පූර්ණ කළ හෝ තවමත් අගුළු දමා ඇති පියවරවලට ඊමේල් නොලැබේ.",
   emailLabel: "සිහිකැඳවීම් සඳහා ඊමේල් (අත්‍යවශ්‍ය නොවේ)",
   emailHelp:
     "ඔබේ සිහිකැඳවීම් යැවීමට පමණක් භාවිතා වේ. සිහිකැඳවීම් මෙම පිටුවේ පමණක් තබා ගැනීමට හිස්ව තබන්න.",
@@ -313,6 +321,11 @@ const ta: Dictionary = {
   reminderWhen: "எப்போது",
   cancel: "ரத்துசெய்",
   reminderSent: "அனுப்பப்பட்டது",
+  reminderSkipped: "அனுப்பப்படவில்லை: இனி தேவையில்லை",
+  reminderFailed: "அனுப்ப முடியவில்லை",
+  remindersEnabled: "இந்த நினைவூட்டல்களை எனக்கு மின்னஞ்சல் செய்",
+  remindersEnabledHelp:
+    "இந்தப் பயணத்தின் ஒவ்வொரு படிக்கும். முடிந்த அல்லது இன்னும் பூட்டப்பட்ட படிகளுக்கு மின்னஞ்சல் வராது.",
   emailLabel: "நினைவூட்டல்களுக்கான மின்னஞ்சல் (விரும்பினால்)",
   emailHelp:
     "உங்கள் நினைவூட்டல்களை அனுப்ப மட்டுமே பயன்படுத்தப்படும். நினைவூட்டல்களை இந்தப் பக்கத்தில் மட்டும் வைத்திருக்க காலியாக விடுங்கள்.",

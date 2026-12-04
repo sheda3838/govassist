@@ -262,20 +262,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/automation/reminders/due": {
+    "/api/automation/reminders/claim": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * Reminders due now (called by the n8n workflow)
-         * @description Returns scheduled reminders with `due_at` up to now whose application has a `notify_email`.
-         */
-        get: operations["listDueReminders"];
+        get?: never;
         put?: never;
-        post?: never;
+        /**
+         * Claim the reminder emails to send now (called by the n8n workflow)
+         * @description The backend decides; n8n only sends. A due, scheduled reminder is returned only if its
+         *     application has a `notify_email`, `reminders_enabled` is not false, its status is not
+         *     `completed` and it is not `locked` (an earlier journey step isn't completed). A due reminder
+         *     that fails a rule becomes `skipped` with a `skip_reason`, so it never fires late.
+         *     Each returned reminder is reserved for 10 minutes, so an overlapping run can't send it
+         *     twice; report each one with `/sent` or `/failed`. At most 50 per call.
+         */
+        post: operations["claimReminders"];
         delete?: never;
         options?: never;
         head?: never;
@@ -291,8 +296,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Mark a reminder as sent so it is not emailed twice */
+        /** The email was sent; never send this reminder again */
         post: operations["markReminderSent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/automation/reminders/{reminder_id}/failed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The email could not be sent; retry on a later run (3 attempts in total) */
+        post: operations["markReminderFailed"];
         delete?: never;
         options?: never;
         head?: never;
@@ -502,6 +524,8 @@ export interface components {
             completed_steps?: components["schemas"]["Slug"][];
             status?: components["schemas"]["ApplicationStatus"];
             notify_email?: components["schemas"]["NotifyEmail"];
+            /** @description Email reminders on or off */
+            reminders_enabled?: boolean;
         };
         Application: {
             /** Format: uuid */
@@ -513,6 +537,8 @@ export interface components {
             completed_steps: components["schemas"]["Slug"][];
             status: components["schemas"]["ApplicationStatus"];
             notify_email?: components["schemas"]["NotifyEmail"];
+            /** @description Email reminders on (default) or off; off skips due reminders */
+            reminders_enabled?: boolean;
             reminders: components["schemas"]["Reminder"][];
             /** Format: date-time */
             created_at: string;
@@ -579,27 +605,36 @@ export interface components {
             title: string;
             /** Format: date-time */
             due_at: string;
+            /** @description Language of the reminder email */
+            lang?: components["schemas"]["Lang"];
+            /** @description IANA time zone the email shows the time in (the browser's own); Asia/Colombo if left out */
+            timezone?: string;
         };
         Reminder: components["schemas"]["ReminderCreate"] & {
             /** Format: uuid */
             id: string;
-            /** @enum {string} */
-            status: "scheduled" | "sent" | "cancelled";
+            /**
+             * @description `skipped`: not emailed because it wasn't relevant any more when due (see
+             *     `skip_reason`); `failed`: the email couldn't be sent after 3 attempts
+             * @enum {string}
+             */
+            status: "scheduled" | "sent" | "cancelled" | "skipped" | "failed";
+            /** Format: date-time */
+            sent_at?: string | null;
+            /** @enum {string|null} */
+            skip_reason?: "no_email" | "reminders_off" | "step_completed" | "step_locked" | null;
         };
-        DueReminder: {
+        ClaimedReminder: {
             /** Format: uuid */
             reminder_id: string;
-            /** Format: uuid */
-            application_id: string;
             /** Format: email */
-            email: string;
-            service_name: string;
-            title: string;
-            /** Format: date-time */
-            due_at: string;
-            pending_steps?: string[];
-            /** Format: uri */
-            link?: string;
+            to: string;
+            subject: string;
+            /** @description Plain-text email body */
+            text: string;
+        };
+        ClaimedReminderList: {
+            items: components["schemas"]["ClaimedReminder"][];
         };
         ChatTurn: {
             /** @enum {string} */
@@ -1302,7 +1337,7 @@ export interface operations {
             /**
              * @description The application is a locked journey step (`locked: true`): it can't be personalised
              *     or progressed until the applications it waits for are completed. Only
-             *     `notify_email` can change.
+             *     `notify_email` and `reminders_enabled` can change.
              */
             409: {
                 headers: {
@@ -1506,7 +1541,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    listDueReminders: {
+    claimReminders: {
         parameters: {
             query?: never;
             header?: never;
@@ -1515,7 +1550,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Due reminders with what the email needs */
+            /** @description Emails ready to send (text already written, in the citizen's language) */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1526,22 +1561,14 @@ export interface operations {
                      *       "items": [
                      *         {
                      *           "reminder_id": "7c2d9e4f-1a3b-4c5d-8e6f-9a0b1c2d3e4f",
-                     *           "application_id": "6f1c2b8e-2a4d-4c1e-9b7a-3d5e8f0a1b2c",
-                     *           "email": "citizen@example.com",
-                     *           "service_name": "Apply for a passport",
-                     *           "title": "Get your birth certificate copy",
-                     *           "due_at": "2026-12-05T03:30:00Z",
-                     *           "pending_steps": [
-                     *             "Visit the office with your documents"
-                     *           ],
-                     *           "link": "https://www.immigration.gov.lk/"
+                     *           "to": "citizen@example.com",
+                     *           "subject": "GovAssist reminder: Passport office appointment",
+                     *           "text": "Hello,\nThis is the reminder you asked GovAssist for: ..."
                      *         }
                      *       ]
                      *     }
                      */
-                    "application/json": {
-                        items: components["schemas"]["DueReminder"][];
-                    };
+                    "application/json": components["schemas"]["ClaimedReminderList"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -1566,7 +1593,45 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
+            /** @description No claimed reminder with this id (never claimed, or already reported) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    markReminderFailed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reminder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Released for a retry, or `failed` after the third attempt */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description No claimed reminder with this id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     askAssistant: {
