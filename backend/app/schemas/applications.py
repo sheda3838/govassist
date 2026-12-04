@@ -2,10 +2,11 @@
 
 from datetime import datetime
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.schemas.catalogue import SLUG
+from app.schemas.catalogue import SLUG, Lang
 
 EMAIL = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 Status = Literal["not_started", "in_progress", "submitted", "completed"]
@@ -35,6 +36,7 @@ class ApplicationUpdate(_In):
     completed_steps: IdList | None = Field(default=None, max_length=100)
     status: Status | None = None
     notify_email: str | None = Field(default=None, pattern=EMAIL, max_length=254)
+    reminders_enabled: bool | None = None  # email reminders on/off (GA-047)
 
     @model_validator(mode="after")
     def _not_empty(self):
@@ -47,6 +49,24 @@ class ReminderCreate(_In):
     kind: ReminderKind
     title: str = Field(min_length=1, max_length=200)
     due_at: AwareDatetime  # must include a timezone, e.g. "2026-12-05T03:30:00Z"
+    # For the email (GA-047): its language, and the time zone its time is shown in.
+    lang: Lang = "en"
+    timezone: str = Field(default="Asia/Colombo", max_length=64)
+
+    @field_validator("timezone")
+    @classmethod
+    def _known_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError("Unknown time zone, e.g. use 'Asia/Colombo'.") from None
+        return value
+
+
+# scheduled -> sent; or skipped (not relevant any more when due), failed (3 sending errors),
+# cancelled (by the citizen).
+ReminderStatus = Literal["scheduled", "sent", "cancelled", "skipped", "failed"]
+SkipReason = Literal["no_email", "reminders_off", "step_completed", "step_locked"]
 
 
 class Reminder(BaseModel):
@@ -54,7 +74,11 @@ class Reminder(BaseModel):
     kind: ReminderKind
     title: str
     due_at: datetime
-    status: Literal["scheduled", "sent", "cancelled"]
+    status: ReminderStatus
+    lang: Lang = "en"
+    timezone: str = "Asia/Colombo"
+    sent_at: datetime | None = None
+    skip_reason: SkipReason | None = None
 
 
 class Application(BaseModel):
@@ -65,6 +89,7 @@ class Application(BaseModel):
     completed_steps: IdList
     status: Status
     notify_email: str | None = None
+    reminders_enabled: bool = True  # email reminders on/off (GA-047)
     reminders: list[Reminder]
     created_at: datetime
     updated_at: datetime
@@ -79,16 +104,15 @@ class ApplicationList(BaseModel):
     items: list[Application]
 
 
-class DueReminder(BaseModel):
+class ClaimedReminder(BaseModel):
+    """A reminder email ready to send (GA-047). n8n gets only what sending needs: the backend
+    has already checked it and written the text."""
+
     reminder_id: str
-    application_id: str
-    email: str
-    service_name: str
-    title: str
-    due_at: datetime
-    pending_steps: list[str]
-    link: str | None = None
+    to: str
+    subject: str
+    text: str
 
 
-class DueReminderList(BaseModel):
-    items: list[DueReminder]
+class ClaimedReminderList(BaseModel):
+    items: list[ClaimedReminder]

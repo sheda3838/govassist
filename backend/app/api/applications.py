@@ -6,14 +6,14 @@ application looks exactly like one that does not exist (404), so ids can't be pr
 """
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Response
 from pymongo import ReturnDocument
 from pymongo.asynchronous.database import AsyncDatabase
 
-from app import journeys
+from app import journeys, reminder_email
 from app.api.errors import ApiError, not_found
 from app.auth import create_session, current_session, require_automation_key
 from app.checklist import AnswerError
@@ -23,8 +23,8 @@ from app.schemas.applications import (
     ApplicationCreate,
     ApplicationList,
     ApplicationUpdate,
-    DueReminder,
-    DueReminderList,
+    ClaimedReminder,
+    ClaimedReminderList,
     Reminder,
     ReminderCreate,
     Session,
@@ -151,9 +151,9 @@ async def update_application(
     changes = body.model_dump(exclude_unset=True)
 
     # A locked journey step (GA-048) can't be personalised or progressed until the steps it
-    # waits for are completed. Only the reminder email can change.
+    # waits for are completed. Only the reminder settings (email, on/off) can change.
     waiting = (await _waiting(db, session, [current])).get(current["_id"])
-    if waiting and set(changes) - {"notify_email"}:
+    if waiting and set(changes) - {"notify_email", "reminders_enabled"}:
         raise ApiError(
             409,
             "locked",
@@ -296,52 +296,129 @@ async def delete_reminder(
 automation = APIRouter(tags=["automation"], dependencies=[Depends(require_automation_key)])
 
 
-@automation.get("/automation/reminders/due", response_model=DueReminderList)
-async def due_reminders(db: Db) -> DueReminderList:
+CLAIM_MINUTES = 10  # how long n8n has to send a claimed reminder before it can be claimed again
+CLAIM_LIMIT = 50  # emails per run at most
+MAX_ATTEMPTS = 3  # sending errors before a reminder is given up as failed
+
+
+def _ready(now: datetime) -> dict:
+    """A reminder that is due, still scheduled and not claimed by a run that is still going."""
+    return {
+        "status": "scheduled",
+        "due_at": {"$lte": now},
+        "$or": [{"claimed_until": None}, {"claimed_until": {"$lte": now}}],
+    }
+
+
+def _skip_reason(app: dict, waiting: list[str]) -> str | None:
+    """Why a due reminder must not be emailed now, or None. The backend decides, never n8n."""
+    if not app.get("notify_email"):
+        return "no_email"
+    if app.get("reminders_enabled") is False:
+        return "reminders_off"
+    if app["status"] == "completed":
+        return "step_completed"
+    if waiting:  # same calculation as the journey API: an earlier step isn't completed
+        return "step_locked"
+    return None
+
+
+@automation.post("/automation/reminders/claim", response_model=ClaimedReminderList)
+async def claim_reminders(db: Db) -> ClaimedReminderList:
+    """Due reminders that should be emailed now, each reserved for this run (GA-047).
+
+    Every rule is checked here: an email address, reminders switched on, the step not completed
+    and not locked. A due reminder that fails a rule is marked `skipped` (with the reason) so it
+    never fires late. A claimed reminder is reserved for CLAIM_MINUTES, so an overlapping run
+    can't send it again; if the run never reports back, it can be claimed again after that.
+    """
     now = datetime.now(UTC)
-    due = {"status": "scheduled", "due_at": {"$lte": now}}
-    pipeline = [
-        # Only people who gave an email (with consent) get reminders.
-        {"$match": {"notify_email": {"$type": "string"}, "reminders": {"$elemMatch": due}}},
-        {"$unwind": "$reminders"},
-        {"$match": {f"reminders.{k}": v for k, v in due.items()}},
-        {"$sort": {"reminders.due_at": 1}},
-        {"$limit": 100},
-        {
-            "$lookup": {
-                "from": "services",
-                "localField": "service_slug",
-                "foreignField": "_id",
-                "as": "service",
-            }
-        },  # fmt: skip
-    ]
-    items = []
-    async for row in await db.applications.aggregate(pipeline):
-        svc = row["service"][0] if row["service"] else {}
-        en = svc.get("content", {}).get("en", {})
-        done = set(row["completed_steps"])
-        items.append(
-            DueReminder(
-                reminder_id=row["reminders"]["id"],
-                application_id=row["_id"],
-                email=row["notify_email"],
-                service_name=en.get("name", row["service_slug"]),
-                title=row["reminders"]["title"],
-                due_at=row["reminders"]["due_at"],
-                pending_steps=[s["title"] for s in en.get("steps", []) if s["id"] not in done],
-                link=svc.get("apply_online_url") or svc.get("source_url"),
+    ready = _ready(now)
+    cursor = db.applications.find({"reminders": {"$elemMatch": ready}}).limit(CLAIM_LIMIT)
+    apps = [doc async for doc in cursor]
+    services = {
+        doc["_id"]: doc
+        async for doc in db.services.find({"_id": {"$in": list({a["service_slug"] for a in apps})}})
+    }
+    items: list[ClaimedReminder] = []
+    for app in apps:
+        waiting = (await _waiting(db, {"_id": app["session_id"]}, [app])).get(app["_id"], [])
+        reason = _skip_reason(app, waiting)
+        due = [r for r in app["reminders"] if _is_ready(r, now)]
+        for reminder in sorted(due, key=lambda r: r["due_at"]):
+            if len(items) >= CLAIM_LIMIT:
+                break
+            this = {**ready, "id": reminder["id"]}
+            match = {"_id": app["_id"], "reminders": {"$elemMatch": this}}
+            if reason:
+                await db.applications.update_one(
+                    match,
+                    {"$set": {"reminders.$.status": "skipped", "reminders.$.skip_reason": reason}},
+                )
+                continue
+            claim = {"$set": {"reminders.$.claimed_until": now + timedelta(minutes=CLAIM_MINUTES)}}
+            if (await db.applications.update_one(match, claim)).modified_count == 0:
+                continue  # claimed by another run in the meantime
+            subject, text = reminder_email.build(app, reminder, services.get(app["service_slug"]))
+            items.append(
+                ClaimedReminder(
+                    reminder_id=reminder["id"], to=app["notify_email"], subject=subject, text=text
+                )
             )
-        )
-    return DueReminderList(items=items)
+    return ClaimedReminderList(items=items)
+
+
+def _is_ready(reminder: dict, now: datetime) -> bool:
+    claimed = reminder.get("claimed_until")
+    return (
+        reminder["status"] == "scheduled"
+        and reminder["due_at"] <= now
+        and (claimed is None or claimed <= now)
+    )
+
+
+def _claimed(reminder_id: uuid.UUID) -> dict:
+    """A reminder this run claimed (scheduled, with a claim), even if the claim just ran out."""
+    return {
+        "reminders": {
+            "$elemMatch": {
+                "id": str(reminder_id),
+                "status": "scheduled",
+                "claimed_until": {"$ne": None},
+            }
+        }
+    }
 
 
 @automation.post("/automation/reminders/{reminder_id}/sent", status_code=204)
 async def mark_reminder_sent(db: Db, reminder_id: ReminderId) -> Response:
+    """The email went out: never send this reminder again."""
     result = await db.applications.update_one(
-        {"reminders": {"$elemMatch": {"id": str(reminder_id), "status": "scheduled"}}},
-        {"$set": {"reminders.$.status": "sent"}},
+        _claimed(reminder_id),
+        {
+            "$set": {"reminders.$.status": "sent", "reminders.$.sent_at": datetime.now(UTC)},
+            "$unset": {"reminders.$.claimed_until": ""},
+        },
     )
     if result.matched_count == 0:
-        raise not_found("Scheduled reminder")
+        raise not_found("Claimed reminder")
+    return Response(status_code=204)
+
+
+@automation.post("/automation/reminders/{reminder_id}/failed", status_code=204)
+async def mark_reminder_failed(db: Db, reminder_id: ReminderId) -> Response:
+    """The email could not be sent: try again on a later run, up to MAX_ATTEMPTS in total."""
+    app = await db.applications.find_one(_claimed(reminder_id), {"reminders": 1})
+    if app is None:
+        raise not_found("Claimed reminder")
+    reminder = next(r for r in app["reminders"] if r["id"] == str(reminder_id))
+    attempts = reminder.get("attempts", 0) + 1
+    status = "failed" if attempts >= MAX_ATTEMPTS else "scheduled"
+    await db.applications.update_one(
+        _claimed(reminder_id),
+        {
+            "$set": {"reminders.$.attempts": attempts, "reminders.$.status": status},
+            "$unset": {"reminders.$.claimed_until": ""},
+        },
+    )
     return Response(status_code=204)

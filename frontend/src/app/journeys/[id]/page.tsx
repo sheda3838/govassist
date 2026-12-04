@@ -19,6 +19,7 @@ import {
   deleteApplication,
   getApplication,
   getService,
+  listApplications,
   searchServices,
   updateApplication,
 } from "@/lib/api";
@@ -67,6 +68,20 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
   async function answer(id: string, value: boolean | string) {
     await save({ answers: { ...app.answers, [id]: value } });
     journey.reload();
+  }
+
+  /** Email reminders on/off, for every step of this journey (GA-047). */
+  async function toggleReminders(on: boolean) {
+    await save({ reminders_enabled: on });
+    if (!app.journey_id) return;
+    try {
+      const others = (await listApplications()).filter(
+        (a) => a.journey_id === app.journey_id && a.id !== app.id,
+      );
+      await Promise.all(others.map((a) => updateApplication(a.id, { reminders_enabled: on })));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : t.errorGeneric);
+    }
   }
 
   function received() {
@@ -180,7 +195,12 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
         </button>
       )}
 
-      <Reminders app={app} onChange={setApp} onSaveEmail={(email) => save({ notify_email: email })} />
+      <Reminders
+        app={app}
+        onChange={setApp}
+        onSaveEmail={(email) => save({ notify_email: email })}
+        onToggleReminders={toggleReminders}
+      />
 
       <button type="button" onClick={remove} className="self-start text-sm text-danger underline">
         {t.remove}
@@ -193,10 +213,12 @@ function Reminders({
   app,
   onChange,
   onSaveEmail,
+  onToggleReminders,
 }: {
   app: Application;
   onChange: (app: Application) => void;
   onSaveEmail: (email: string | null) => void;
+  onToggleReminders: (on: boolean) => void;
 }) {
   const { t, lang } = useLanguage();
   const [title, setTitle] = useState("");
@@ -217,6 +239,9 @@ function Reminders({
         kind: "custom",
         title: title.trim(),
         due_at: new Date(when).toISOString(),
+        // The email is written in this language and shows the time in this time zone.
+        lang,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
       onChange({ ...app, reminders: [...app.reminders, reminder] });
       setTitle("");
@@ -250,6 +275,10 @@ function Reminders({
               </span>
               {r.status === "sent" ? (
                 <span className="text-xs text-ok">{t.reminderSent}</span>
+              ) : r.status === "skipped" ? (
+                <span className="text-xs text-ink-muted">{t.reminderSkipped}</span>
+              ) : r.status === "failed" ? (
+                <span className="text-xs text-danger">{t.reminderFailed}</span>
               ) : (
                 <button type="button" onClick={() => cancel(r.id)} className="text-xs underline">
                   {t.cancel}
@@ -310,6 +339,21 @@ function Reminders({
         </div>
         <p className="text-xs text-ink-muted">{t.emailHelp}</p>
       </form>
+
+      {app.notify_email && (
+        <label className="mt-3 flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={app.reminders_enabled ?? true}
+            onChange={(e) => onToggleReminders(e.target.checked)}
+            className="mt-1"
+          />
+          <span>
+            {t.remindersEnabled}
+            <span className="block text-xs text-ink-muted">{t.remindersEnabledHelp}</span>
+          </span>
+        </label>
+      )}
 
       {error && (
         <p role="alert" className="mt-2 text-sm text-danger">

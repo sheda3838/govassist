@@ -34,7 +34,7 @@ flowchart LR
   end
 
   gemini[[Gemini API<br/>answers + embeddings]]
-  n8n[[n8n Cloud<br/>reminder workflow]]
+  n8n[[n8n, run locally<br/>reminder workflow]]
   mail([Citizen email])
 
   user --> FE
@@ -77,7 +77,7 @@ flowchart LR
 | Embeddings | Gemini embedding model | Same provider; multilingual |
 | Database | **MongoDB Atlas** (free M0, cloud) | Service data is document-shaped; no local install or Docker |
 | Vector search | Atlas Vector Search | Embeddings live next to the data; free tier |
-| Automation | **n8n Cloud** (free trial) calling `/api/automation/*` | Concept doc asks for at least one automation; no self-hosting |
+| Automation | **n8n, run locally** (`npx n8n`), every 5 min: `POST /api/automation/reminders/claim` → send with Gmail SMTP → `/sent` or `/failed`. Setup: `automation/README.md` | Concept doc asks for at least one automation. Free, no deployment: n8n reaches the backend on localhost. The backend checks every rule (email, on/off, not completed, not locked) and writes the email; n8n decides nothing. Claims are reserved for 10 min so runs can't double-send; 3 tries, then `failed` |
 | Contract | `docs/openapi.yaml`, guide in `docs/api.md` | Frontend builds against mocks in parallel |
 | Languages | `?lang=en\|si\|ta` query parameter | Simple, cacheable, one URL scheme |
 | Chat transport | Server-Sent Events (plain JSON also supported) | Answers feel fast |

@@ -147,55 +147,192 @@ async def test_email_can_be_removed(api):
     assert r.status_code == 422
 
 
-# ---------- reminders + automation ----------
+# ---------- reminders + automation (GA-046, GA-047) ----------
+
+CLAIM = "/api/automation/reminders/claim"
+
+
+def past(minutes: int = 1) -> str:
+    return (datetime.now(UTC) - timedelta(minutes=minutes)).isoformat()
+
+
+async def add_reminder(api, auth, app_id, **extra) -> dict:
+    body = {"kind": "custom", "title": "Office visit", "due_at": past(), **extra}
+    r = await api.post(f"/api/applications/{app_id}/reminders", headers=auth, json=body)
+    assert r.status_code == 201, r.text
+    return check(r, "/api/applications/{application_id}/reminders", "post")
+
+
+async def claim(api, automation) -> dict[str, dict]:
+    """Claimed emails by reminder id (other tests' reminders may be claimed too)."""
+    r = await api.post(CLAIM, headers=automation)
+    assert r.status_code == 200
+    return {i["reminder_id"]: i for i in check(r, CLAIM, "post")["items"]}
+
+
+async def reminder_of(api, auth, app_id, reminder_id) -> dict:
+    r = await api.get(f"/api/applications/{app_id}", headers=auth)
+    return next(x for x in r.json()["reminders"] if x["id"] == reminder_id)
 
 
 async def test_reminder_lifecycle_with_automation(api, automation):
     auth = await new_session(api)
     app = await new_application(api, auth, notify_email="citizen@example.com")
-    path = f"/api/applications/{app['id']}/reminders"
-    past = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
-    future = (datetime.now(UTC) + timedelta(days=3)).isoformat()
+    due = await add_reminder(api, auth, app["id"], title="Passport office appointment")
+    later = await add_reminder(
+        api,
+        auth,
+        app["id"],
+        title="Later",
+        due_at=(datetime.now(UTC) + timedelta(days=3)).isoformat(),
+    )
+    assert due["lang"] == "en" and due["timezone"] == "Asia/Colombo"
 
-    r = await api.post(path, headers=auth, json={"kind": "appointment", "title": "Office visit",
-                                                 "due_at": past})  # fmt: skip
-    due = check(r, "/api/applications/{application_id}/reminders", "post")
-    r = await api.post(path, headers=auth, json={"kind": "custom", "title": "Later",
-                                                 "due_at": future})  # fmt: skip
-    assert r.status_code == 201
+    # n8n claims: only the due one, with the email already written. Nothing else is sent to n8n.
+    items = await claim(api, automation)
+    assert due["id"] in items and later["id"] not in items
+    email = items[due["id"]]
+    assert set(email) == {"reminder_id", "to", "subject", "text"}
+    assert email["to"] == "citizen@example.com"
+    assert email["subject"] == "GovAssist reminder: Passport office appointment"
+    assert "Get a photo from an approved studio" in email["text"]  # next pending step
+    assert "(Asia/Colombo)" in email["text"]
 
-    # n8n asks what's due: only the past one, with what the email needs.
-    r = await api.get("/api/automation/reminders/due", headers=automation)
-    items = [i for i in check(r, "/api/automation/reminders/due")["items"]
-             if i["application_id"] == app["id"]]  # fmt: skip
-    assert [i["reminder_id"] for i in items] == [due["id"]]
-    assert items[0]["email"] == "citizen@example.com"
-    assert items[0]["pending_steps"][0] == "Get a photo from an approved studio"
+    # Claimed: an overlapping run doesn't get it again.
+    assert due["id"] not in await claim(api, automation)
 
-    # n8n marks it sent; it is never emailed twice.
+    # n8n reports it sent: it is never emailed twice.
     sent = f"/api/automation/reminders/{due['id']}/sent"
     r = await api.post(sent, headers=automation)
     assert r.status_code == 204
     check(r, "/api/automation/reminders/{reminder_id}/sent", "post")
     assert (await api.post(sent, headers=automation)).status_code == 404
-    r = await api.get("/api/automation/reminders/due", headers=automation)
-    assert all(i["reminder_id"] != due["id"] for i in r.json()["items"])
+    assert due["id"] not in await claim(api, automation)
+    stored = await reminder_of(api, auth, app["id"], due["id"])
+    assert stored["status"] == "sent" and stored["sent_at"]
 
     # The citizen can cancel a reminder.
-    r = await api.delete(f"{path}/{due['id']}", headers=auth)
+    r = await api.delete(f"/api/applications/{app['id']}/reminders/{later['id']}", headers=auth)
     assert r.status_code == 204
-    r = await api.get(f"/api/applications/{app['id']}", headers=auth)
-    assert [x["title"] for x in r.json()["reminders"]] == ["Later"]
 
 
-async def test_no_email_means_no_reminder_emails(api, automation):
+async def test_reminder_email_in_the_citizens_language_and_time_zone(api, automation):
     auth = await new_session(api)
-    app = await new_application(api, auth)  # no notify_email
-    past = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
-    await api.post(f"/api/applications/{app['id']}/reminders", headers=auth,
-                   json={"kind": "custom", "title": "x", "due_at": past})  # fmt: skip
-    r = await api.get("/api/automation/reminders/due", headers=automation)
-    assert all(i["application_id"] != app["id"] for i in r.json()["items"])
+    app = await new_application(api, auth, notify_email="citizen@example.com")
+    when = datetime(2026, 12, 4, 3, 30, tzinfo=UTC)  # 09:00 in Colombo
+    reminder = await add_reminder(
+        api, auth, app["id"], due_at=when.isoformat(), lang="si", timezone="Asia/Colombo"
+    )
+    email = (await claim(api, automation))[reminder["id"]]
+    assert email["subject"].startswith("GovAssist සිහිකැඳවීම")
+    assert "2026-12-04 09:00 (Asia/Colombo)" in email["text"]
+    assert "SI-NAME passport" in email["text"]  # the fixture's Sinhala service name
+
+
+async def test_unknown_time_zone_is_rejected(api):
+    auth = await new_session(api)
+    app = await new_application(api, auth)
+    r = await api.post(
+        f"/api/applications/{app['id']}/reminders",
+        headers=auth,
+        json={"kind": "custom", "title": "x", "due_at": past(), "timezone": "Mars/Base"},
+    )
+    assert r.status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("setup", "reason"),
+    [
+        ({}, "no_email"),
+        ({"notify_email": "c@example.com", "reminders_enabled": False}, "reminders_off"),
+        ({"notify_email": "c@example.com", "status": "completed"}, "step_completed"),
+    ],
+)
+async def test_irrelevant_reminder_is_skipped_not_sent(api, automation, setup, reason):
+    auth = await new_session(api)
+    app = await new_application(api, auth)
+    if setup:
+        r = await api.patch(f"/api/applications/{app['id']}", headers=auth, json=setup)
+        assert r.status_code == 200, r.text
+    reminder = await add_reminder(api, auth, app["id"])
+    assert reminder["id"] not in await claim(api, automation)
+    stored = await reminder_of(api, auth, app["id"], reminder["id"])
+    assert (stored["status"], stored["skip_reason"]) == ("skipped", reason)
+    assert reminder["id"] not in await claim(api, automation)  # decided once, never fires late
+
+
+async def test_locked_journey_step_gets_no_reminder_unlocked_one_does(api, automation):
+    """Locks come from the backend's own calculation: n8n never decides prerequisites."""
+    auth = await new_session(api)
+    r = await api.post(
+        "/api/journeys",
+        headers=auth,
+        json={
+            "goal": "passport",
+            "answers": {"passport": {"is_renewal": False, "age_group": "adult"}},
+            "notify_email": "c@example.com",
+        },
+    )
+    nic, passport = r.json()["applications"]
+    assert passport["locked"] is True
+    on_nic = await add_reminder(api, auth, nic["id"])
+    on_passport = await add_reminder(api, auth, passport["id"])
+    items = await claim(api, automation)
+    assert on_nic["id"] in items and on_passport["id"] not in items
+    stored = await reminder_of(api, auth, passport["id"], on_passport["id"])
+    assert stored["skip_reason"] == "step_locked"
+
+
+async def test_reminders_can_be_switched_off_and_on(api):
+    auth = await new_session(api)
+    app = await new_application(api, auth, notify_email="c@example.com")
+    assert app["reminders_enabled"] is True
+    url = f"/api/applications/{app['id']}"
+    r = await api.patch(url, headers=auth, json={"reminders_enabled": False})
+    assert check(r, "/api/applications/{application_id}", "patch")["reminders_enabled"] is False
+    r = await api.patch(url, headers=auth, json={"reminders_enabled": True})
+    assert r.json()["reminders_enabled"] is True
+
+
+async def test_failed_email_is_retried_then_given_up(api, automation, seeded_db):
+    auth = await new_session(api)
+    app = await new_application(api, auth, notify_email="c@example.com")
+    reminder = await add_reminder(api, auth, app["id"])
+    failed = f"/api/automation/reminders/{reminder['id']}/failed"
+    for attempt in (1, 2, 3):
+        assert reminder["id"] in await claim(api, automation), attempt
+        r = await api.post(failed, headers=automation)
+        assert r.status_code == 204
+        check(r, "/api/automation/reminders/{reminder_id}/failed", "post")
+    stored = await reminder_of(api, auth, app["id"], reminder["id"])
+    assert stored["status"] == "failed"
+    assert reminder["id"] not in await claim(api, automation)
+    assert (await api.post(failed, headers=automation)).status_code == 404
+
+
+async def test_claim_that_runs_out_can_be_claimed_again(api, automation, seeded_db):
+    """n8n stopped mid-run without reporting back: the reminder isn't lost."""
+    auth = await new_session(api)
+    app = await new_application(api, auth, notify_email="c@example.com")
+    reminder = await add_reminder(api, auth, app["id"])
+    assert reminder["id"] in await claim(api, automation)
+    await seeded_db.applications.update_one(
+        {"_id": app["id"], "reminders.id": reminder["id"]},
+        {"$set": {"reminders.$.claimed_until": datetime.now(UTC) - timedelta(seconds=1)}},
+    )
+    assert reminder["id"] in await claim(api, automation)
+
+
+async def test_unclaimed_reminder_cant_be_reported(api, automation):
+    auth = await new_session(api)
+    app = await new_application(api, auth, notify_email="c@example.com")
+    future = (datetime.now(UTC) + timedelta(days=1)).isoformat()
+    reminder = await add_reminder(api, auth, app["id"], due_at=future)
+    for outcome in ("sent", "failed"):
+        r = await api.post(
+            f"/api/automation/reminders/{reminder['id']}/{outcome}", headers=automation
+        )
+        assert r.status_code == 404
 
 
 async def test_reminder_needs_timezone(api):
@@ -209,14 +346,14 @@ async def test_reminder_needs_timezone(api):
 @pytest.mark.parametrize("key", [None, "wrong-key"])
 async def test_automation_needs_the_key(api, automation, key):
     headers = {"X-Automation-Key": key} if key else {}
-    r = await api.get("/api/automation/reminders/due", headers=headers)
+    r = await api.post(CLAIM, headers=headers)
     assert r.status_code == 401
-    check(r, "/api/automation/reminders/due")
+    check(r, CLAIM, "post")
 
 
 async def test_automation_is_disabled_without_a_configured_key(api, monkeypatch):
     monkeypatch.setattr(settings, "automation_key", SecretStr(""))
-    r = await api.get("/api/automation/reminders/due", headers={"X-Automation-Key": ""})
+    r = await api.post(CLAIM, headers={"X-Automation-Key": ""})
     assert r.status_code == 401
 
 

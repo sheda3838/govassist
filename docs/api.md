@@ -36,8 +36,9 @@ Useful Prism tricks:
 | POST | `/api/journeys/plan` | Which services, in which order, for a goal (saves nothing) | GA-048 |
 | POST | `/api/journeys` | Save a planned journey: one application per step, later steps locked 🔒 | GA-048 |
 | POST/DELETE | `/api/applications/{id}/reminders[/{reminder_id}]` | Add / cancel reminders on a journey 🔒 | GA-046, GA-045 |
-| GET | `/api/automation/reminders/due` | Due reminders for n8n 🔑 | GA-047 |
-| POST | `/api/automation/reminders/{id}/sent` | Mark reminder emailed 🔑 | GA-047 |
+| POST | `/api/automation/reminders/claim` | Reminder emails ready to send (backend checks every rule) 🔑 | GA-047 |
+| POST | `/api/automation/reminders/{id}/sent` | Mark a reminder emailed 🔑 | GA-047 |
+| POST | `/api/automation/reminders/{id}/failed` | Sending failed: retry later (3 tries) 🔑 | GA-047 |
 | POST | `/api/assistant/ask` | Cited answer from the ADK agents on Gemini (JSON or SSE stream) | GA-042, GA-027 |
 
 🔒 = needs `Authorization: Bearer <token>` from `POST /api/sessions`.
