@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { useLanguage } from "@/components/LanguageProvider";
+import { PageTitle } from "@/components/PageTitle";
 import { ErrorBox, Loading } from "@/components/Status";
 import { useApi } from "@/components/useApi";
 import { getCategories, searchServices } from "@/lib/api";
@@ -26,6 +27,7 @@ export default function ServicesPage() {
 
   return (
     <div className="flex flex-col gap-5">
+      <PageTitle>{t.servicesTitle}</PageTitle>
       <h1 className="text-2xl font-semibold text-brand-800">{t.servicesTitle}</h1>
 
       <input

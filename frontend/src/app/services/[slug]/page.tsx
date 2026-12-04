@@ -5,8 +5,10 @@ import Link from "next/link";
 import { Suspense, use, useState } from "react";
 
 import { ChecklistView } from "@/components/ChecklistView";
+import { ExternalLink } from "@/components/ExternalLink";
 import { JourneyPlanner } from "@/components/JourneyPlanner";
 import { useLanguage } from "@/components/LanguageProvider";
+import { PageTitle } from "@/components/PageTitle";
 import { QuestionField } from "@/components/QuestionField";
 import { ErrorBox, Loading } from "@/components/Status";
 import { useApi } from "@/components/useApi";
@@ -35,6 +37,7 @@ function ServiceView({ params }: { params: Promise<{ slug: string }> }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <PageTitle>{s.name}</PageTitle>
       <div>
         <Link href="/services" className="text-sm text-ink-muted underline">
           {t.back}
@@ -50,14 +53,12 @@ function ServiceView({ params }: { params: Promise<{ slug: string }> }) {
             {t.askAboutService}
           </Link>
           {s.apply_online_url && (
-            <a
+            <ExternalLink
               href={s.apply_online_url}
-              target="_blank"
-              rel="noopener noreferrer"
               className="rounded-lg border border-brand-700 px-4 py-2 text-sm font-medium text-brand-700"
             >
               {t.applyOnline} ↗
-            </a>
+            </ExternalLink>
           )}
         </div>
       </div>
@@ -99,9 +100,9 @@ function ServiceView({ params }: { params: Promise<{ slug: string }> }) {
               {o.hours && <p className="text-ink-muted">{o.hours}</p>}
               {o.phone && <p>{o.phone}</p>}
               {o.map_url && (
-                <a href={o.map_url} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">
-                  Map ↗
-                </a>
+                <ExternalLink href={o.map_url} className="text-brand-700 underline">
+                  {t.map} ↗
+                </ExternalLink>
               )}
             </li>
           ))}
@@ -114,9 +115,9 @@ function ServiceView({ params }: { params: Promise<{ slug: string }> }) {
             {s.forms.map((f) => (
               <li key={f.id}>
                 {f.url ? (
-                  <a href={f.url} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">
+                  <ExternalLink href={f.url} className="text-brand-700 underline">
                     {f.name} ↗
-                  </a>
+                  </ExternalLink>
                 ) : (
                   f.name
                 )}
@@ -128,9 +129,9 @@ function ServiceView({ params }: { params: Promise<{ slug: string }> }) {
 
       <p className="text-xs text-ink-muted">
         {t.officialSource}:{" "}
-        <a href={s.source_url} target="_blank" rel="noopener noreferrer" className="underline">
+        <ExternalLink href={s.source_url} className="underline">
           {new URL(s.source_url).hostname}
-        </a>{" "}
+        </ExternalLink>{" "}
         · {t.lastChecked}: {s.last_verified}
       </p>
     </div>

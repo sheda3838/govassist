@@ -13,6 +13,10 @@ export const LANGS: { code: Lang; label: string }[] = [
 ];
 
 const en = {
+  skipToContent: "Skip to main content",
+  mainNav: "Main",
+  opensInNewTab: "(opens in a new tab)",
+  map: "Map",
   tagline: "Your guide to Sri Lankan government services",
   navAsk: "Ask",
   navServices: "Services",
@@ -127,6 +131,10 @@ const en = {
 export type Dictionary = typeof en;
 
 const si: Dictionary = {
+  skipToContent: "ප්‍රධාන අන්තර්ගතයට යන්න",
+  mainNav: "ප්‍රධාන",
+  opensInNewTab: "(නව ටැබයක විවෘත වේ)",
+  map: "සිතියම",
   tagline: "ශ්‍රී ලංකා රජයේ සේවා සඳහා ඔබේ මඟපෙන්වන්නා",
   navAsk: "අසන්න",
   navServices: "සේවා",
@@ -241,6 +249,10 @@ const si: Dictionary = {
 };
 
 const ta: Dictionary = {
+  skipToContent: "முக்கிய உள்ளடக்கத்திற்குச் செல்லவும்",
+  mainNav: "முதன்மை",
+  opensInNewTab: "(புதிய தாவலில் திறக்கும்)",
+  map: "வரைபடம்",
   tagline: "இலங்கை அரசாங்க சேவைகளுக்கான உங்கள் வழிகாட்டி",
   navAsk: "கேளுங்கள்",
   navServices: "சேவைகள்",

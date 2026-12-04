@@ -8,6 +8,7 @@ import { Suspense, use, useState } from "react";
 
 import { ChecklistView } from "@/components/ChecklistView";
 import { useLanguage } from "@/components/LanguageProvider";
+import { PageTitle } from "@/components/PageTitle";
 import { QuestionField } from "@/components/QuestionField";
 import { ErrorBox, Loading } from "@/components/Status";
 import { useApi } from "@/components/useApi";
@@ -122,6 +123,7 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <PageTitle>{service.name}</PageTitle>
       <div>
         <Link href="/journeys" className="text-sm text-ink-muted underline">
           {t.back}
@@ -158,7 +160,7 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
 
       {locked && (
         <div className="rounded-xl border border-line bg-surface p-4">
-          <p className="font-semibold text-brand-800">{t.lockedTitle}</p>
+          <h2 className="font-semibold text-brand-800">{t.lockedTitle}</h2>
           <p className="text-sm">{t.lockedHelp(waiting)}</p>
         </div>
       )}
@@ -176,6 +178,7 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       {/* Locked: show what will be needed, but nothing can be ticked yet. */}
+      <h2 className="-mb-3 font-semibold text-brand-800">{t.yourChecklist}</h2>
       <ChecklistView
         checklist={checklist}
         ticks={
@@ -331,9 +334,9 @@ function Reminders({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
-            className="flex-1 rounded-lg border border-line px-3 py-2"
+            className="min-w-0 flex-1 rounded-lg border border-line px-3 py-2"
           />
-          <button type="submit" className="rounded-lg border border-brand-700 px-3 py-2 font-medium text-brand-700">
+          <button type="submit" className="shrink-0 rounded-lg border border-brand-700 px-3 py-2 font-medium text-brand-700">
             {t.saveEmail}
           </button>
         </div>

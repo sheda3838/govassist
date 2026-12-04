@@ -5,6 +5,7 @@
 import Link from "next/link";
 
 import { useLanguage } from "@/components/LanguageProvider";
+import { PageTitle } from "@/components/PageTitle";
 import { ErrorBox, Loading } from "@/components/Status";
 import { useApi } from "@/components/useApi";
 import { buildChecklist, listApplications, searchServices } from "@/lib/api";
@@ -43,6 +44,7 @@ export default function JourneysPage() {
 
   return (
     <div className="flex flex-col gap-5">
+      <PageTitle>{t.journeysTitle}</PageTitle>
       <div>
         <h1 className="text-2xl font-semibold text-brand-800">{t.journeysTitle}</h1>
         <p className="text-sm text-ink-muted">{t.journeysHelp}</p>
@@ -66,9 +68,9 @@ export default function JourneysPage() {
               <h2 className="mb-3 font-semibold text-brand-800">
                 {t.journeyLabel}: {j.steps.at(-1)?.name}
               </h2>
-              <ol className="grid gap-3 sm:grid-cols-2">
+              <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {j.steps.map((p, i) => (
-                  <li key={p.app.id}>
+                  <li key={p.app.id} className="min-w-0">
                     <Card progress={p} number={i + 1} names={journeys.data!.names} />
                   </li>
                 ))}
@@ -76,9 +78,9 @@ export default function JourneysPage() {
             </section>
           ))}
           {journeys.data.single.length > 0 && (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {journeys.data.single.map((p) => (
-                <li key={p.app.id}>
+                <li key={p.app.id} className="min-w-0">
                   <Card progress={p} names={journeys.data!.names} />
                 </li>
               ))}
@@ -105,16 +107,18 @@ function Card({
   return (
     <Link
       href={`/journeys/${app.id}`}
-      className={`flex h-full flex-col gap-2 rounded-xl border border-line bg-white p-4 shadow-sm hover:border-brand-500 ${
-        app.locked ? "opacity-75" : ""
+      // Locked steps look different by their dashed border and label, not by fading the text,
+      // which would fail the contrast check (WCAG 1.4.3).
+      className={`flex h-full min-w-0 flex-col gap-2 rounded-xl border p-4 shadow-sm hover:border-brand-500 ${
+        app.locked ? "border-dashed border-line bg-surface" : "border-line bg-white"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="font-semibold text-brand-800">
+        <span className="min-w-0 font-semibold break-words text-brand-800">
           {number !== undefined && `${number}. `}
           {name}
         </span>
-        <span className="rounded bg-surface px-2 py-0.5 text-xs text-ink-muted">
+        <span className="rounded bg-white px-2 py-0.5 text-xs text-ink-muted">
           {app.locked ? t.lockedTitle : t.status[app.status]}
         </span>
       </div>
@@ -125,6 +129,8 @@ function Card({
           <div
             className="h-2 overflow-hidden rounded-full bg-surface"
             role="progressbar"
+            aria-label={name}
+            aria-valuetext={t.progress(done, total)}
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={done}

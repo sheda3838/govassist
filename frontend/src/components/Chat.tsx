@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
+import { ExternalLink } from "@/components/ExternalLink";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ApiError, askAssistant, createJourney } from "@/lib/api";
 import { hideRefs } from "@/lib/refs";
@@ -37,7 +38,8 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bottom.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "end" });
   }, [messages]);
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -100,6 +102,17 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
   }
 
   const empty = messages.length === 0;
+  // Read to screen readers once, when the answer is complete: announcing the list while it
+  // streams would read the growing answer again after every few words (WCAG 4.1.3).
+  const last = messages.at(-1);
+  const announce =
+    last?.role !== "assistant"
+      ? ""
+      : last.streaming
+        ? t.thinking
+        : [last.content && hideRefs(last.content).replace(/[*_#`>]/g, ""), last.error]
+            .filter(Boolean)
+            .join(" ");
 
   return (
     <div className="flex flex-1 flex-col">
@@ -131,7 +144,8 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
           </ul>
         </section>
       ) : (
-        <div className="flex flex-1 flex-col gap-4 pb-4" aria-live="polite">
+        <div className="flex flex-1 flex-col gap-4 pb-4">
+          <h1 className="sr-only">{t.welcome}</h1>
           {messages.map((m, i) =>
             m.role === "user" ? (
               <div key={i} className="self-end rounded-2xl rounded-br-sm bg-brand-700 px-4 py-2.5 text-white">
@@ -144,6 +158,10 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
           <div ref={bottom} />
         </div>
       )}
+
+      <p role="status" className="sr-only">
+        {announce}
+      </p>
 
       <form
         onSubmit={(e) => {
@@ -162,7 +180,7 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
           maxLength={1000}
           placeholder={t.askPlaceholder}
           autoComplete="off"
-          className="flex-1 rounded-xl border border-line bg-white px-4 py-3 shadow-sm"
+          className="min-w-0 flex-1 rounded-xl border border-line bg-white px-4 py-3 shadow-sm"
         />
         {busy ? (
           <button
@@ -204,7 +222,15 @@ function AssistantMessage({ message: m }: { message: Extract<Message, { role: "a
           <ReactMarkdown>{hideRefs(m.content)}</ReactMarkdown>
         </div>
       ) : (
-        m.streaming && <p className="animate-pulse text-ink-muted">{t.thinking}</p>
+        m.streaming && (
+            // The dot pulses, not the text: fading text would drop below the contrast minimum.
+            <p className="text-ink-muted">
+              <span aria-hidden className="mr-2 inline-block text-brand-500 motion-safe:animate-pulse">
+                ●
+              </span>
+              {t.thinking}
+            </p>
+          )
       )}
 
       {m.error && <p className="mt-2 text-sm text-danger">{m.error}</p>}
@@ -227,9 +253,9 @@ function AssistantMessage({ message: m }: { message: Extract<Message, { role: "a
           <ul className="mt-1 space-y-1">
             {m.citations.map((c) => (
               <li key={c.url} className="text-sm">
-                <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">
+                <ExternalLink href={c.url} className="text-brand-700 underline">
                   {c.title}
-                </a>{" "}
+                </ExternalLink>{" "}
                 <span className="text-xs text-ink-muted">({new URL(c.url).hostname})</span>
               </li>
             ))}
