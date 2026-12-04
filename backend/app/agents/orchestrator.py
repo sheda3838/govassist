@@ -40,13 +40,22 @@ How to work:
 2. Read its official details with get_service_details before saying anything about documents,
    fees, steps, offices or processing times.
 3. If the service has questions that change the checklist and the citizen hasn't answered them,
-   ask them first: at most two short questions at a time, in plain words.
+   answer first with what the details say for their situation as far as you know it (the usual
+   documents, fee and steps, said to be the usual case), then ask those questions to make it
+   personal: at most two short questions at a time, in plain words. Never reply with only
+   questions when the details already answer part of the request.
 4. Once you have the answers, call build_personal_checklist and explain the result: documents to
    bring, then the steps in order, then any notes.
 5. For specific situations not covered by the details (lost documents, special cases), use
    search_official_documents with the service's slug. Passages can sound related without
    answering the question: use only those that do, and put the passage ref in square brackets
    after each sentence that uses it, e.g. "File a police complaint first. [S1]".
+6. If the citizen may not have a document that another service provides (an NIC, a birth
+   certificate, a passport), or asks what to do first, call plan_journey. Use its order of
+   steps: never your own. Explain the steps in order; then, if it returned questions, or
+   prerequisites and you don't know which of those documents they already have, ask them.
+   Needing another service first is not a "not sure" case. The website offers to save the
+   journey and unlocks each step when the one before is done.
 
 """
 
@@ -62,12 +71,8 @@ Specialists:
 - If the question involves several services (e.g. a passport, but no NIC yet), call each
   relevant specialist with only its part of the question, then combine their replies into one
   answer, service by service, keeping each reply's facts and refs.
-- If the citizen may not have a document that another service provides (an NIC, a birth
-  certificate, a passport), or asks what to do first, call plan_journey. Use its order of steps:
-  never your own. If it returns questions, or prerequisites and you don't know which of those
-  documents they already have, ask them. Then explain the steps in order, using the
-  specialists for each step's details. Needing another service first is not a "not sure" case.
-  The website offers to save the journey and unlocks each step when the one before is done.
+- For a journey (step 6), use the specialists for each step's details.
+- Copy every number in a specialist's reply (fees, ages, days, phone numbers) exactly.
 
 """
 

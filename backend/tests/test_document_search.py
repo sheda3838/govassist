@@ -132,6 +132,12 @@ def test_only_passages_the_model_cites_become_sources():
     assert list(found) == ["https://gov.lk/fees"]  # S2 was seen but not used; S9 doesn't exist
 
 
+def test_tool_names_written_like_refs_are_removed():
+    """GA-032: "Rs 2,000 [get_service_details]" reached a citizen once."""
+    text = apply_refs("Rs 2,000 [get_service_details]. Bring [S1] your NIC.", {}, {})
+    assert text == "Rs 2,000. Bring your NIC."
+
+
 def test_answer_citing_nothing_has_no_passage_sources():
     found: dict = {}
     assert apply_refs("I'm not sure. Please contact the office.", {"S1": {}}, found)
