@@ -16,7 +16,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://localhost:8000/api/automation/reminders/claim",
+        "url": "http://127.0.0.1:8000/api/automation/reminders/claim",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
@@ -46,7 +46,7 @@
         "subject": "={{ $json.subject }}",
         "emailFormat": "text",
         "text": "={{ $json.text }}",
-        "options": {}
+        "options": { "appendAttribution": false }
       },
       "id": "0f6f1c1e-6a51-4d8e-9a3c-1b2c3d4e5f04",
       "name": "Send email",
@@ -59,7 +59,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=http://localhost:8000/api/automation/reminders/{{ $('One item per email').item.json.reminder_id }}/sent",
+        "url": "=http://127.0.0.1:8000/api/automation/reminders/{{ $('One item per email').item.json.reminder_id }}/sent",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
@@ -73,7 +73,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=http://localhost:8000/api/automation/reminders/{{ $('One item per email').item.json.reminder_id }}/failed",
+        "url": "=http://127.0.0.1:8000/api/automation/reminders/{{ $('One item per email').item.json.reminder_id }}/failed",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
