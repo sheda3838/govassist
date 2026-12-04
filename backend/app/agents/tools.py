@@ -233,6 +233,9 @@ async def plan_journey(goal_service: str, answers: dict, already_have: list[str]
     except (AnswerError, ValidationError) as e:
         details = e.details if isinstance(e, AnswerError) else str(e)
         return {"error": "Invalid request.", "details": details}
+    # The order comes from each service's official prerequisites: those pages are the sources.
+    for step in result.steps:
+        _record(_citation(services[step.service_slug], step.name))
     found = current_plan.get()
     if found is not None and len(result.steps) > 1:  # a single step is not a journey
         found.clear()
@@ -245,6 +248,7 @@ ALL_TOOLS = [
     get_service_details,
     build_personal_checklist,
     search_official_documents,
+    plan_journey,
     report_not_sure,
 ]
 

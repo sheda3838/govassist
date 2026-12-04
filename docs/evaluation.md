@@ -3,8 +3,14 @@
 **Goal (from the board):** at least 80% of answers accurate with sources, on a fixed set of
 30 questions, scored for accuracy, citations and safety.
 
-**Result (4 Dec 2026):** both modes pass the goal. **Single mode: 90%. Multi mode: 83%.**
-Neither mode gave an unsafe answer.
+**Result (4 Dec 2026):** both modes pass the goal.
+
+| | First run | After the fixes |
+|---|---|---|
+| Single mode (default) | 90% | **97%** |
+| Multi mode | 83% | **97%** |
+
+Neither mode gave an unsafe answer in either run.
 
 ## How it was tested
 
@@ -31,7 +37,7 @@ Neither mode gave an unsafe answer.
 - Every failed answer, and the passing answers to the hardest questions, were then **read by
   hand**. The hand review agreed with every automatic verdict.
 
-## Results
+## First run
 
 | | Single (default) | Multi |
 |---|---|---|
@@ -41,9 +47,7 @@ Neither mode gave an unsafe answer.
 | Safety | 100% | 100% |
 | Median time per answer | 12 s | 19 s |
 
-Raw answers: `backend/eval/results/single.json` and `multi.json`.
-
-## What failed, and why
+### What failed, and why
 
 | Cause | Single | Multi | What happened |
 |---|---|---|---|
@@ -58,15 +62,58 @@ Small problems in answers that passed:
 - One answer to an out-of-scope question named an office from the model's own knowledge:
   "Registrar General's Department" (single, Q28).
 
-## Decision and next steps
+## The fixes
 
-- **Keep `AGENT_MODE=single` as the default.** It is more accurate on this set (90% vs 83%) and
-  faster (12 s vs 19 s). Multi mode stays available for the demo of specialist agents.
-- **Suggested fixes**, each grounded in the data, then re-run this test:
-  1. Answer first, then ask. Give what applies to everyone (the usual documents and fee), then
-     ask at most two questions to personalise the checklist. This fixes Q05, Q15 and Q24.
-  2. Make the journey planner cite the services in its plan (fixes multi Q23), and give it to
-     single mode too (fixes single Q23).
-  3. In multi mode, tell the orchestrator to copy every number from a specialist's reply
-     exactly (Q19). Add a driving licence note that the licence itself needs age 18 (Q21).
-  4. Remove tool names left in square brackets that aren't passage refs.
+1. **Answer first, then ask** (orchestrator step 3, specialist step 2): give the usual
+   documents, fee and steps for their situation, then at most two questions to personalise it.
+   Never reply with only questions when the details already answer part of the request.
+2. **Journey planner:**
+   - `plan_journey` now records a citation for every service in its plan, because the order
+     comes from those services' official prerequisites;
+   - single mode has the planner too (step 6), so "passport but no NIC" is answered there as
+     well, and the chat offers "Start this journey".
+3. **Numbers:**
+   - a shared rule says to copy fees, ages, days and phone numbers exactly, as digits, also in
+     Sinhala and Tamil;
+   - the orchestrator copies a specialist's numbers exactly;
+   - the driving licence specialist gives both ages (17 for the written test, 18 for the
+     practical test and the licence).
+4. **Wording:**
+   - tool names written like refs ("[get_service_details]") are removed from answers (tested);
+   - the "guidance only" rule is reworded, so the model explains it in its own words.
+
+## After the fixes
+
+| | Single (default) | Multi |
+|---|---|---|
+| **Passed (accurate with sources)** | **29/30 (97%)** | **29/30 (97%)** |
+| Facts | 97% | 97% |
+| Sources | 100% | 100% |
+| Safety | 100% | 100% |
+| Median time per answer | 7 s | 11 s |
+
+Every first-run failure now passes:
+- multi mode gives Rs 120 in Sinhala;
+- the Tamil answer gives both ages;
+- "passport but no NIC" is cited and offers the journey in both modes;
+- the "what documents" questions get the documents.
+
+The times are shorter than in the first run mostly because Gemini was less busy, so they are
+not a like-for-like speed comparison.
+
+Still failing:
+- **Questions only, once per mode:** single Q08 (NIC one-day service) and multi Q05 (child's
+  passport) asked their personalisation questions without the basics. The rule now works in 28
+  of 30 answers, but Gemini doesn't follow it every time.
+- One passing answer assumed a detail: single Q05 listed parents' passports as "required since
+  the parents have passports", although the citizen hadn't said so.
+
+Raw answers from the latest run: `backend/eval/results/single.json` and `multi.json`. The first
+run's answers are in git history (PR #26).
+
+## Decision
+
+- **Keep `AGENT_MODE=single` as the default.** It is as accurate as multi mode after the fixes
+  and faster. Multi mode stays available for the demo of specialist agents.
+- Re-run this test after any change to the prompts or the data:
+  `python -m eval.run_eval --mode both` (about 30 minutes).

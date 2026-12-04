@@ -64,6 +64,11 @@ def collect_tool_output(event, citations: dict[str, Citation], contact: list) ->
 REFS = re.compile(r"\s?\[(S\d+(?:\s*,\s*S\d+)*)\]")
 
 
+# A tool's name written like a ref, e.g. "[get_service_details]" (seen live in GA-032). Tool
+# names are snake_case; passage refs ([S1]) never are.
+TOOL_TAG = re.compile(r"\s?\[[a-z]+(?:_[a-z]+)+\]")
+
+
 # The language line we send to the model ([Language: en]); seen live copied into a reply once.
 LANG_TAG = re.compile(r"^\s*\[Language:\s*[a-z]{2}\]\s*", re.IGNORECASE)
 
@@ -78,7 +83,7 @@ def apply_refs(text: str, sources: dict[str, dict], citations: dict[str, Citatio
         for ref in re.split(r"\s*,\s*", match.group(1)):
             if ref in sources:
                 citations.setdefault(sources[ref]["url"], Citation(**sources[ref]))
-    return REFS.sub("", text).strip()
+    return TOOL_TAG.sub("", REFS.sub("", text)).strip()
 
 
 def _text(event) -> str:

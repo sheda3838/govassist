@@ -200,6 +200,7 @@ def test_single_mode_tools_and_instruction():
         "get_service_details",
         "build_personal_checklist",
         "search_official_documents",
+        "plan_journey",
         "report_not_sure",
     ]
 
@@ -553,15 +554,19 @@ ADULT = {"passport": {"is_renewal": False, "age_group": "adult"}}
 
 
 async def test_plan_journey_tool_gives_the_order_from_the_data(use_real):
-    plan = {}
-    token = tools.current_plan.set(plan)
+    plan, cited = {}, {}
+    token, cited_token = tools.current_plan.set(plan), tools.current_citations.set(cited)
     try:
         result = await tools.plan_journey("passport", ADULT, ["birth-certificate"])
+        planned = sorted(c["service_slug"] for c in cited.values())
         single = await tools.plan_journey("birth-certificate", {}, [])
         bad = await tools.plan_journey("passport", {"passport": {"age_group": "old"}}, [])
         unknown = await tools.plan_journey("visa", {}, [])
     finally:
         tools.current_plan.reset(token)
+        tools.current_citations.reset(cited_token)
+    # GA-032: the plan comes from these services' official pages, so they are its sources.
+    assert planned == ["nic", "passport"]
     assert [s["service_slug"] for s in result["steps"]] == ["nic", "passport"]
     assert "error" in bad and "error" in unknown
     # The journey to offer is the last real (multi-step) plan; one step is not a journey.
