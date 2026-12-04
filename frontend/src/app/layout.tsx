@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans">
         <LanguageProvider>
           <Header />
-          <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-6">{children}</main>
+          <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-6 focus:outline-none">{children}</main>
         </LanguageProvider>
       </body>
     </html>

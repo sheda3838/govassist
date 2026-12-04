@@ -12,6 +12,13 @@ export function Header() {
 
   return (
     <header className="border-b border-line bg-white">
+      {/* Keyboard users can jump past the header to the page (WCAG 2.4.1). */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-brand-700 focus:px-3 focus:py-2 focus:text-white"
+      >
+        {t.skipToContent}
+      </a>
       <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <Link href="/" className="flex items-center gap-2">
           <span
@@ -61,7 +68,7 @@ function NavLinks({ pathname }: { pathname: string }) {
     { href: "/journeys", label: t.navJourneys, active: pathname.startsWith("/journeys") },
   ];
   return (
-    <nav aria-label="Main" className="flex gap-1">
+    <nav aria-label={t.mainNav} className="flex flex-wrap gap-1">
       {nav.map((item) => (
         <Link
           key={item.href}
