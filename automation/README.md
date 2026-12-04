@@ -57,7 +57,8 @@ Emails only go out while your computer, the backend and n8n are running.
 | What you see | Why |
 |---|---|
 | 401 on Claim | The key in n8n doesn't match `AUTOMATION_KEY` in `.env` (or `.env` has none) |
-| Connection refused | The backend isn't running on port 8000 |
-| Claim returns `items: []` | Nothing is due, or the reminder was skipped (see "Not sent" on the journey page) |
+| "The service refused the connection" | The backend isn't running on port 8000, or a node still says `localhost`: n8n may turn it into the IPv6 address `::1`, which the backend doesn't listen on. Use `127.0.0.1` |
+| Claim returns `items: []` | Nothing is due yet (n8n only gets reminders whose time has passed), or the reminder was skipped (see "Not sent" on the journey page) |
+| A due reminder never goes out | The workflow isn't **Active**: an inactive workflow only runs when you click Execute workflow |
 | Send email fails | Wrong Gmail app password, or 2-Step Verification is off; the reminder is retried, then shows "Couldn't send" |
-| n8n runs in Docker | Use `http://host.docker.internal:8000` instead of `http://localhost:8000` in the three HTTP nodes |
+| n8n runs in Docker | Use `http://host.docker.internal:8000` instead of `http://127.0.0.1:8000` in the three HTTP nodes |
