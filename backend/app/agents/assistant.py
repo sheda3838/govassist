@@ -109,6 +109,17 @@ def to_api_error(exc: BaseException) -> ApiError:
     return ApiError(503, "upstream_unavailable", "The assistant is unavailable right now.")
 
 
+def cut_off(error: ApiError) -> ApiError:
+    """The error to show when the answer's text is already on screen: it may be incomplete,
+    which matters more to the citizen than why (busy, rate-limited or a dropped connection)."""
+    return ApiError(
+        error.status,
+        error.code,
+        "The connection to the AI service dropped before the answer was finished. "
+        "The text above may be incomplete: please ask again.",
+    )
+
+
 async def with_deadline(
     events: AsyncIterator, deadline: float, idle: float | None = None
 ) -> AsyncIterator:
@@ -190,8 +201,11 @@ class GeminiAssistant:
             except ApiError:
                 raise
             except TimeoutError as e:
+                if sent_text:
+                    log.warning("answer cut off by a timeout (%s)", self.models[attempt])
+                    raise cut_off(ApiError(503, "upstream_unavailable", "")) from e
                 # A citizen should never wait minutes: Gemini's client retries quietly when busy.
-                if sent_text or attempt == last or loop.time() >= deadline:
+                if attempt == last or loop.time() >= deadline:
                     log.warning("assistant timed out (%s)", self.models[attempt])
                     raise ApiError(
                         503,
@@ -200,8 +214,13 @@ class GeminiAssistant:
                     ) from e
                 log.warning("%s slow to start, trying the next model", self.models[attempt])
             except Exception as e:
-                if sent_text or attempt == last or not can_try_next_model(e):
-                    log.warning("assistant failed: %s", type(e).__name__)
+                if sent_text:
+                    # Seen live (5 Dec): the whole answer had arrived when Gemini's stream failed.
+                    # Another model can't take over mid-answer, so say plainly what happened.
+                    log.warning("answer cut off (%s): %r", self.models[attempt], e, exc_info=e)
+                    raise cut_off(to_api_error(e)) from e
+                if attempt == last or not can_try_next_model(e):
+                    log.warning("assistant failed (%s): %r", self.models[attempt], e, exc_info=e)
                     raise to_api_error(e) from e
                 log.warning("%s busy or rate-limited, trying the next model", self.models[attempt])
 
