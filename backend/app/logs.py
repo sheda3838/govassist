@@ -5,6 +5,7 @@ terminal. Log messages never include the citizen's question, email or answers.
 """
 
 import logging
+import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -14,6 +15,8 @@ LOG_FILE = Path(__file__).resolve().parents[1] / "logs" / "backend.log"
 def setup() -> None:
     logger = logging.getLogger("app")
     if logger.handlers:  # --reload imports the app again in the same process
+        return
+    if "pytest" in sys.modules:  # the tests' scripted failures don't belong in the real log
         return
     LOG_FILE.parent.mkdir(exist_ok=True)
     fmt = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")

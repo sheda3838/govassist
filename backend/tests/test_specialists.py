@@ -617,3 +617,22 @@ async def test_chat_answer_offers_the_planned_journey(real_db, fake_search):
 async def test_answer_without_a_plan_offers_no_journey(seeded_db, fake_search):
     answer = (await run_multi(scripted(), seeded_db))[-1][1]
     assert answer.journey is None
+
+
+async def test_streamed_answer_can_finish_in_another_task(seeded_db, fake_search):
+    """Seen live (5 Dec): over SSE, FastAPI reads the first event in the request's task and
+    Starlette streams the rest from its own task. Resetting the ContextVar tokens there raised
+    ValueError after the last word, so every streamed chat answer ended with an error."""
+    import asyncio
+
+    assistant = multi_assistant(scripted())
+    question = AssistantQuestion(question="I lost my passport", lang="en")
+    events = assistant._run(assistant.runners[0], question, seeded_db)
+    first = await anext(events)  # like `first = await anext(events)` in api/assistant.py
+
+    async def rest():  # a new task gets a copy of the context, as Starlette's stream does
+        return [e async for e in events]
+
+    later = await asyncio.create_task(rest())
+    kinds = [first[0], *(kind for kind, _ in later)]
+    assert kinds[-1] == "done" and later[-1][1].citations
