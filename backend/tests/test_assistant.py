@@ -351,6 +351,8 @@ async def test_no_switch_after_text_was_sent(monkeypatch):
     with pytest.raises(ApiError) as e:
         await answer_of(assistant)
     assert e.value.status == 503 and tried == ["main"]
+    # Seen live: the full answer was on screen, then "unavailable right now" looked like a failure.
+    assert "may be incomplete" in e.value.message
 
 
 async def test_rate_limited_model_falls_back_to_the_next(monkeypatch):
@@ -365,6 +367,7 @@ async def test_no_switch_after_text_was_sent_even_when_rate_limited(monkeypatch)
     with pytest.raises(ApiError) as e:
         await answer_of(assistant)
     assert e.value.status == 429 and tried == ["main"]
+    assert "may be incomplete" in e.value.message
 
 
 async def test_all_models_rate_limited_is_a_429(monkeypatch):

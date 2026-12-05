@@ -31,3 +31,6 @@ npm-debug.log*
 
 # Data (large raw downloads stay local)
 data/raw/**/*.pdf
+
+# Backend log file (app/logs.py)
+backend/logs/
