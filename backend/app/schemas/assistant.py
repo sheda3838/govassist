@@ -32,6 +32,15 @@ class Citation(BaseModel):
 Office = OfficeDoc
 
 
+class ChecklistOffer(BaseModel):
+    """A service's personalising questions to show as buttons under an answer, with the answers
+    the citizen already gave in the chat. The website asks the questions that are still open
+    (Checklist.open_questions) and builds the checklist itself, without another model call."""
+
+    service_slug: str
+    answers: dict[str, bool | str] = {}
+
+
 class AssistantAnswer(BaseModel):
     answer: str
     lang: Lang
@@ -42,3 +51,5 @@ class AssistantAnswer(BaseModel):
     # A journey of several services the answer explains (GA-048), from the planner (not the
     # model's words): the chat offers to save it with POST /api/journeys.
     journey: PlanRequest | None = None
+    # The service's questions to answer with buttons (set by the offer_checklist tool).
+    personalise: ChecklistOffer | None = None

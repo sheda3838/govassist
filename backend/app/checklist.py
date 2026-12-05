@@ -111,6 +111,24 @@ def deciding_questions(doc: dict, answers: Answers, document_id: str) -> list[st
     return list(dict.fromkeys(found))
 
 
+def open_questions(doc: dict, answers: Answers) -> list[str]:
+    """Unanswered questions that can still change the checklist.
+
+    A question matters if some rule uses it and every other condition of that rule is already
+    answered and true. So "Do the parents have passports?" (a rule with age_group: under16) only
+    appears once the age group is "under16", not before and not for an adult.
+    """
+    found = set()
+    for rule in doc.get("rules", []):
+        for qid in rule["when"]:
+            if qid in answers:
+                continue
+            others = {k: v for k, v in rule["when"].items() if k != qid}
+            if match({"when": others}, answers) is Match.YES:
+                found.add(qid)
+    return [q["id"] for q in doc["content"]["en"].get("questions", []) if q["id"] in found]
+
+
 def build(doc: dict, answers: Answers, lang: Lang) -> Checklist:
     validate_answers(doc, answers)
     content, used = localise(doc, lang)
@@ -139,4 +157,5 @@ def build(doc: dict, answers: Answers, lang: Lang) -> Checklist:
         steps=steps,
         notes=[note_text[n] for n in note_ids if n in note_text],
         source_url=doc["source_url"],
+        open_questions=open_questions(doc, answers),
     )

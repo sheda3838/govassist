@@ -37,6 +37,8 @@ current_contact: ContextVar[list | None] = ContextVar("current_contact", default
 current_flags: ContextVar[dict | None] = ContextVar("current_flags", default=None)
 # Set by plan_journey: the journey the answer suggests, so the chat can offer to save it.
 current_plan: ContextVar[dict | None] = ContextVar("current_plan", default=None)
+# Set by offer_checklist: the service whose questions the chat shows as buttons, and known answers.
+current_offer: ContextVar[dict | None] = ContextVar("current_offer", default=None)
 
 SEARCH_K = 5
 # Passages scoring below this are treated as "not found" (scale 0-1). Tuned on 2 Dec with real
@@ -205,6 +207,42 @@ async def report_not_sure(service_slug: str = "") -> dict:
     return {"ok": True}
 
 
+async def offer_checklist(service_slug: str, known_answers: dict) -> dict:
+    """Show the service's personalising questions to the citizen as buttons under your reply, so
+    they answer with a click and get their personal checklist. Call it whenever some of the
+    service's questions are still unanswered, instead of writing those questions yourself.
+
+    Args:
+        service_slug: The service, e.g. "passport".
+        known_answers: Answers the citizen already gave in the conversation, question id ->
+            value, e.g. {"is_renewal": true} if they said they are renewing. {} if none.
+
+    Returns:
+        The questions shown to the citizen. Don't repeat them in your reply: say in one short
+        sentence that they can answer the questions below for their personal checklist.
+    """
+    doc = await _db().services.find_one({"_id": service_slug})
+    if doc is None:
+        return {"error": f"Unknown service '{service_slug}'. Use search_services first."}
+    answers = {}
+    for qid, value in (known_answers or {}).items():  # keep the valid ones, drop guesses
+        try:
+            checklist.validate_answers(doc, {qid: value})
+            answers[qid] = value
+        except AnswerError:
+            pass
+    still_open = checklist.open_questions(doc, answers)
+    if not still_open:
+        return {"shown_to_citizen": [], "note": "All answered: build the checklist instead."}
+    offer = current_offer.get()
+    if offer is not None:
+        offer.clear()
+        offer.update(service_slug=service_slug, answers=answers)
+    content, _ = catalogue.localise(doc, current_lang.get())
+    _record(_citation(doc, content["name"]))
+    return {"shown_to_citizen": [q["text"] for q in content["questions"] if q["id"] in still_open]}
+
+
 async def plan_journey(goal_service: str, answers: dict, already_have: list[str]) -> dict:
     """Plan which services the citizen needs, in which order, to reach a goal service. Use it
     when they may not have a document that another service provides (an NIC, a birth
@@ -248,6 +286,7 @@ ALL_TOOLS = [
     get_service_details,
     build_personal_checklist,
     search_official_documents,
+    offer_checklist,
     plan_journey,
     report_not_sure,
 ]
@@ -273,6 +312,23 @@ def scoped_tools(slug: str, label: str) -> list:
 
     async def not_sure() -> dict:
         return await report_not_sure(slug)
+
+    async def offer(known_answers: dict) -> dict:
+        return await offer_checklist(slug, known_answers)
+
+    offer.__name__ = f"offer_{key}_questions"
+    offer.__doc__ = f"""Show the {label} questions to the citizen as buttons under the reply, so
+    they answer with a click and get their personal checklist. Call it whenever some of the
+    questions are still unanswered, instead of writing those questions yourself.
+
+    Args:
+        known_answers: Answers the citizen already gave, question id -> value, e.g.
+            {{"is_renewal": true}} if they said they are renewing. {{}} if none.
+
+    Returns:
+        The questions shown. Don't repeat them: say in one short sentence that the citizen can
+        answer the questions below for their personal checklist.
+    """
 
     not_sure.__name__ = "report_not_sure"
     not_sure.__doc__ = """Call this when the official information doesn't answer the citizen's
@@ -308,7 +364,7 @@ def scoped_tools(slug: str, label: str) -> list:
         the question: use only passages that really do, and put their ref in square brackets
         after the sentence that uses them, e.g. [S1]. If none answer it, say you are not sure.
     """
-    return [checklist_, search, not_sure]
+    return [checklist_, search, offer, not_sure]
 
 
 def delegating(tool, specialists: dict[str, str]):

@@ -162,3 +162,30 @@ def test_translated_options_must_keep_their_values():
     }
     with pytest.raises(ValidationError, match="option values differ"):
         ServiceDoc.model_validate(data)
+
+
+def test_open_questions_ask_follow_ups_only_when_they_matter():
+    """Chat buttons (and the service page) ask only what can still change the checklist."""
+    from app.checklist import open_questions
+
+    doc = {
+        "rules": [
+            {"when": {"is_renewal": True}},
+            {"when": {"age_group": "under16"}},
+            {"when": {"age_group": "under16", "parents_have_passports": False}},
+        ],
+        "content": {
+            "en": {
+                "questions": [
+                    {"id": "is_renewal"},
+                    {"id": "age_group"},
+                    {"id": "parents_have_passports"},
+                ]
+            }
+        },
+    }
+    assert open_questions(doc, {}) == ["is_renewal", "age_group"]
+    assert open_questions(doc, {"age_group": "adult"}) == ["is_renewal"]
+    assert open_questions(doc, {"age_group": "under16"}) == ["is_renewal", "parents_have_passports"]
+    answered = {"is_renewal": False, "age_group": "under16", "parents_have_passports": True}
+    assert open_questions(doc, answered) == []
