@@ -25,6 +25,7 @@ export type AssistantAnswer = S["AssistantAnswer"];
 export type Citation = S["Citation"];
 export type ErrorBody = S["Error"];
 export type PlanRequest = S["PlanRequest"];
+export type ChecklistOffer = S["ChecklistOffer"];
 export type JourneyCreate = S["JourneyCreate"];
 export type JourneyPlan = S["JourneyPlan"];
 export type PlanStep = S["PlanStep"];

@@ -484,6 +484,20 @@ export interface components {
             notes?: string[];
             /** Format: uri */
             source_url: string;
+            /**
+             * @description Unanswered `Question.id`s that can still change this checklist, in the service's
+             *     order. A follow-up question only appears once the answer it depends on makes it matter
+             *     (e.g. parents' passports after "under 16"). Empty when the checklist is fully personal.
+             */
+            open_questions?: string[];
+        };
+        /**
+         * @description A service's questions to show as buttons under a chat answer, with the answers the citizen
+         *     already gave. The website asks `Checklist.open_questions` and builds the checklist itself.
+         */
+        ChecklistOffer: {
+            service_slug: components["schemas"]["Slug"];
+            answers: components["schemas"]["Answers"];
         };
         FormGuide: {
             id: components["schemas"]["Slug"];
@@ -672,6 +686,11 @@ export interface components {
              *     (not the model's words). The chat can offer to save it with `POST /api/journeys`.
              */
             journey?: components["schemas"]["PlanRequest"];
+            /**
+             * @description The service's personalising questions, shown as buttons under the answer (set by the
+             *     agent's offer tool, not the model's words).
+             */
+            personalise?: components["schemas"]["ChecklistOffer"];
         };
     };
     responses: {

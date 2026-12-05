@@ -111,14 +111,20 @@ def specialist_of(agent, slug: str = "passport"):
 
 @pytest.mark.parametrize("slug", SLUGS)
 def test_scoped_tools_are_locked_to_their_service(slug):
-    checklist, search, not_sure = tools.scoped_tools(slug, "x")
-    assert [checklist.__name__, search.__name__, not_sure.__name__] == [
+    checklist, search, offer, not_sure = tools.scoped_tools(slug, "x")
+    assert [checklist.__name__, search.__name__, offer.__name__, not_sure.__name__] == [
         f"build_{key(slug)}_checklist",
         f"search_{key(slug)}_documents",
+        f"offer_{key(slug)}_questions",
         "report_not_sure",
     ]
     # The model can't pass another slug: the only parameters are answers / query / none.
-    assert (params(checklist), params(search), params(not_sure)) == (["answers"], ["query"], [])
+    assert (params(checklist), params(search), params(offer), params(not_sure)) == (
+        ["answers"],
+        ["query"],
+        ["known_answers"],
+        [],
+    )
 
 
 # A real situation per service, and what the official rules must give for it.
@@ -200,6 +206,7 @@ def test_single_mode_tools_and_instruction():
         "get_service_details",
         "build_personal_checklist",
         "search_official_documents",
+        "offer_checklist",
         "plan_journey",
         "report_not_sure",
     ]
@@ -226,6 +233,7 @@ def test_multi_mode_has_a_specialist_per_service():
         assert tool_names(specialist) == [
             f"build_{key(slug)}_checklist",
             f"search_{key(slug)}_documents",
+            f"offer_{key(slug)}_questions",
             "report_not_sure",
         ]
     for slug in SLUGS:  # the orchestrator is told about every specialist
@@ -636,3 +644,42 @@ async def test_streamed_answer_can_finish_in_another_task(seeded_db, fake_search
     later = await asyncio.create_task(rest())
     kinds = [first[0], *(kind for kind, _ in later)]
     assert kinds[-1] == "done" and later[-1][1].citations
+
+
+# ---------- questions as buttons in the chat ----------
+
+
+async def test_offer_shows_only_the_questions_that_still_matter(use_real):
+    offer, cited = {}, {}
+    tokens = tools.current_offer.set(offer), tools.current_citations.set(cited)
+    try:
+        # "I'm renewing" was said in the chat; a wrong guess for the age is dropped.
+        result = await tools.offer_checklist("passport", {"is_renewal": True, "age_group": "old"})
+    finally:
+        tools.current_offer.reset(tokens[0])
+        tools.current_citations.reset(tokens[1])
+    assert offer == {"service_slug": "passport", "answers": {"is_renewal": True}}
+    # Only the age: the parents' question matters only for under-16s.
+    assert result["shown_to_citizen"] == ["How old is the person who needs the passport?"]
+    assert [c["service_slug"] for c in cited.values()] == ["passport"]
+
+
+async def test_no_offer_when_everything_is_answered(use_real):
+    offer = {}
+    token = tools.current_offer.set(offer)
+    try:
+        result = await tools.offer_checklist("nic", {"application_type": "first", "one_day": False})
+    finally:
+        tools.current_offer.reset(token)
+    assert result["shown_to_citizen"] == [] and offer == {}
+
+
+async def test_answer_carries_the_offered_questions(seeded_db, fake_search):
+    """The specialist offers the questions; the answer carries them for the chat's buttons."""
+    llm = scripted(
+        route=[[("passport_specialist", "[Language: en] How do I renew my passport?")]],
+        steps={"passport": [("offer_passport_questions", {"known_answers": {}})]},
+        replies={"passport": "Adults pay Rs 10,000. Answer the questions below."},
+    )
+    answer = (await run_multi(llm, seeded_db))[-1][1]
+    assert answer.personalise.model_dump() == {"service_slug": "passport", "answers": {}}

@@ -894,6 +894,23 @@ components:
         steps: { type: array, items: { $ref: "#/components/schemas/Step" } }
         notes: { type: array, items: { type: string } }
         source_url: { type: string, format: uri }
+        open_questions:
+          type: array
+          description: |
+            Unanswered `Question.id`s that can still change this checklist, in the service's
+            order. A follow-up question only appears once the answer it depends on makes it matter
+            (e.g. parents' passports after "under 16"). Empty when the checklist is fully personal.
+          items: { type: string }
+
+    ChecklistOffer:
+      type: object
+      description: |
+        A service's questions to show as buttons under a chat answer, with the answers the citizen
+        already gave. The website asks `Checklist.open_questions` and builds the checklist itself.
+      required: [service_slug, answers]
+      properties:
+        service_slug: { $ref: "#/components/schemas/Slug" }
+        answers: { $ref: "#/components/schemas/Answers" }
 
     FormGuide:
       type: object
@@ -1183,3 +1200,8 @@ components:
             A journey of several services that the answer explains, from the journey planner
             (not the model's words). The chat can offer to save it with `POST /api/journeys`.
           $ref: "#/components/schemas/PlanRequest"
+        personalise:
+          description: |
+            The service's personalising questions, shown as buttons under the answer (set by the
+            agent's offer tool, not the model's words).
+          $ref: "#/components/schemas/ChecklistOffer"

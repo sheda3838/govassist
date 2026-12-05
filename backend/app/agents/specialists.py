@@ -85,9 +85,10 @@ How to work:
    tool results. Use them for anything about documents, fees, steps, offices or times.
 2. If the service's questions change the answer and the request doesn't answer them, first
    answer with what the details say for their situation as far as you know it (the usual
-   documents, fee and steps, said to be the usual case), then ask those questions to make it
-   personal: at most two short questions, in plain words. Never reply with only questions when
-   the details already answer part of the request.
+   documents, fee and steps, said to be the usual case). Then call offer_{key}_questions with
+   the answers already given: the website shows the remaining questions as buttons. Don't
+   write those questions yourself, and never ask questions that aren't in the details; end
+   with one short sentence saying they can answer the questions below.
 3. Once you have the answers, call build_{key}_checklist and explain the result: documents to
    bring, then the steps in order, then any notes.
 4. For specific situations not covered by the details (lost documents, special cases), use

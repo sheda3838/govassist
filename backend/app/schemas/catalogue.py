@@ -276,3 +276,7 @@ class Checklist(BaseModel):
     steps: list[Step]
     notes: list[str] = []
     source_url: str
+    # Unanswered questions that still change this checklist, in the service's order. A follow-up
+    # question (e.g. "parents have passports?") only appears once the answer it depends on
+    # makes it matter. Empty = the checklist is fully personal.
+    open_questions: list[str] = []

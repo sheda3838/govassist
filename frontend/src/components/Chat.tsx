@@ -8,11 +8,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
+import { ChatChecklist } from "@/components/ChatChecklist";
 import { ExternalLink } from "@/components/ExternalLink";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ApiError, askAssistant, createJourney } from "@/lib/api";
 import { hideRefs } from "@/lib/refs";
-import type { ChatTurn, Citation, Office, PlanRequest } from "@/lib/types";
+import type { ChatTurn, ChecklistOffer, Citation, Office, PlanRequest } from "@/lib/types";
 
 type Message =
   | { role: "user"; content: string }
@@ -23,6 +24,7 @@ type Message =
       fallback?: boolean;
       contact?: Office;
       journey?: PlanRequest;
+      personalise?: ChecklistOffer;
       error?: string;
       streaming?: boolean;
     };
@@ -90,6 +92,7 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
         fallback: answer.fallback,
         contact: answer.contact,
         journey: answer.journey,
+        personalise: answer.personalise,
         streaming: false,
       });
     } catch (e) {
@@ -244,6 +247,8 @@ function AssistantMessage({ message: m }: { message: Extract<Message, { role: "a
           {m.contact.hours && <p className="text-ink-muted">{m.contact.hours}</p>}
         </div>
       )}
+
+      {m.personalise && !m.streaming && <ChatChecklist offer={m.personalise} />}
 
       {m.journey && !m.streaming && <StartJourney journey={m.journey} />}
 

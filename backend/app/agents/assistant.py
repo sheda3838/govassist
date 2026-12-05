@@ -25,7 +25,13 @@ from app.agents import tools
 from app.agents.orchestrator import build_agent
 from app.api.errors import ApiError
 from app.config import settings
-from app.schemas.assistant import AssistantAnswer, AssistantQuestion, Citation, Office
+from app.schemas.assistant import (
+    AssistantAnswer,
+    AssistantQuestion,
+    ChecklistOffer,
+    Citation,
+    Office,
+)
 from app.schemas.journeys import PlanRequest
 
 APP_NAME = "govassist"
@@ -252,6 +258,7 @@ class GeminiAssistant:
         recorded_contact: list = []
         flags: dict = {}
         plan: dict = {}
+        offer: dict = {}
         restore = set_context(
             {
                 tools.current_db: db,
@@ -261,6 +268,7 @@ class GeminiAssistant:
                 tools.current_contact: recorded_contact,
                 tools.current_flags: flags,
                 tools.current_plan: plan,
+                tools.current_offer: offer,
             }
         )
         session = await self.sessions.create_session(
@@ -304,6 +312,8 @@ class GeminiAssistant:
         answer = make_answer(answer_text, question.lang, cited, contact, not_sure)
         if plan:  # the planner's journey, not the model's words (see tools.plan_journey)
             answer.journey = PlanRequest(**plan)
+        if offer:  # the service's own questions, shown as buttons (see tools.offer_checklist)
+            answer.personalise = ChecklistOffer(**offer)
         yield ("done", answer)
 
 

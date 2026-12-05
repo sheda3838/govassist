@@ -13,6 +13,9 @@ export const LANGS: { code: Lang; label: string }[] = [
 ];
 
 const en = {
+  chatQuestionsTitle: "Answer these to get your personal checklist",
+  chatQuestionsHelp: "Optional: you can also just keep chatting.",
+  answerAllFirst: "Answer the questions above to see your checklist.",
   skipToContent: "Skip to main content",
   mainNav: "Main",
   opensInNewTab: "(opens in a new tab)",
@@ -131,6 +134,9 @@ const en = {
 export type Dictionary = typeof en;
 
 const si: Dictionary = {
+  chatQuestionsTitle: "ඔබේ පුද්ගලික ලැයිස්තුව ලබා ගැනීමට මේවාට පිළිතුරු දෙන්න",
+  chatQuestionsHelp: "අනිවාර්ය නොවේ: ඔබට දිගටම කතාබස් කළ හැක.",
+  answerAllFirst: "ඔබේ ලැයිස්තුව බැලීමට ඉහත ප්‍රශ්නවලට පිළිතුරු දෙන්න.",
   skipToContent: "ප්‍රධාන අන්තර්ගතයට යන්න",
   mainNav: "ප්‍රධාන",
   opensInNewTab: "(නව ටැබයක විවෘත වේ)",
@@ -249,6 +255,9 @@ const si: Dictionary = {
 };
 
 const ta: Dictionary = {
+  chatQuestionsTitle: "உங்கள் தனிப்பட்ட பட்டியலைப் பெற இவற்றுக்குப் பதிலளியுங்கள்",
+  chatQuestionsHelp: "கட்டாயமில்லை: நீங்கள் உரையாடலைத் தொடரலாம்.",
+  answerAllFirst: "உங்கள் பட்டியலைப் பார்க்க மேலே உள்ள கேள்விகளுக்குப் பதிலளியுங்கள்.",
   skipToContent: "முக்கிய உள்ளடக்கத்திற்குச் செல்லவும்",
   mainNav: "முதன்மை",
   opensInNewTab: "(புதிய தாவலில் திறக்கும்)",
