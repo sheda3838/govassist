@@ -11,7 +11,8 @@ import logging
 import os
 import re
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
+from contextvars import ContextVar
 from typing import Any, Protocol
 
 from google.adk.agents.run_config import RunConfig, StreamingMode
@@ -107,6 +108,26 @@ def to_api_error(exc: BaseException) -> ApiError:
     if api is not None and api.code == 429:
         return ApiError(429, "rate_limited", "Too many questions. Please try again soon.")
     return ApiError(503, "upstream_unavailable", "The assistant is unavailable right now.")
+
+
+def set_context(values: dict[ContextVar, object]) -> Callable[[], None]:
+    """Set the tools' ContextVars for one question; returns a function that puts the previous
+    values back.
+
+    Not ContextVar.reset(token): over SSE the first event is read in the request's task and the
+    rest in Starlette's streaming task, and a token can only be reset in the context that made
+    it (seen live on 5 Dec: every streamed answer ended with a ValueError). Setting values back
+    works in any context.
+    """
+    previous = {var: var.get() for var in values}
+    for var, value in values.items():
+        var.set(value)
+
+    def restore() -> None:
+        for var, value in previous.items():
+            var.set(value)
+
+    return restore
 
 
 def cut_off(error: ApiError) -> ApiError:
@@ -225,19 +246,22 @@ class GeminiAssistant:
                 log.warning("%s busy or rate-limited, trying the next model", self.models[attempt])
 
     async def _run(self, runner: Runner, question: AssistantQuestion, db):
-        db_token, lang_token = tools.current_db.set(db), tools.current_lang.set(question.lang)
         sources: dict[str, dict] = {}
-        sources_token = tools.current_sources.set(sources)
         # Filled by the tools themselves, also inside a specialist (see tools.current_citations).
         recorded: dict[str, dict] = {}
         recorded_contact: list = []
         flags: dict = {}
         plan: dict = {}
-        recorded_tokens = (
-            tools.current_citations.set(recorded),
-            tools.current_contact.set(recorded_contact),
-            tools.current_flags.set(flags),
-            tools.current_plan.set(plan),
+        restore = set_context(
+            {
+                tools.current_db: db,
+                tools.current_lang: question.lang,
+                tools.current_sources: sources,
+                tools.current_citations: recorded,
+                tools.current_contact: recorded_contact,
+                tools.current_flags: flags,
+                tools.current_plan: plan,
+            }
         )
         session = await self.sessions.create_session(
             app_name=APP_NAME, user_id="citizen", session_id=uuid.uuid4().hex
@@ -265,13 +289,7 @@ class GeminiAssistant:
                 elif event.is_final_response():
                     final = text
         finally:
-            tools.current_db.reset(db_token)
-            tools.current_lang.reset(lang_token)
-            tools.current_sources.reset(sources_token)
-            tools.current_citations.reset(recorded_tokens[0])
-            tools.current_contact.reset(recorded_tokens[1])
-            tools.current_flags.reset(recorded_tokens[2])
-            tools.current_plan.reset(recorded_tokens[3])
+            restore()
             await self.sessions.delete_session(
                 app_name=APP_NAME, user_id="citizen", session_id=session.id
             )
