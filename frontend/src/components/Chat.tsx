@@ -4,6 +4,13 @@
  * The chat assistant (GA-021, GA-027): streams the answer word by word, then shows the official
  * sources. Sources come from the backend's tool results, never from the model's text.
  */
+import {
+  CircleCheck,
+  MessageSquarePlus,
+  SendHorizontal,
+  Sparkles,
+  Square,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -11,7 +18,12 @@ import ReactMarkdown from "react-markdown";
 import { ChatChecklist } from "@/components/ChatChecklist";
 import { ExternalLink } from "@/components/ExternalLink";
 import { useLanguage } from "@/components/LanguageProvider";
-import { ApiError, askAssistant, createJourney } from "@/lib/api";
+import { Mascot } from "@/components/Mascot";
+import { ServiceIcon } from "@/components/ServiceIcon";
+import { Spinner } from "@/components/Status";
+import { button } from "@/components/ui";
+import { useApi } from "@/components/useApi";
+import { ApiError, askAssistant, createJourney, getService } from "@/lib/api";
 import { hideRefs } from "@/lib/refs";
 import type { ChatTurn, ChecklistOffer, Citation, Office, PlanRequest } from "@/lib/types";
 
@@ -38,6 +50,21 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
   const [busy, setBusy] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  // In a chat about one service, show its name and its own suggested questions.
+  const service = useApi(
+    () => (serviceSlug ? getService(serviceSlug, lang) : Promise.resolve(null)),
+    [serviceSlug, lang],
+  );
+  const suggestions = (serviceSlug && t.serviceSuggestions[serviceSlug]) || t.suggestions;
+
+  // The question box grows with the text (up to a limit, then it scrolls).
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+  }, [input]);
 
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -120,25 +147,38 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
   return (
     <div className="flex flex-1 flex-col">
       {serviceSlug && (
-        <p className="mb-3 text-sm text-ink-muted">
-          {t.askingAbout}:{" "}
-          <Link href={`/services/${serviceSlug}`} className="font-medium text-brand-700 underline">
-            {serviceSlug}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-200 bg-white px-4 py-3 shadow-sm">
+          <p className="flex min-w-0 items-center gap-2 text-sm">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
+              <ServiceIcon slug={serviceSlug} className="h-4 w-4" />
+            </span>
+            <span className="text-ink-muted">{t.askingAbout}:</span>
+            <Link href={`/services/${serviceSlug}`} className="font-semibold text-brand-800 hover:underline">
+              {service.data?.name ?? serviceSlug}
+            </Link>
+          </p>
+          <Link href="/" className={button("ghost", "sm")}>
+            <Sparkles aria-hidden className="h-4 w-4" />
+            {t.askAboutAll}
           </Link>
-        </p>
+        </div>
       )}
 
       {empty ? (
         <section className="flex flex-1 flex-col items-center justify-center gap-4 py-10 text-center">
-          <h1 className="text-2xl font-semibold text-brand-800 sm:text-3xl">{t.welcome}</h1>
+          <div className="relative">
+            <div aria-hidden className="absolute inset-0 -z-10 scale-150 rounded-full bg-brand-100 blur-2xl" />
+            <Mascot size={88} mood="think" />
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">{t.welcome}</h1>
           <p className="max-w-xl text-ink-muted">{t.welcomeHelp}</p>
-          <ul className="mt-2 flex flex-wrap justify-center gap-2">
-            {t.suggestions.map((s) => (
+          <ul className="mt-2 flex max-w-2xl flex-wrap justify-center gap-2">
+            {suggestions.map((s) => (
               <li key={s}>
                 <button
                   type="button"
                   onClick={() => ask(s)}
-                  className="rounded-full border border-brand-200 bg-white px-4 py-2 text-sm text-brand-800 hover:bg-brand-50"
+                  className="rounded-full border border-brand-200 bg-white px-4 py-2 text-sm text-brand-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-500 hover:shadow"
                 >
                   {s}
                 </button>
@@ -151,7 +191,10 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
           <h1 className="sr-only">{t.welcome}</h1>
           {messages.map((m, i) =>
             m.role === "user" ? (
-              <div key={i} className="self-end rounded-2xl rounded-br-sm bg-brand-700 px-4 py-2.5 text-white">
+              <div
+                key={i}
+                className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-brand-700 px-4 py-2.5 break-words whitespace-pre-wrap text-white shadow-sm motion-safe:animate-pop"
+              >
                 {m.content}
               </div>
             ) : (
@@ -171,47 +214,54 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
           e.preventDefault();
           ask(input);
         }}
-        className="sticky bottom-0 mt-2 flex gap-2 bg-surface pt-2 pb-1"
+        className="sticky bottom-0 mt-2 bg-gradient-to-t from-surface via-surface to-surface/0 pt-3 pb-2"
       >
-        <label htmlFor="question" className="sr-only">
-          {t.askPlaceholder}
-        </label>
-        <input
-          id="question"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          maxLength={1000}
-          placeholder={t.askPlaceholder}
-          autoComplete="off"
-          className="min-w-0 flex-1 rounded-xl border border-line bg-white px-4 py-3 shadow-sm"
-        />
-        {busy ? (
-          <button
-            type="button"
-            onClick={() => abort.current?.abort()}
-            className="rounded-xl border border-line bg-white px-4 font-medium text-ink"
-          >
-            {t.stop}
-          </button>
-        ) : (
-          <button
-            type="submit"
-            disabled={!input.trim()}
-            className="rounded-xl bg-brand-700 px-5 font-medium text-white hover:bg-brand-800 disabled:opacity-50"
-          >
-            {t.send}
-          </button>
-        )}
+        <div className="flex items-end gap-2 rounded-2xl border border-line bg-white p-2 shadow-md focus-within:border-brand-500">
+          <label htmlFor="question" className="sr-only">
+            {t.askPlaceholder}
+          </label>
+          <textarea
+            id="question"
+            ref={box}
+            rows={1}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter sends; Shift+Enter is a new line. Not while an input method (used for
+              // Sinhala and Tamil) is still composing a letter.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                ask(input);
+              }
+            }}
+            maxLength={1000}
+            placeholder={t.askPlaceholder}
+            autoComplete="off"
+            aria-describedby="question-hint"
+            className="max-h-[200px] min-w-0 flex-1 resize-none bg-transparent px-3 py-2 leading-6 focus:outline-none"
+          />
+          {busy ? (
+            <button type="button" onClick={() => abort.current?.abort()} className={button("secondary")}>
+              <Square aria-hidden className="h-4 w-4 fill-current" />
+              {t.stop}
+            </button>
+          ) : (
+            <button type="submit" disabled={!input.trim()} className={button("primary")}>
+              {t.send}
+              <SendHorizontal aria-hidden className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+        <div className="flex items-center justify-between gap-4 px-1 pt-2 text-xs text-ink-muted">
+          <p id="question-hint">{t.inputHint}</p>
+          {!empty && !busy && (
+            <button type="button" onClick={() => setMessages([])} className={button("ghost", "sm", "shrink-0")}>
+              <MessageSquarePlus aria-hidden className="h-4 w-4" />
+              {t.newChat}
+            </button>
+          )}
+        </div>
       </form>
-
-      <div className="flex items-center justify-between gap-4 pt-2 text-xs text-ink-muted">
-        <p>{t.disclaimer}</p>
-        {!empty && !busy && (
-          <button type="button" onClick={() => setMessages([])} className="shrink-0 underline">
-            {t.newChat}
-          </button>
-        )}
-      </div>
     </div>
   );
 }
@@ -219,7 +269,9 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
 function AssistantMessage({ message: m }: { message: Extract<Message, { role: "assistant" }> }) {
   const { t } = useLanguage();
   return (
-    <article className="max-w-[90%] self-start rounded-2xl rounded-bl-sm border border-line bg-white px-4 py-3 shadow-sm">
+    <div className="flex max-w-[92%] items-start gap-2 self-start motion-safe:animate-pop">
+    <Mascot size={32} mood={m.streaming ? "think" : "still"} className="mt-1 shrink-0" />
+    <article className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-line bg-white px-4 py-3 shadow-sm">
       {m.content ? (
         <div className="prose-answer">
           <ReactMarkdown>{hideRefs(m.content)}</ReactMarkdown>
@@ -227,9 +279,15 @@ function AssistantMessage({ message: m }: { message: Extract<Message, { role: "a
       ) : (
         m.streaming && (
             // The dot pulses, not the text: fading text would drop below the contrast minimum.
-            <p className="text-ink-muted">
-              <span aria-hidden className="mr-2 inline-block text-brand-500 motion-safe:animate-pulse">
-                ●
+            <p className="flex items-center gap-2 text-ink-muted">
+              <span aria-hidden className="flex gap-1">
+                {[0, 150, 300].map((delay) => (
+                  <span
+                    key={delay}
+                    className="h-2 w-2 rounded-full bg-brand-500 motion-safe:animate-bounce"
+                    style={{ animationDelay: `${delay}ms` }}
+                  />
+                ))}
               </span>
               {t.thinking}
             </p>
@@ -239,7 +297,7 @@ function AssistantMessage({ message: m }: { message: Extract<Message, { role: "a
       {m.error && <p className="mt-2 text-sm text-danger">{m.error}</p>}
 
       {m.fallback && m.contact && (
-        <div className="mt-3 rounded-lg bg-accent-100 p-3 text-sm">
+        <div className="mt-3 rounded-xl border border-accent-400/40 bg-accent-100 p-3 text-sm">
           <p className="font-medium text-accent-700">{t.notSure}</p>
           <p className="mt-1 font-medium">{m.contact.name}</p>
           <p>{m.contact.address}</p>
@@ -268,6 +326,7 @@ function AssistantMessage({ message: m }: { message: Extract<Message, { role: "a
         </div>
       )}
     </article>
+    </div>
   );
 }
 
@@ -287,14 +346,17 @@ function StartJourney({ journey }: { journey: PlanRequest }) {
   }
 
   return (
-    <div className="mt-3 rounded-lg border border-brand-200 bg-brand-50 p-3 text-sm">
+    <div className="mt-3 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm">
       {state === "saved" ? (
-        <p className="text-ok">
-          ✓ {t.journeyStarted} ·{" "}
-          <Link href="/journeys" className="font-medium underline">
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="flex items-center gap-1.5 font-medium text-ok">
+            <CircleCheck aria-hidden className="h-4 w-4" />
+            {t.journeyStarted}
+          </p>
+          <Link href="/journeys" className={button("secondary", "sm")}>
             {t.openJourney}
           </Link>
-        </p>
+        </div>
       ) : (
         <>
           <p className="mb-2">{t.chatJourney}</p>
@@ -302,8 +364,9 @@ function StartJourney({ journey }: { journey: PlanRequest }) {
             type="button"
             onClick={start}
             disabled={state === "busy"}
-            className="rounded-lg bg-brand-700 px-3 py-1.5 font-medium text-white hover:bg-brand-800 disabled:opacity-50"
+            className={button("primary", "sm")}
           >
+            {state === "busy" && <Spinner />}
             {t.startJourney}
           </button>
           {state === "error" && <p className="mt-2 text-danger">{t.errorGeneric}</p>}

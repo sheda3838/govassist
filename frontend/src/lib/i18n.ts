@@ -118,7 +118,7 @@ const en = {
   startJourney: "Start this journey",
   journeyStarted: "Journey saved",
   journeyLabel: "Journey",
-  lockedTitle: "🔒 Locked",
+  lockedTitle: "Locked",
   lockedHelp: (names: string) =>
     `This step unlocks when you have received: ${names}. You can already see what you'll need.`,
   waitingFor: (names: string) => `Waiting for: ${names}`,
@@ -128,6 +128,25 @@ const en = {
 
   errorGeneric: "Something went wrong. Please try again.",
   retry: "Try again",
+  close: "Close",
+  confirmRemoveHelp: "Its ticks and reminders will be deleted. This can't be undone.",
+  confirmReceivedTitle: "Mark as received?",
+  removed: "Journey removed.",
+  reminderAdded: "Reminder added.",
+  emailSaved: "Email saved.",
+  askAboutAll: "Ask about any service",
+  askShort: "Ask",
+  viewDetails: "Details",
+  inputHint: "Enter to send · Shift + Enter for a new line",
+  removeNamed: (name: string) => `Remove ${name}`,
+  loadingSteps: ["Checking official sources…", "Reading the latest requirements…", "Almost there…"],
+  serviceSuggestions: {
+    "passport": ["How do I renew my passport?", "What does my child need for a first passport?", "I lost my passport. What should I do?"],
+    "nic": ["How do I get my first NIC?", "I lost my NIC. What should I do?", "How do I change details on my NIC?"],
+    "birth-certificate": ["How do I get a copy of my birth certificate?", "How much does a birth certificate copy cost?", "Can I get my birth certificate translated?"],
+    "driving-licence": ["How do I get a driving licence?", "What is the minimum age for a driving licence?", "What do I need for a learner's permit?"],
+    "police-clearance": ["How do I apply for a police clearance certificate?", "Can I apply for police clearance online?", "Can a relative apply for my police clearance?"],
+  } as Record<string, string[]>,
   notFound: "We couldn't find that.",
 };
 
@@ -241,7 +260,7 @@ const si: Dictionary = {
   startJourney: "මෙම ගමන ආරම්භ කරන්න",
   journeyStarted: "ගමන සුරැකිණි",
   journeyLabel: "ගමන",
-  lockedTitle: "🔒 අගුළු දමා ඇත",
+  lockedTitle: "අගුළු දමා ඇත",
   lockedHelp: (names: string) =>
     `ඔබට මේවා ලැබුණු පසු මෙම පියවර විවෘත වේ: ${names}. ඔබට අවශ්‍ය දේ දැන්ම බලාගත හැක.`,
   waitingFor: (names: string) => `බලාපොරොත්තුවෙන්: ${names}`,
@@ -251,6 +270,25 @@ const si: Dictionary = {
 
   errorGeneric: "යමක් වැරදුණා. කරුණාකර නැවත උත්සාහ කරන්න.",
   retry: "නැවත උත්සාහ කරන්න",
+  close: "වසන්න",
+  confirmRemoveHelp: "එහි ලකුණු කළ අයිතම සහ සිහිකැඳවීම් මැකී යයි. මෙය අහෝසි කළ නොහැක.",
+  confirmReceivedTitle: "ලැබුණු බව සලකුණු කරන්නද?",
+  removed: "ගමන ඉවත් කළා.",
+  reminderAdded: "සිහිකැඳවීම එක් කළා.",
+  emailSaved: "ඊමේල් සුරැකුණා.",
+  askAboutAll: "ඕනෑම සේවාවක් ගැන අසන්න",
+  askShort: "අසන්න",
+  viewDetails: "විස්තර",
+  inputHint: "යැවීමට Enter · නව පේළියකට Shift + Enter",
+  removeNamed: (name: string) => `${name} ඉවත් කරන්න`,
+  loadingSteps: ["නිල මූලාශ්‍ර පරීක්ෂා කරමින්…", "නවතම අවශ්‍යතා කියවමින්…", "තව මොහොතයි…"],
+  serviceSuggestions: {
+    "passport": ["මගේ ගමන් බලපත්‍රය අලුත් කරන්නේ කෙසේද?", "මගේ දරුවාගේ පළමු ගමන් බලපත්‍රයට අවශ්‍ය මොනවාද?", "මගේ ගමන් බලපත්‍රය නැති වුණා. මම කුමක් කළ යුතුද?"],
+    "nic": ["මගේ පළමු ජාතික හැඳුනුම්පත ලබා ගන්නේ කෙසේද?", "මගේ ජාතික හැඳුනුම්පත නැති වුණා. මම කුමක් කළ යුතුද?", "මගේ හැඳුනුම්පතේ විස්තර වෙනස් කරන්නේ කෙසේද?"],
+    "birth-certificate": ["මගේ උප්පැන්න සහතිකයේ පිටපතක් ලබා ගන්නේ කෙසේද?", "උප්පැන්න සහතික පිටපතක් සඳහා කොපමණ වැය වේද?", "මගේ උප්පැන්න සහතිකය පරිවර්තනය කර ගත හැකිද?"],
+    "driving-licence": ["රියදුරු බලපත්‍රයක් ලබා ගන්නේ කෙසේද?", "රියදුරු බලපත්‍රයක් සඳහා අවම වයස කීයද?", "ඉගෙනුම් බලපත්‍රයක් සඳහා මට අවශ්‍ය මොනවාද?"],
+    "police-clearance": ["පොලිස් නිෂ්කාශන සහතිකයක් සඳහා අයදුම් කරන්නේ කෙසේද?", "පොලිස් නිෂ්කාශන සහතිකයට මාර්ගගතව අයදුම් කළ හැකිද?", "මා වෙනුවෙන් ඥාතියෙකුට අයදුම් කළ හැකිද?"],
+  },
   notFound: "අපට එය සොයාගත නොහැකි විය.",
 };
 
@@ -363,7 +401,7 @@ const ta: Dictionary = {
   startJourney: "இந்தப் பயணத்தைத் தொடங்கு",
   journeyStarted: "பயணம் சேமிக்கப்பட்டது",
   journeyLabel: "பயணம்",
-  lockedTitle: "🔒 பூட்டப்பட்டது",
+  lockedTitle: "பூட்டப்பட்டது",
   lockedHelp: (names: string) =>
     `இவை கிடைத்ததும் இந்தப் படி திறக்கும்: ${names}. உங்களுக்குத் தேவையானவற்றை இப்போதே பார்க்கலாம்.`,
   waitingFor: (names: string) => `காத்திருக்கிறது: ${names}`,
@@ -374,6 +412,25 @@ const ta: Dictionary = {
 
   errorGeneric: "ஏதோ தவறு நடந்துவிட்டது. மீண்டும் முயற்சிக்கவும்.",
   retry: "மீண்டும் முயற்சி",
+  close: "மூடு",
+  confirmRemoveHelp: "அதன் குறிகளும் நினைவூட்டல்களும் நீக்கப்படும். இதைத் திரும்பப் பெற முடியாது.",
+  confirmReceivedTitle: "பெற்றதாகக் குறிக்கவா?",
+  removed: "பயணம் நீக்கப்பட்டது.",
+  reminderAdded: "நினைவூட்டல் சேர்க்கப்பட்டது.",
+  emailSaved: "மின்னஞ்சல் சேமிக்கப்பட்டது.",
+  askAboutAll: "எந்தச் சேவையைப் பற்றியும் கேளுங்கள்",
+  askShort: "கேளுங்கள்",
+  viewDetails: "விவரங்கள்",
+  inputHint: "அனுப்ப Enter · புதிய வரிக்கு Shift + Enter",
+  removeNamed: (name: string) => `${name} நீக்கு`,
+  loadingSteps: ["அதிகாரப்பூர்வ ஆதாரங்களைச் சரிபார்க்கிறது…", "சமீபத்திய தேவைகளைப் படிக்கிறது…", "இன்னும் சிறிது நேரம்…"],
+  serviceSuggestions: {
+    "passport": ["எனது கடவுச்சீட்டை எப்படிப் புதுப்பிப்பது?", "எனது பிள்ளையின் முதல் கடவுச்சீட்டுக்கு என்ன தேவை?", "எனது கடவுச்சீட்டு தொலைந்துவிட்டது. நான் என்ன செய்ய வேண்டும்?"],
+    "nic": ["எனது முதல் தேசிய அடையாள அட்டையை எப்படிப் பெறுவது?", "எனது தேசிய அடையாள அட்டை தொலைந்துவிட்டது. நான் என்ன செய்ய வேண்டும்?", "எனது அடையாள அட்டையில் உள்ள விவரங்களை எப்படி மாற்றுவது?"],
+    "birth-certificate": ["எனது பிறப்புச் சான்றிதழின் பிரதியை எப்படிப் பெறுவது?", "பிறப்புச் சான்றிதழ் பிரதிக்கு எவ்வளவு செலவாகும்?", "எனது பிறப்புச் சான்றிதழை மொழிபெயர்க்க முடியுமா?"],
+    "driving-licence": ["ஓட்டுநர் உரிமத்தை எப்படிப் பெறுவது?", "ஓட்டுநர் உரிமத்துக்கான குறைந்தபட்ச வயது என்ன?", "பழகுநர் அனுமதிப்பத்திரத்துக்கு என்ன தேவை?"],
+    "police-clearance": ["பொலிஸ் அனுமதிச் சான்றிதழுக்கு எப்படி விண்ணப்பிப்பது?", "பொலிஸ் அனுமதிச் சான்றிதழுக்கு இணையத்தில் விண்ணப்பிக்க முடியுமா?", "எனக்காக ஒரு உறவினர் விண்ணப்பிக்க முடியுமா?"],
+  },
   notFound: "அதைக் கண்டுபிடிக்க முடியவில்லை.",
 };
 
