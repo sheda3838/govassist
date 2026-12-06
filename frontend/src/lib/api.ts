@@ -68,18 +68,38 @@ const json = (body: unknown) => JSON.stringify(body);
 
 // ---------- catalogue ----------
 
+// The catalogue changes rarely, so each answer is kept for a while: going back to a page, or
+// switching category, shows it at once instead of waiting for the database again.
+const CATALOGUE_TTL_MS = 10 * 60 * 1000;
+const catalogue = new Map<string, { at: number; value: Promise<unknown> }>();
+
+function cached<T>(path: string): Promise<T> {
+  const hit = catalogue.get(path);
+  if (hit && Date.now() - hit.at < CATALOGUE_TTL_MS) return hit.value as Promise<T>;
+  const value = request<T>(path);
+  catalogue.set(path, { at: Date.now(), value });
+  value.catch(() => catalogue.delete(path)); // don't keep failures: the next try asks again
+  return value;
+}
+
 export const getCategories = async (lang: Lang) =>
-  (await request<{ items: Category[] }>(`/api/categories?lang=${lang}`)).items;
+  (await cached<{ items: Category[] }>(`/api/categories?lang=${lang}`)).items;
 
 export function searchServices(lang: Lang, q = "", category = "") {
   const params = new URLSearchParams({ lang, limit: "50" });
   if (q) params.set("q", q);
   if (category) params.set("category", category);
-  return request<ServiceList>(`/api/services?${params}`);
+  return cached<ServiceList>(`/api/services?${params}`);
 }
 
 export const getService = (slug: string, lang: Lang) =>
-  request<Service>(`/api/services/${encodeURIComponent(slug)}?lang=${lang}`);
+  cached<Service>(`/api/services/${encodeURIComponent(slug)}?lang=${lang}`);
+
+/** Starts loading the catalogue in the background, so the Services page opens instantly. */
+export function prefetchCatalogue(lang: Lang) {
+  getCategories(lang).catch(() => {});
+  searchServices(lang).catch(() => {});
+}
 
 export const buildChecklist = (slug: string, answers: Answers, lang: Lang) =>
   request<Checklist>(`/api/services/${encodeURIComponent(slug)}/checklist?lang=${lang}`, {

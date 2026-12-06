@@ -2,15 +2,19 @@
 
 // One saved journey: tick off documents and steps, set the status, and add reminders
 // (GA-017, GA-045, GA-046). Reminders are emailed by the n8n workflow (GA-047).
+import { AlarmClock, ArrowLeft, CircleCheck, Lock, Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, use, useState } from "react";
 
 import { ChecklistView } from "@/components/ChecklistView";
+import { useDialog } from "@/components/Dialog";
 import { useLanguage } from "@/components/LanguageProvider";
 import { PageTitle } from "@/components/PageTitle";
 import { QuestionField } from "@/components/QuestionField";
-import { ErrorBox, Loading } from "@/components/Status";
+import { ServiceIcon } from "@/components/ServiceIcon";
+import { ErrorBox, Loading, Spinner } from "@/components/Status";
+import { button } from "@/components/ui";
 import { useApi } from "@/components/useApi";
 import {
   ApiError,
@@ -54,14 +58,18 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const journey = useApi(() => loadJourney(id, lang), [id, lang]);
   const [error, setError] = useState("");
+  const { confirm, toast } = useDialog();
 
   if (journey.error) return <ErrorBox error={journey.error} onRetry={journey.reload} />;
   if (!journey.data) return <Loading />;
   const { app, service, checklist, names } = journey.data;
   const locked = app.locked ?? false;
   const waiting = (app.waiting_for ?? []).map((s) => names.get(s) ?? s).join(", ");
-  // Journey steps (GA-048) are saved before they're personalised: ask what's still open.
-  const open = locked ? [] : service.questions.filter((q) => !(q.id in app.answers));
+  // Journey steps (GA-048) are saved before they're personalised: ask what's still open. Only
+  // questions that still change the checklist: "(Under 16) parents' passports?" is not asked
+  // once the age is "16 or over".
+  const openIds = checklist.open_questions ?? [];
+  const open = locked ? [] : service.questions.filter((q) => openIds.includes(q.id));
 
   const setApp = (next: Application) => journey.setData({ ...journey.data!, app: next });
 
@@ -85,20 +93,27 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
     }
   }
 
-  function received() {
-    if (confirm(t.confirmReceived)) save({ status: "completed" });
+  async function received() {
+    const ok = await confirm({
+      title: t.confirmReceivedTitle,
+      message: t.confirmReceived,
+      action: t.received,
+    });
+    if (ok) save({ status: "completed" });
   }
 
   /** Shows the change at once, then saves it; puts it back if saving fails. */
-  async function save(update: ApplicationUpdate) {
+  async function save(update: ApplicationUpdate): Promise<boolean> {
     const before = app;
     setApp({ ...app, ...update } as Application);
     setError("");
     try {
       setApp(await updateApplication(app.id, update));
+      return true;
     } catch (e) {
       setApp(before);
       setError(e instanceof ApiError ? e.message : t.errorGeneric);
+      return false;
     }
   }
 
@@ -112,9 +127,16 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
   };
 
   async function remove() {
-    if (!confirm(t.confirmRemove)) return;
+    const ok = await confirm({
+      title: t.confirmRemove,
+      message: `${service.name}. ${t.confirmRemoveHelp}`,
+      action: t.remove,
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deleteApplication(app.id);
+      toast(t.removed);
       router.push("/journeys");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t.errorGeneric);
@@ -125,11 +147,15 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
     <div className="flex flex-col gap-6">
       <PageTitle>{service.name}</PageTitle>
       <div>
-        <Link href="/journeys" className="text-sm text-ink-muted underline">
+        <Link href="/journeys" className={button("ghost", "sm", "-ml-3")}>
+          <ArrowLeft aria-hidden className="h-4 w-4" />
           {t.back}
         </Link>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold text-brand-800">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-5 shadow-sm">
+          <h1 className="flex items-center gap-3 text-2xl font-bold text-brand-900">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+              <ServiceIcon slug={service.slug} className="h-6 w-6" />
+            </span>
             <Link href={`/services/${service.slug}`} className="hover:underline">
               {service.name}
             </Link>
@@ -140,7 +166,7 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
               value={app.status}
               disabled={locked}
               onChange={(e) => save({ status: e.target.value as ApplicationStatus })}
-              className="rounded-lg border border-line bg-white px-2 py-1.5 disabled:opacity-50"
+              className="rounded-xl border border-line bg-white px-3 py-2 disabled:opacity-50"
             >
               {STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -159,15 +185,18 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       {locked && (
-        <div className="rounded-xl border border-line bg-surface p-4">
-          <h2 className="font-semibold text-brand-800">{t.lockedTitle}</h2>
+        <div className="rounded-2xl border border-dashed border-brand-200 bg-surface p-4">
+          <h2 className="flex items-center gap-2 font-semibold text-brand-900">
+            <Lock aria-hidden className="h-4 w-4" />
+            {t.lockedTitle}
+          </h2>
           <p className="text-sm">{t.lockedHelp(waiting)}</p>
         </div>
       )}
 
       {open.length > 0 && (
-        <section className="rounded-xl border-2 border-brand-200 bg-brand-50 p-4">
-          <h2 className="font-semibold text-brand-800">{t.personalise}</h2>
+        <section className="rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-5 shadow-sm">
+          <h2 className="font-semibold text-brand-900">{t.personalise}</h2>
           <p className="mb-3 text-sm text-ink-muted">{t.personaliseHelp}</p>
           <div className="flex flex-col gap-3">
             {open.map((q) => (
@@ -178,7 +207,7 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       {/* Locked: show what will be needed, but nothing can be ticked yet. */}
-      <h2 className="-mb-3 font-semibold text-brand-800">{t.yourChecklist}</h2>
+      <h2 className="-mb-3 text-lg font-semibold text-brand-900">{t.yourChecklist}</h2>
       <ChecklistView
         checklist={checklist}
         ticks={
@@ -192,20 +221,25 @@ function JourneyView({ params }: { params: Promise<{ id: string }> }) {
         <button
           type="button"
           onClick={received}
-          className="self-start rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800"
+          className={button("primary", "md", "self-start")}
         >
-          ✓ {t.received}
+          <CircleCheck aria-hidden className="h-4 w-4" />
+          {t.received}
         </button>
       )}
 
       <Reminders
         app={app}
         onChange={setApp}
-        onSaveEmail={(email) => save({ notify_email: email })}
+        onSaveEmail={async (email) => {
+          if (await save({ notify_email: email })) toast(t.emailSaved);
+        }}
+        onAdded={() => toast(t.reminderAdded)}
         onToggleReminders={toggleReminders}
       />
 
-      <button type="button" onClick={remove} className="self-start text-sm text-danger underline">
+      <button type="button" onClick={remove} className={button("danger", "md", "self-start")}>
+        <Trash2 aria-hidden className="h-4 w-4" />
         {t.remove}
       </button>
     </div>
@@ -217,8 +251,10 @@ function Reminders({
   onChange,
   onSaveEmail,
   onToggleReminders,
+  onAdded,
 }: {
   app: Application;
+  onAdded: () => void;
   onChange: (app: Application) => void;
   onSaveEmail: (email: string | null) => void;
   onToggleReminders: (on: boolean) => void;
@@ -228,6 +264,7 @@ function Reminders({
   const [when, setWhen] = useState("");
   const [email, setEmail] = useState(app.notify_email ?? "");
   const [error, setError] = useState("");
+  const [adding, setAdding] = useState(false);
   const shown = app.reminders.filter((r) => r.status !== "cancelled");
   const dateFormat = new Intl.DateTimeFormat(lang === "en" ? "en-LK" : `${lang}-LK`, {
     dateStyle: "medium",
@@ -237,6 +274,7 @@ function Reminders({
   async function add(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setAdding(true);
     try {
       const reminder = await addReminder(app.id, {
         kind: "custom",
@@ -249,8 +287,11 @@ function Reminders({
       onChange({ ...app, reminders: [...app.reminders, reminder] });
       setTitle("");
       setWhen("");
+      onAdded();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t.errorGeneric);
+    } finally {
+      setAdding(false);
     }
   }
 
@@ -264,17 +305,23 @@ function Reminders({
   }
 
   return (
-    <section className="rounded-xl border border-line bg-white p-4 shadow-sm">
-      <h2 className="mb-3 font-semibold text-brand-800">{t.reminders}</h2>
+    <section className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+      <h2 className="mb-3 flex items-center gap-2 font-semibold text-brand-900">
+        <AlarmClock aria-hidden className="h-5 w-5 text-brand-600" />
+        {t.reminders}
+      </h2>
 
       {shown.length === 0 ? (
         <p className="text-sm text-ink-muted">{t.noReminders}</p>
       ) : (
         <ul className="mb-3 flex flex-col gap-2">
           {shown.map((r) => (
-            <li key={r.id} className="flex items-center justify-between gap-3 rounded-lg bg-surface p-2 text-sm">
-              <span>
-                ⏰ <span className="font-medium">{r.title}</span> · {dateFormat.format(new Date(r.due_at))}
+            <li key={r.id} className="flex items-center justify-between gap-3 rounded-xl bg-surface px-3 py-2 text-sm">
+              <span className="flex items-center gap-2">
+                <AlarmClock aria-hidden className="h-4 w-4 shrink-0 text-brand-600" />
+                <span>
+                  <span className="font-medium">{r.title}</span> · {dateFormat.format(new Date(r.due_at))}
+                </span>
               </span>
               {r.status === "sent" ? (
                 <span className="text-xs text-ok">{t.reminderSent}</span>
@@ -283,7 +330,8 @@ function Reminders({
               ) : r.status === "failed" ? (
                 <span className="text-xs text-danger">{t.reminderFailed}</span>
               ) : (
-                <button type="button" onClick={() => cancel(r.id)} className="text-xs underline">
+                <button type="button" onClick={() => cancel(r.id)} className={button("ghost", "sm", "shrink-0")}>
+                  <X aria-hidden className="h-4 w-4" />
                   {t.cancel}
                 </button>
               )}
@@ -301,7 +349,7 @@ function Reminders({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t.reminderTitlePlaceholder}
-            className="rounded-lg border border-line px-3 py-2"
+            className="rounded-xl border border-line px-3 py-2"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -311,10 +359,11 @@ function Reminders({
             type="datetime-local"
             value={when}
             onChange={(e) => setWhen(e.target.value)}
-            className="rounded-lg border border-line px-3 py-2"
+            className="rounded-xl border border-line px-3 py-2"
           />
         </label>
-        <button type="submit" className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white">
+        <button type="submit" disabled={adding} className={button("primary")}>
+          {adding ? <Spinner /> : <Plus aria-hidden className="h-4 w-4" />}
           {t.addReminder}
         </button>
       </form>
@@ -334,9 +383,9 @@ function Reminders({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
-            className="min-w-0 flex-1 rounded-lg border border-line px-3 py-2"
+            className="min-w-0 flex-1 rounded-xl border border-line px-3 py-2"
           />
-          <button type="submit" className="shrink-0 rounded-lg border border-brand-700 px-3 py-2 font-medium text-brand-700">
+          <button type="submit" className={button("secondary", "md", "shrink-0")}>
             {t.saveEmail}
           </button>
         </div>
@@ -349,7 +398,7 @@ function Reminders({
             type="checkbox"
             checked={app.reminders_enabled ?? true}
             onChange={(e) => onToggleReminders(e.target.checked)}
-            className="mt-1"
+            className="mt-1 h-4 w-4 accent-brand-700"
           />
           <span>
             {t.remindersEnabled}

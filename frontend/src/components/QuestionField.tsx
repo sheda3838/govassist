@@ -1,6 +1,8 @@
 "use client";
 
 // One personalising question (yes/no or a choice), shown as buttons.
+import { Check } from "lucide-react";
+
 import { useLanguage } from "@/components/LanguageProvider";
 import type { Question } from "@/lib/types";
 
@@ -32,8 +34,10 @@ export function QuestionField({
         {options.map((o) => (
           <label
             key={String(o.value)}
-            className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm has-focus-visible:outline-3 has-focus-visible:outline-accent-500 ${
-              value === o.value ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-white"
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-500 ${
+              value === o.value
+                ? "border-brand-700 bg-brand-700 font-medium text-white shadow-sm"
+                : "border-line bg-white hover:border-brand-500 hover:bg-brand-50"
             }`}
           >
             <input
@@ -43,6 +47,7 @@ export function QuestionField({
               onChange={() => onChange(q.id, o.value)}
               className="sr-only"
             />
+            {value === o.value && <Check aria-hidden className="h-4 w-4" />}
             {o.label}
           </label>
         ))}

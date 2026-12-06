@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Noto_Sans, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
 
-import { Header } from "@/components/Header";
+import { DialogProvider } from "@/components/Dialog";
+import { Footer, Header } from "@/components/Header";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import "./globals.css";
 
@@ -23,8 +24,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col font-sans">
         <LanguageProvider>
-          <Header />
-          <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-6 focus:outline-none">{children}</main>
+          <DialogProvider>
+            <Header />
+            <main
+              id="main"
+              tabIndex={-1}
+              className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 focus:outline-none"
+            >
+              {children}
+            </main>
+            <Footer />
+          </DialogProvider>
         </LanguageProvider>
       </body>
     </html>
