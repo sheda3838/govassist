@@ -1,4 +1,4 @@
-# GovAssist
+﻿# GovAssist
 
 **A guide to Sri Lankan government services, in English, Sinhala and Tamil.** Ask in your own words and GovAssist tells you which documents to bring, what it costs and the steps in order. Every answer is built from official data and links to the official source.
 
@@ -39,7 +39,7 @@ Services covered: **passport, National Identity Card, birth certificate copies, 
 
 ## Architecture
 
-![Architecture: website, FastAPI, ADK agent with Gemini, MongoDB Atlas, n8n](docs/images/architecture.png)
+![Architecture: web app, FastAPI with checklist engine and journey planner, Google ADK agent with 7 tools and 5 specialists on Gemini, RAG with Gemini embeddings and Atlas Vector Search, MongoDB Atlas, n8n reminders](docs/images/architecture.png)
 
 - **Frontend:** Next.js 16, React 19, Tailwind 4. Types are generated from the API contract.
 - **Backend:** FastAPI (Python 3.12). The contract is [docs/openapi.yaml](docs/openapi.yaml). The assistant streams over SSE.
