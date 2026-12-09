@@ -398,7 +398,7 @@ function Reminders({
             type="checkbox"
             checked={app.reminders_enabled ?? true}
             onChange={(e) => onToggleReminders(e.target.checked)}
-            className="mt-1 h-4 w-4 accent-brand-700"
+            className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer accent-brand-700"
           />
           <span>
             {t.remindersEnabled}
