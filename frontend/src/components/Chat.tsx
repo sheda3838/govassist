@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { ChatChecklist } from "@/components/ChatChecklist";
+import { useDialog } from "@/components/Dialog";
 import { ExternalLink } from "@/components/ExternalLink";
 import { useLanguage } from "@/components/LanguageProvider";
 import { Mascot } from "@/components/Mascot";
@@ -24,6 +25,8 @@ import { Spinner } from "@/components/Status";
 import { button } from "@/components/ui";
 import { useApi } from "@/components/useApi";
 import { ApiError, askAssistant, createJourney, getService } from "@/lib/api";
+import { DICTIONARIES } from "@/lib/i18n";
+import { scriptLang } from "@/lib/lang";
 import { hideRefs } from "@/lib/refs";
 import type { ChatTurn, ChecklistOffer, Citation, Office, PlanRequest } from "@/lib/types";
 
@@ -44,7 +47,8 @@ type Message =
 const MAX_HISTORY = 10; // the API accepts up to 10 earlier turns
 
 export function Chat({ serviceSlug }: { serviceSlug?: string }) {
-  const { lang, t } = useLanguage();
+  const { lang, t, setLang } = useLanguage();
+  const { toast } = useDialog();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -90,6 +94,14 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
       .map((m) => ({ role: m.role, content: m.content }))
       .slice(-MAX_HISTORY);
 
+    // Answer in the language the question is written in. A question in Sinhala or Tamil script
+    // switches the site too, so the answer, its question buttons and the page all match.
+    const answerLang = scriptLang(question) ?? lang;
+    if (answerLang !== lang) {
+      setLang(answerLang);
+      toast(DICTIONARIES[answerLang].languageSwitched);
+    }
+
     setInput("");
     setBusy(true);
     setMessages((all) => [
@@ -103,7 +115,7 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
     let text = "";
     try {
       const answer = await askAssistant(
-        { question, lang, history, ...(serviceSlug ? { service_slug: serviceSlug } : {}) },
+        { question, lang: answerLang, history, ...(serviceSlug ? { service_slug: serviceSlug } : {}) },
         {
           onToken: (token) => {
             text += token;
@@ -216,7 +228,7 @@ export function Chat({ serviceSlug }: { serviceSlug?: string }) {
         }}
         className="sticky bottom-0 mt-2 bg-gradient-to-t from-surface via-surface to-surface/0 pt-3 pb-2"
       >
-        <div className="flex items-end gap-2 rounded-2xl border border-line bg-white p-2 shadow-md focus-within:border-brand-500">
+        <div className="flex items-end gap-2 rounded-2xl border border-line bg-white p-2 shadow-md transition-shadow focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/20">
           <label htmlFor="question" className="sr-only">
             {t.askPlaceholder}
           </label>

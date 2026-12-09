@@ -144,6 +144,20 @@ async def test_json_answer(api, fake):
     assert fake.questions[0].lang == "ta"
 
 
+@pytest.mark.parametrize(
+    ("question", "chosen", "expected"),
+    [
+        ("මගේ ජාතික හැඳුනුම්පත නැති වුණා", "en", "si"),  # Sinhala typed on the English site
+        ("எனது கடவுச்சீட்டு தொலைந்தது", "si", "ta"),  # Tamil typed on the Sinhala site
+        ("How do I renew my passport?", "si", "si"),  # Latin letters keep the chosen language
+    ],
+)
+async def test_question_script_decides_answer_language(api, fake, question, chosen, expected):
+    r = await api.post(PATH, json={"question": question, "lang": chosen})
+    assert r.status_code == 200 and r.json()["lang"] == expected
+    assert fake.questions[0].lang == expected
+
+
 async def test_sse_stream(api, fake):
     r = await api.post(PATH, json={"question": "Hi"}, headers={"Accept": "text/event-stream"})
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
