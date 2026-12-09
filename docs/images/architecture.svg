@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Segoe UI, Noto Sans, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#12367f"/>
+    </marker>
+    <linearGradient id="stripe" x1="0" x2="1"><stop offset="0" stop-color="#1747a8"/><stop offset=".5" stop-color="#f5b301"/><stop offset="1" stop-color="#9b1b30"/></linearGradient>
+    <filter id="s" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2463" flood-opacity=".12"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#f4f7fd"/>
+  <rect width="1600" height="8" fill="url(#stripe)"/>
+  <text x="60" y="70" font-size="38" font-weight="800" fill="#0b2463">GovAssist architecture</text>
+  <text x="60" y="104" font-size="20" fill="#4e5b73">Every answer comes from official data through Google ADK tools; Gemini never answers from memory.</text>
+
+  <!-- Citizen -->
+  <g filter="url(#s)"><rect x="60" y="160" width="260" height="150" rx="20" fill="#fff" stroke="#dbe3f0" stroke-width="2"/></g>
+  <text x="190" y="215" text-anchor="middle" font-size="24" font-weight="700" fill="#0b2463">Citizen</text>
+  <text x="190" y="248" text-anchor="middle" font-size="17" fill="#4e5b73">Browser, phone or laptop</text>
+  <text x="190" y="274" text-anchor="middle" font-size="17" fill="#4e5b73">English · සිංහල · தமிழ்</text>
+
+  <!-- Frontend -->
+  <g filter="url(#s)"><rect x="420" y="140" width="380" height="190" rx="20" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
+  <text x="610" y="185" text-anchor="middle" font-size="24" font-weight="700" fill="#0b2463">Website (Next.js 16)</text>
+  <text x="610" y="218" text-anchor="middle" font-size="17" fill="#4e5b73">Chat with streamed answers + sources</text>
+  <text x="610" y="244" text-anchor="middle" font-size="17" fill="#4e5b73">Service pages, question buttons,</text>
+  <text x="610" y="270" text-anchor="middle" font-size="17" fill="#4e5b73">personal checklist, My journeys</text>
+  <text x="610" y="304" text-anchor="middle" font-size="15" fill="#1747a8">anonymous session token, no login</text>
+
+  <!-- Backend -->
+  <g filter="url(#s)"><rect x="420" y="400" width="380" height="250" rx="20" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
+  <text x="610" y="445" text-anchor="middle" font-size="24" font-weight="700" fill="#0b2463">API (FastAPI, Python)</text>
+  <text x="610" y="480" text-anchor="middle" font-size="17" fill="#4e5b73">Catalogue + search</text>
+  <text x="610" y="506" text-anchor="middle" font-size="17" fill="#4e5b73">Checklist engine (rules in the data)</text>
+  <text x="610" y="532" text-anchor="middle" font-size="17" fill="#4e5b73">Journey planner (service order)</text>
+  <text x="610" y="558" text-anchor="middle" font-size="17" fill="#4e5b73">Journeys, ticks, reminders</text>
+  <text x="610" y="584" text-anchor="middle" font-size="17" fill="#4e5b73">Assistant endpoint (SSE stream)</text>
+  <text x="610" y="622" text-anchor="middle" font-size="15" fill="#1747a8">contract: docs/openapi.yaml</text>
+
+  <!-- Google AI box -->
+  <rect x="900" y="140" width="640" height="510" rx="24" fill="#eef4ff" stroke="#1747a8" stroke-width="2.5" stroke-dasharray="10 7"/>
+  <text x="930" y="180" font-size="22" font-weight="800" fill="#1747a8">Google AI</text>
+
+  <g filter="url(#s)"><rect x="930" y="205" width="580" height="160" rx="18" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
+  <text x="1220" y="243" text-anchor="middle" font-size="22" font-weight="700" fill="#0b2463">Orchestrator agent (Google ADK)</text>
+  <text x="1220" y="274" text-anchor="middle" font-size="17" fill="#4e5b73">Finds the service, answers only from tool results,</text>
+  <text x="1220" y="299" text-anchor="middle" font-size="17" fill="#4e5b73">offers the service's own questions, plans journeys</text>
+  <text x="1220" y="336" text-anchor="middle" font-size="15" fill="#1747a8">Tools: search_services · get_service_details · build_personal_checklist ·</text>
+  <text x="1220" y="356" text-anchor="middle" font-size="15" fill="#1747a8">search_official_documents · offer_checklist · plan_journey · report_not_sure</text>
+
+  <g filter="url(#s)"><rect x="930" y="390" width="280" height="120" rx="18" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
+  <text x="1070" y="428" text-anchor="middle" font-size="19" font-weight="700" fill="#0b2463">5 specialist agents</text>
+  <text x="1070" y="456" text-anchor="middle" font-size="16" fill="#4e5b73">one per service, tools locked</text>
+  <text x="1070" y="480" text-anchor="middle" font-size="16" fill="#4e5b73">to that service (multi mode)</text>
+
+  <g filter="url(#s)"><rect x="1230" y="390" width="280" height="120" rx="18" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
+  <text x="1370" y="428" text-anchor="middle" font-size="19" font-weight="700" fill="#0b2463">Gemini API</text>
+  <text x="1370" y="456" text-anchor="middle" font-size="16" fill="#4e5b73">gemini-3.5-flash-lite,</text>
+  <text x="1370" y="480" text-anchor="middle" font-size="16" fill="#4e5b73">2 backup models if busy</text>
+
+  <g filter="url(#s)"><rect x="930" y="530" width="580" height="95" rx="18" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
+  <text x="1220" y="568" text-anchor="middle" font-size="19" font-weight="700" fill="#0b2463">Gemini embeddings (gemini-embedding-2, 768 dims)</text>
+  <text x="1220" y="598" text-anchor="middle" font-size="16" fill="#4e5b73">official passages indexed for special cases (lost passport, born abroad…)</text>
+
+  <!-- Data -->
+  <g filter="url(#s)"><rect x="420" y="730" width="560" height="200" rx="20" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
+  <text x="700" y="775" text-anchor="middle" font-size="24" font-weight="700" fill="#0b2463">MongoDB Atlas</text>
+  <text x="700" y="810" text-anchor="middle" font-size="17" fill="#4e5b73">5 services from official sources, in EN / SI / TA</text>
+  <text x="700" y="836" text-anchor="middle" font-size="17" fill="#4e5b73">(documents, fees, steps, offices, questions, rules)</text>
+  <text x="700" y="862" text-anchor="middle" font-size="17" fill="#4e5b73">Atlas Vector Search over official passages</text>
+  <text x="700" y="888" text-anchor="middle" font-size="17" fill="#4e5b73">Sessions (hashed tokens), journeys, reminders</text>
+
+  <!-- n8n -->
+  <g filter="url(#s)"><rect x="1080" y="730" width="460" height="200" rx="20" fill="#fff" stroke="#dbe3f0" stroke-width="2"/></g>
+  <text x="1310" y="775" text-anchor="middle" font-size="24" font-weight="700" fill="#0b2463">n8n automation</text>
+  <text x="1310" y="810" text-anchor="middle" font-size="17" fill="#4e5b73">Every 5 minutes: claim due reminders</text>
+  <text x="1310" y="836" text-anchor="middle" font-size="17" fill="#4e5b73">(backend checks every rule), send the</text>
+  <text x="1310" y="862" text-anchor="middle" font-size="17" fill="#4e5b73">email, mark sent or failed (3 tries)</text>
+  <text x="1310" y="896" text-anchor="middle" font-size="15" fill="#1747a8">X-Automation-Key · Gmail SMTP</text>
+
+  <g fill="none" stroke="#12367f" stroke-width="3" marker-end="url(#a)">
+    <path d="M320 235H412"/>
+    <path d="M610 330V392"/>
+    <path d="M800 525H860V285H922"/>
+    <path d="M1070 365V384"/>
+    <path d="M1370 365V384"/>
+    <path d="M1500 650V690H905V722"/>
+    <path d="M610 650V722"/>
+    <path d="M1080 830H988"/>
+  </g>
+  <g fill="#4e5b73" font-size="15">
+    <text x="330" y="222">uses</text>
+    <text x="622" y="370">REST + SSE</text>
+    <text x="806" y="552">question</text>
+    <text x="1180" y="680">tools read the official data</text>
+    <text x="622" y="696">reads / writes</text>
+    <text x="992" y="818">claim / sent</text>
+  </g>
+</svg>
