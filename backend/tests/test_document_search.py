@@ -142,3 +142,9 @@ def test_answer_citing_nothing_has_no_passage_sources():
     found: dict = {}
     assert apply_refs("I'm not sure. Please contact the office.", {"S1": {}}, found)
     assert found == {}
+
+
+def test_apply_refs_hides_document_and_step_ids():
+    """9 Dec: a Tamil answer showed [nic], [birth-cert], [studio-ack] to the citizen."""
+    text = apply_refs("NIC [nic], photo [studio-ack, old-passport]. Form [K-35A]. [S1]", {}, {})
+    assert text == "NIC, photo. Form [K-35A]."

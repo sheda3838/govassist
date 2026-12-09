@@ -25,7 +25,7 @@ export function ChecklistView({ checklist, ticks }: { checklist: Checklist; tick
         checked={ticks[kind].includes(id)}
         onChange={() => ticks.onToggle(kind, id)}
         aria-label={label}
-        className="mt-1 h-5 w-5 shrink-0 accent-brand-700"
+        className="mt-0.5 h-7 w-7 shrink-0 cursor-pointer accent-brand-700"
       />
     ) : null;
 
