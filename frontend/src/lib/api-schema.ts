@@ -646,6 +646,8 @@ export interface components {
             subject: string;
             /** @description Plain-text email body */
             text: string;
+            /** @description HTML email body (same content */
+            html: string;
         };
         ClaimedReminderList: {
             items: components["schemas"]["ClaimedReminder"][];
@@ -1569,7 +1571,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Emails ready to send (text already written, in the citizen's language) */
+            /** @description Emails ready to send (text and HTML already written, in the citizen's language) */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1582,7 +1584,8 @@ export interface operations {
                      *           "reminder_id": "7c2d9e4f-1a3b-4c5d-8e6f-9a0b1c2d3e4f",
                      *           "to": "citizen@example.com",
                      *           "subject": "GovAssist reminder: Passport office appointment",
-                     *           "text": "Hello,\nThis is the reminder you asked GovAssist for: ..."
+                     *           "text": "Hello,\nThis is the reminder you asked GovAssist for: ...",
+                     *           "html": "<!DOCTYPE html><html lang=\"en\">...</html>"
                      *         }
                      *       ]
                      *     }

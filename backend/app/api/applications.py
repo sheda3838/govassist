@@ -359,11 +359,9 @@ async def claim_reminders(db: Db) -> ClaimedReminderList:
             claim = {"$set": {"reminders.$.claimed_until": now + timedelta(minutes=CLAIM_MINUTES)}}
             if (await db.applications.update_one(match, claim)).modified_count == 0:
                 continue  # claimed by another run in the meantime
-            subject, text = reminder_email.build(app, reminder, services.get(app["service_slug"]))
+            email = reminder_email.build(app, reminder, services.get(app["service_slug"]))
             items.append(
-                ClaimedReminder(
-                    reminder_id=reminder["id"], to=app["notify_email"], subject=subject, text=text
-                )
+                ClaimedReminder(reminder_id=reminder["id"], to=app["notify_email"], **email)
             )
     return ClaimedReminderList(items=items)
 
