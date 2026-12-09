@@ -533,7 +533,7 @@ paths:
       security: [{ AutomationKey: [] }]
       responses:
         "200":
-          description: Emails ready to send (text already written, in the citizen's language)
+          description: Emails ready to send (text and HTML already written, in the citizen's language)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ClaimedReminderList" }
@@ -545,6 +545,7 @@ paths:
                     text: "Hello,
 
 This is the reminder you asked GovAssist for: ..."
+                    html: "<!DOCTYPE html><html lang=\"en\">...</html>"
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/automation/reminders/{reminder_id}/sent:
@@ -1126,12 +1127,13 @@ components:
 
     ClaimedReminder:
       type: object
-      required: [reminder_id, to, subject, text]
+      required: [reminder_id, to, subject, text, html]
       properties:
         reminder_id: { type: string, format: uuid }
         to: { type: string, format: email }
         subject: { type: string }
         text: { type: string, description: Plain-text email body }
+        html: { type: string, description: HTML email body (same content, with a link back to the journey) }
 
     ClaimedReminderList:
       type: object

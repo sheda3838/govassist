@@ -17,6 +17,8 @@ class Settings(BaseSettings):
 
     app_name: str = "GovAssist API"
     cors_origins: str = "http://localhost:3000"
+    # Where the web app runs: reminder emails link back to the journey here.
+    app_url: str = "http://localhost:3000"
 
     # SecretStr keeps credentials out of logs and tracebacks.
     mongodb_uri: SecretStr = SecretStr("mongodb://localhost:27017")

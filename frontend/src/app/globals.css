@@ -73,10 +73,13 @@ select:disabled {
   cursor: not-allowed;
 }
 
-/* Visible keyboard focus everywhere (accessibility, GA-031). */
-:focus-visible {
-  outline: 3px solid var(--color-accent-500);
-  outline-offset: 2px;
+/* Visible keyboard focus everywhere (accessibility, GA-031). In the base layer, so a component
+   that shows focus its own way (the chat box rings its whole frame) can turn it off. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-accent-500);
+    outline-offset: 2px;
+  }
 }
 
 /* Placeholder shapes while content loads. */

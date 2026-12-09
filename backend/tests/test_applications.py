@@ -192,11 +192,16 @@ async def test_reminder_lifecycle_with_automation(api, automation):
     items = await claim(api, automation)
     assert due["id"] in items and later["id"] not in items
     email = items[due["id"]]
-    assert set(email) == {"reminder_id", "to", "subject", "text"}
+    assert set(email) == {"reminder_id", "to", "subject", "text", "html"}
     assert email["to"] == "citizen@example.com"
     assert email["subject"] == "GovAssist reminder: Passport office appointment"
     assert "Get a photo from an approved studio" in email["text"]  # next pending step
     assert "(Asia/Colombo)" in email["text"]
+    # The HTML version says the same, links back to the journey, and escapes what citizens typed.
+    journey = f"/journeys/{app['id']}"
+    assert journey in email["text"] and journey in email["html"]
+    assert "Get a photo from an approved studio" in email["html"]
+    assert "Passport office appointment" in email["html"]
 
     # Claimed: an overlapping run doesn't get it again.
     assert due["id"] not in await claim(api, automation)
@@ -227,6 +232,16 @@ async def test_reminder_email_in_the_citizens_language_and_time_zone(api, automa
     assert email["subject"].startswith("GovAssist සිහිකැඳවීම")
     assert "2026-12-04 09:00 (Asia/Colombo)" in email["text"]
     assert "SI-NAME passport" in email["text"]  # the fixture's Sinhala service name
+    assert '<html lang="si">' in email["html"] and "SI-NAME passport" in email["html"]
+
+
+async def test_reminder_email_html_escapes_the_title(api, automation):
+    auth = await new_session(api)
+    app = await new_application(api, auth, notify_email="citizen@example.com")
+    reminder = await add_reminder(api, auth, app["id"], title="<b>Visit</b> & pay")
+    email = (await claim(api, automation))[reminder["id"]]
+    assert "&lt;b&gt;Visit&lt;/b&gt; &amp; pay" in email["html"]
+    assert "<b>Visit</b>" not in email["html"]
 
 
 async def test_unknown_time_zone_is_rejected(api):

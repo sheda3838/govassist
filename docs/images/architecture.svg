@@ -1,97 +1,262 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Segoe UI, Noto Sans, Arial, sans-serif">
-  <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M0 0 10 5 0 10z" fill="#12367f"/>
-    </marker>
-    <linearGradient id="stripe" x1="0" x2="1"><stop offset="0" stop-color="#1747a8"/><stop offset=".5" stop-color="#f5b301"/><stop offset="1" stop-color="#9b1b30"/></linearGradient>
-    <filter id="s" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2463" flood-opacity=".12"/></filter>
-  </defs>
-  <rect width="1600" height="1000" fill="#f4f7fd"/>
-  <rect width="1600" height="8" fill="url(#stripe)"/>
-  <text x="60" y="70" font-size="38" font-weight="800" fill="#0b2463">GovAssist architecture</text>
-  <text x="60" y="104" font-size="20" fill="#4e5b73">Every answer comes from official data through Google ADK tools; Gemini never answers from memory.</text>
-
-  <!-- Citizen -->
-  <g filter="url(#s)"><rect x="60" y="160" width="260" height="150" rx="20" fill="#fff" stroke="#dbe3f0" stroke-width="2"/></g>
-  <text x="190" y="215" text-anchor="middle" font-size="24" font-weight="700" fill="#0b2463">Citizen</text>
-  <text x="190" y="248" text-anchor="middle" font-size="17" fill="#4e5b73">Browser, phone or laptop</text>
-  <text x="190" y="274" text-anchor="middle" font-size="17" fill="#4e5b73">English · සිංහල · தமிழ்</text>
-
-  <!-- Frontend -->
-  <g filter="url(#s)"><rect x="420" y="140" width="380" height="190" rx="20" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
-  <text x="610" y="185" text-anchor="middle" font-size="24" font-weight="700" fill="#0b2463">Website (Next.js 16)</text>
-  <text x="610" y="218" text-anchor="middle" font-size="17" fill="#4e5b73">Chat with streamed answers + sources</text>
-  <text x="610" y="244" text-anchor="middle" font-size="17" fill="#4e5b73">Service pages, question buttons,</text>
-  <text x="610" y="270" text-anchor="middle" font-size="17" fill="#4e5b73">personal checklist, My journeys</text>
-  <text x="610" y="304" text-anchor="middle" font-size="15" fill="#1747a8">anonymous session token, no login</text>
-
-  <!-- Backend -->
-  <g filter="url(#s)"><rect x="420" y="400" width="380" height="250" rx="20" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
-  <text x="610" y="445" text-anchor="middle" font-size="24" font-weight="700" fill="#0b2463">API (FastAPI, Python)</text>
-  <text x="610" y="480" text-anchor="middle" font-size="17" fill="#4e5b73">Catalogue + search</text>
-  <text x="610" y="506" text-anchor="middle" font-size="17" fill="#4e5b73">Checklist engine (rules in the data)</text>
-  <text x="610" y="532" text-anchor="middle" font-size="17" fill="#4e5b73">Journey planner (service order)</text>
-  <text x="610" y="558" text-anchor="middle" font-size="17" fill="#4e5b73">Journeys, ticks, reminders</text>
-  <text x="610" y="584" text-anchor="middle" font-size="17" fill="#4e5b73">Assistant endpoint (SSE stream)</text>
-  <text x="610" y="622" text-anchor="middle" font-size="15" fill="#1747a8">contract: docs/openapi.yaml</text>
-
-  <!-- Google AI box -->
-  <rect x="900" y="140" width="640" height="510" rx="24" fill="#eef4ff" stroke="#1747a8" stroke-width="2.5" stroke-dasharray="10 7"/>
-  <text x="930" y="180" font-size="22" font-weight="800" fill="#1747a8">Google AI</text>
-
-  <g filter="url(#s)"><rect x="930" y="205" width="580" height="160" rx="18" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
-  <text x="1220" y="243" text-anchor="middle" font-size="22" font-weight="700" fill="#0b2463">Orchestrator agent (Google ADK)</text>
-  <text x="1220" y="274" text-anchor="middle" font-size="17" fill="#4e5b73">Finds the service, answers only from tool results,</text>
-  <text x="1220" y="299" text-anchor="middle" font-size="17" fill="#4e5b73">offers the service's own questions, plans journeys</text>
-  <text x="1220" y="336" text-anchor="middle" font-size="15" fill="#1747a8">Tools: search_services · get_service_details · build_personal_checklist ·</text>
-  <text x="1220" y="356" text-anchor="middle" font-size="15" fill="#1747a8">search_official_documents · offer_checklist · plan_journey · report_not_sure</text>
-
-  <g filter="url(#s)"><rect x="930" y="390" width="280" height="120" rx="18" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
-  <text x="1070" y="428" text-anchor="middle" font-size="19" font-weight="700" fill="#0b2463">5 specialist agents</text>
-  <text x="1070" y="456" text-anchor="middle" font-size="16" fill="#4e5b73">one per service, tools locked</text>
-  <text x="1070" y="480" text-anchor="middle" font-size="16" fill="#4e5b73">to that service (multi mode)</text>
-
-  <g filter="url(#s)"><rect x="1230" y="390" width="280" height="120" rx="18" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
-  <text x="1370" y="428" text-anchor="middle" font-size="19" font-weight="700" fill="#0b2463">Gemini API</text>
-  <text x="1370" y="456" text-anchor="middle" font-size="16" fill="#4e5b73">gemini-3.5-flash-lite,</text>
-  <text x="1370" y="480" text-anchor="middle" font-size="16" fill="#4e5b73">2 backup models if busy</text>
-
-  <g filter="url(#s)"><rect x="930" y="530" width="580" height="95" rx="18" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
-  <text x="1220" y="568" text-anchor="middle" font-size="19" font-weight="700" fill="#0b2463">Gemini embeddings (gemini-embedding-2, 768 dims)</text>
-  <text x="1220" y="598" text-anchor="middle" font-size="16" fill="#4e5b73">official passages indexed for special cases (lost passport, born abroad…)</text>
-
-  <!-- Data -->
-  <g filter="url(#s)"><rect x="420" y="730" width="560" height="200" rx="20" fill="#fff" stroke="#b9cffa" stroke-width="2"/></g>
-  <text x="700" y="775" text-anchor="middle" font-size="24" font-weight="700" fill="#0b2463">MongoDB Atlas</text>
-  <text x="700" y="810" text-anchor="middle" font-size="17" fill="#4e5b73">5 services from official sources, in EN / SI / TA</text>
-  <text x="700" y="836" text-anchor="middle" font-size="17" fill="#4e5b73">(documents, fees, steps, offices, questions, rules)</text>
-  <text x="700" y="862" text-anchor="middle" font-size="17" fill="#4e5b73">Atlas Vector Search over official passages</text>
-  <text x="700" y="888" text-anchor="middle" font-size="17" fill="#4e5b73">Sessions (hashed tokens), journeys, reminders</text>
-
-  <!-- n8n -->
-  <g filter="url(#s)"><rect x="1080" y="730" width="460" height="200" rx="20" fill="#fff" stroke="#dbe3f0" stroke-width="2"/></g>
-  <text x="1310" y="775" text-anchor="middle" font-size="24" font-weight="700" fill="#0b2463">n8n automation</text>
-  <text x="1310" y="810" text-anchor="middle" font-size="17" fill="#4e5b73">Every 5 minutes: claim due reminders</text>
-  <text x="1310" y="836" text-anchor="middle" font-size="17" fill="#4e5b73">(backend checks every rule), send the</text>
-  <text x="1310" y="862" text-anchor="middle" font-size="17" fill="#4e5b73">email, mark sent or failed (3 tries)</text>
-  <text x="1310" y="896" text-anchor="middle" font-size="15" fill="#1747a8">X-Automation-Key · Gmail SMTP</text>
-
-  <g fill="none" stroke="#12367f" stroke-width="3" marker-end="url(#a)">
-    <path d="M320 235H412"/>
-    <path d="M610 330V392"/>
-    <path d="M800 525H860V285H922"/>
-    <path d="M1070 365V384"/>
-    <path d="M1370 365V384"/>
-    <path d="M1500 650V690H905V722"/>
-    <path d="M610 650V722"/>
-    <path d="M1080 830H988"/>
-  </g>
-  <g fill="#4e5b73" font-size="15">
-    <text x="330" y="222">uses</text>
-    <text x="622" y="370">REST + SSE</text>
-    <text x="806" y="552">question</text>
-    <text x="1180" y="680">tools read the official data</text>
-    <text x="622" y="696">reads / writes</text>
-    <text x="992" y="818">claim / sent</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1300" width="1920" height="1300" font-family="Segoe UI, Noto Sans, Noto Sans Sinhala, Noto Sans Tamil, Nirmala UI, Arial, sans-serif">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker>
+<marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#9b1b30"/></marker>
+<linearGradient id="stripe" x1="0" x2="1"><stop offset="0" stop-color="#1747a8"/><stop offset=".5" stop-color="#f5b301"/><stop offset="1" stop-color="#9b1b30"/></linearGradient>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2463" flood-opacity=".10"/></filter>
+</defs>
+<rect width="1920" height="1300" fill="#f4f7fd"/>
+<rect width="1920" height="8" fill="url(#stripe)"/>
+<text x="40" y="62" font-size="36" font-weight="800" fill="#0b2463" text-anchor="start" >GovAssist · System architecture</text>
+<text x="40" y="96" font-size="18" font-weight="400" fill="#5b6880" text-anchor="start" >Grounded, multilingual guidance for Sri Lankan government services. Every fact the citizen sees is traced to an official source.</text>
+<rect x="1160" y="30" width="18" height="18" rx="5" fill="#eef4ff" stroke="#1747a8" stroke-width="2"/>
+<text x="1188" y="44" font-size="15" font-weight="600" fill="#1747a8" text-anchor="start" >AI (Gemini, Google ADK)</text>
+<rect x="1540" y="30" width="18" height="18" rx="5" fill="#e7f6ee" stroke="#1b7a4b" stroke-width="2"/>
+<text x="1568" y="44" font-size="15" font-weight="600" fill="#1b7a4b" text-anchor="start" >Deterministic code (no AI)</text>
+<rect x="1160" y="62" width="18" height="18" rx="5" fill="#fff6dc" stroke="#b98300" stroke-width="2"/>
+<text x="1188" y="76" font-size="15" font-weight="600" fill="#b98300" text-anchor="start" >Data &amp; retrieval (RAG)</text>
+<rect x="1540" y="62" width="18" height="18" rx="5" fill="#fbecef" stroke="#9b1b30" stroke-width="2"/>
+<text x="1568" y="76" font-size="15" font-weight="600" fill="#9b1b30" text-anchor="start" >Automation</text>
+<rect x="40" y="140" width="300" height="170" rx="16" fill="#fff" stroke="#d3ddef" stroke-width="2"  filter="url(#sh)"/>
+<rect x="54" y="154" width="40" height="40" rx="10" fill="#eef4ff"/>
+<g transform="translate(62,162) scale(1)" fill="none" stroke="#1747a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></g>
+<text x="106" y="173" font-size="18" font-weight="700" fill="#0b2463" text-anchor="start" >Citizen</text>
+<text x="106" y="193" font-size="13.5" font-weight="600" fill="#1747a8" text-anchor="start" >the person with the problem</text>
+<text x="58" y="222" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Phone or laptop, no account</text>
+<text x="58" y="245" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >English · සිංහල · தமிழ்</text>
+<text x="58" y="268" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Anonymous session on the device</text>
+<rect x="40" y="360" width="300" height="450" rx="16" fill="#fff" stroke="#d3ddef" stroke-width="2"  filter="url(#sh)"/>
+<rect x="54" y="374" width="40" height="40" rx="10" fill="#eef4ff"/>
+<g transform="translate(62,382) scale(1)" fill="none" stroke="#1747a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14v4"/><path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7"/><path d="M7 18h4"/><rect x="15" y="9" width="7" height="12" rx="2"/></g>
+<text x="106" y="393" font-size="18" font-weight="700" fill="#0b2463" text-anchor="start" >Web app</text>
+<text x="106" y="413" font-size="13.5" font-weight="600" fill="#1747a8" text-anchor="start" >Next.js 16 · React 19 · Tailwind 4</text>
+<text x="58" y="442" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Chat, answers streamed live (SSE)</text>
+<text x="58" y="465" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Official sources under every answer</text>
+<text x="58" y="488" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Service pages + question buttons</text>
+<text x="58" y="511" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Personal checklist</text>
+<text x="58" y="534" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >My journeys: ordered steps,</text>
+<text x="58" y="557" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >   locked until the step before is done</text>
+<text x="58" y="580" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Ticks, progress, reminders</text>
+<text x="58" y="603" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Trilingual interface (en / si / ta)</text>
+<text x="58" y="626" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Accessible: keyboard, screen readers</text>
+<line x1="190" y1="310" x2="190" y2="358" stroke="#1747a8" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="230" y="323" width="48.5" height="21" rx="6" fill="#fff" stroke="#d3ddef"/>
+<text x="237" y="339" font-size="13" font-weight="600" fill="#1747a8" text-anchor="start" >HTTPS</text>
+<rect x="380" y="140" width="440" height="670" rx="22" fill="#ffffff" stroke="#0b2463" stroke-width="2.2" stroke-dasharray="9 7" />
+<g transform="translate(400,156) scale(0.9166666666666666)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></g>
+<text x="432" y="175" font-size="19" font-weight="800" fill="#0b2463" text-anchor="start" >Backend API · FastAPI (Python 3.12)</text>
+<rect x="400" y="196" width="400" height="74" rx="12" fill="#fff" stroke="#d3ddef" stroke-width="2"  />
+<rect x="412" y="211" width="44" height="44" rx="10" fill="#eef4ff"/>
+<g transform="translate(422,221) scale(1)" fill="none" stroke="#1747a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></g>
+<text x="470" y="228" font-size="17" font-weight="700" fill="#0b2463" text-anchor="start" >Assistant endpoint</text>
+<text x="470" y="251" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >SSE stream · citations from tool results</text>
+<rect x="400" y="282" width="400" height="74" rx="12" fill="#fff" stroke="#d3ddef" stroke-width="2"  />
+<rect x="412" y="297" width="44" height="44" rx="10" fill="#e7f6ee"/>
+<g transform="translate(422,307) scale(1)" fill="none" stroke="#1b7a4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></g>
+<text x="470" y="314" font-size="17" font-weight="700" fill="#0b2463" text-anchor="start" >Checklist rules engine</text>
+<text x="470" y="337" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >answers → exact documents, fee, steps</text>
+<rect x="400" y="368" width="400" height="74" rx="12" fill="#fff" stroke="#d3ddef" stroke-width="2"  />
+<rect x="412" y="383" width="44" height="44" rx="10" fill="#e7f6ee"/>
+<g transform="translate(422,393) scale(1)" fill="none" stroke="#1b7a4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></g>
+<text x="470" y="400" font-size="17" font-weight="700" fill="#0b2463" text-anchor="start" >Journey planner</text>
+<text x="470" y="423" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >prerequisite graph → services in order</text>
+<rect x="400" y="454" width="400" height="74" rx="12" fill="#fff" stroke="#d3ddef" stroke-width="2"  />
+<rect x="412" y="469" width="44" height="44" rx="10" fill="#e7f6ee"/>
+<g transform="translate(422,479) scale(1)" fill="none" stroke="#1b7a4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M6.38 18.7 4 21"/><path d="M17.64 18.67 20 21"/></g>
+<text x="470" y="486" font-size="17" font-weight="700" fill="#0b2463" text-anchor="start" >Reminder rules</text>
+<text x="470" y="509" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >due · not locked · not done · retry ×3</text>
+<rect x="400" y="540" width="400" height="74" rx="12" fill="#fff" stroke="#d3ddef" stroke-width="2"  />
+<rect x="412" y="555" width="44" height="44" rx="10" fill="#eef1f7"/>
+<g transform="translate(422,565) scale(1)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></g>
+<text x="470" y="572" font-size="17" font-weight="700" fill="#0b2463" text-anchor="start" >Sessions</text>
+<text x="470" y="595" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >anonymous token, only SHA-256 hash stored</text>
+<rect x="400" y="626" width="400" height="74" rx="12" fill="#fff" stroke="#d3ddef" stroke-width="2"  />
+<rect x="412" y="641" width="44" height="44" rx="10" fill="#eef1f7"/>
+<g transform="translate(422,651) scale(1)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g>
+<text x="470" y="658" font-size="17" font-weight="700" fill="#0b2463" text-anchor="start" >Validation &amp; errors</text>
+<text x="470" y="681" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >Pydantic limits · one error shape · no PII in logs</text>
+<rect x="400" y="712" width="400" height="74" rx="12" fill="#fff" stroke="#d3ddef" stroke-width="2"  />
+<rect x="412" y="727" width="44" height="44" rx="10" fill="#eef1f7"/>
+<g transform="translate(422,737) scale(1)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></g>
+<text x="470" y="744" font-size="17" font-weight="700" fill="#0b2463" text-anchor="start" >OpenAPI contract</text>
+<text x="470" y="767" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >typed client generated for the web app</text>
+<line x1="340" y1="560" x2="378" y2="560" stroke="#1747a8" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="317.5" y="531" width="83" height="21" rx="6" fill="#fff" stroke="#d3ddef"/>
+<text x="359" y="547" font-size="13" font-weight="600" fill="#1747a8" text-anchor="middle" >REST + SSE</text>
+<rect x="860" y="140" width="1020" height="670" rx="22" fill="#f7faff" stroke="#1747a8" stroke-width="2.2" stroke-dasharray="9 7" />
+<g transform="translate(880,156) scale(0.9166666666666666)" fill="none" stroke="#1747a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></g>
+<text x="912" y="175" font-size="19" font-weight="800" fill="#1747a8" text-anchor="start" >AI layer · Google ADK on Gemini</text>
+<rect x="880" y="190" width="980" height="112" rx="16" fill="#fff" stroke="#d3ddef" stroke-width="2"  filter="url(#sh)"/>
+<rect x="894" y="204" width="40" height="40" rx="10" fill="#eef4ff"/>
+<g transform="translate(902,212) scale(1)" fill="none" stroke="#1747a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g>
+<text x="946" y="223" font-size="18" font-weight="700" fill="#0b2463" text-anchor="start" >Orchestrator agent (Google ADK LlmAgent)</text>
+<text x="946" y="243" font-size="13.5" font-weight="600" fill="#1747a8" text-anchor="start" >temperature 0.2 · answers in the citizen's language · asks only the questions that change the checklist</text>
+<text x="898" y="272" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Understands the question, picks tools, writes the answer only from what the tools return. Up to 12 model calls per question.</text>
+<line x1="800" y1="229" x2="878" y2="229" stroke="#1747a8" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="804.4" y="204" width="69.2" height="21" rx="6" fill="#fff" stroke="#d3ddef"/>
+<text x="839" y="220" font-size="13" font-weight="600" fill="#1747a8" text-anchor="middle" >question</text>
+<text x="884" y="330" font-size="14" font-weight="800" fill="#1747a8" text-anchor="start" >7 TOOLS  (function calling)</text>
+<rect x="884" y="342" width="232" height="42" rx="10" fill="#eef4ff" stroke="#b9cffa" stroke-width="1.5"  />
+<g transform="translate(894,354) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></g>
+<text x="918" y="368" font-size="12.5" fill="#0b2463" text-anchor="start" font-family="Cascadia Code, Consolas, monospace" font-weight="600">search_services</text>
+<rect x="1128" y="342" width="232" height="42" rx="10" fill="#eef4ff" stroke="#b9cffa" stroke-width="1.5"  />
+<g transform="translate(1138,354) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></g>
+<text x="1162" y="368" font-size="12.5" fill="#0b2463" text-anchor="start" font-family="Cascadia Code, Consolas, monospace" font-weight="600">get_service_details</text>
+<rect x="1372" y="342" width="232" height="42" rx="10" fill="#eef4ff" stroke="#b9cffa" stroke-width="1.5"  />
+<g transform="translate(1382,354) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></g>
+<text x="1406" y="368" font-size="12.5" fill="#0b2463" text-anchor="start" font-family="Cascadia Code, Consolas, monospace" font-weight="600">build_personal_checklist</text>
+<rect x="1616" y="342" width="232" height="42" rx="10" fill="#fff6dc" stroke="#e8c766" stroke-width="1.5"  />
+<g transform="translate(1626,354) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></g>
+<text x="1650" y="368" font-size="12.5" fill="#0b2463" text-anchor="start" font-family="Cascadia Code, Consolas, monospace" font-weight="600">search_official_documents</text>
+<rect x="884" y="394" width="232" height="42" rx="10" fill="#eef4ff" stroke="#b9cffa" stroke-width="1.5"  />
+<g transform="translate(894,406) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></g>
+<text x="918" y="420" font-size="12.5" fill="#0b2463" text-anchor="start" font-family="Cascadia Code, Consolas, monospace" font-weight="600">offer_checklist</text>
+<rect x="1128" y="394" width="232" height="42" rx="10" fill="#eef4ff" stroke="#b9cffa" stroke-width="1.5"  />
+<g transform="translate(1138,406) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></g>
+<text x="1162" y="420" font-size="12.5" fill="#0b2463" text-anchor="start" font-family="Cascadia Code, Consolas, monospace" font-weight="600">plan_journey</text>
+<rect x="1372" y="394" width="232" height="42" rx="10" fill="#eef4ff" stroke="#b9cffa" stroke-width="1.5"  />
+<g transform="translate(1382,406) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></g>
+<text x="1406" y="420" font-size="12.5" fill="#0b2463" text-anchor="start" font-family="Cascadia Code, Consolas, monospace" font-weight="600">report_not_sure</text>
+<text x="884" y="470" font-size="14" font-weight="800" fill="#1747a8" text-anchor="start" >5 SERVICE SPECIALIST AGENTS  (ADK AgentTool · multi mode, evaluated against single mode)</text>
+<rect x="884" y="482" width="185" height="42" rx="10" fill="#eef4ff" stroke="#b9cffa" stroke-width="1.5"  />
+<g transform="translate(894,494) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g>
+<text x="918" y="508" font-size="14.5" fill="#0b2463" text-anchor="start"  font-weight="600">Passport</text>
+<rect x="1079" y="482" width="185" height="42" rx="10" fill="#eef4ff" stroke="#b9cffa" stroke-width="1.5"  />
+<g transform="translate(1089,494) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g>
+<text x="1113" y="508" font-size="14.5" fill="#0b2463" text-anchor="start"  font-weight="600">NIC</text>
+<rect x="1274" y="482" width="185" height="42" rx="10" fill="#eef4ff" stroke="#b9cffa" stroke-width="1.5"  />
+<g transform="translate(1284,494) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g>
+<text x="1308" y="508" font-size="14.5" fill="#0b2463" text-anchor="start"  font-weight="600">Birth certificate</text>
+<rect x="1469" y="482" width="185" height="42" rx="10" fill="#eef4ff" stroke="#b9cffa" stroke-width="1.5"  />
+<g transform="translate(1479,494) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g>
+<text x="1503" y="508" font-size="14.5" fill="#0b2463" text-anchor="start"  font-weight="600">Driving licence</text>
+<rect x="1664" y="482" width="185" height="42" rx="10" fill="#eef4ff" stroke="#b9cffa" stroke-width="1.5"  />
+<g transform="translate(1674,494) scale(0.75)" fill="none" stroke="#0b2463" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g>
+<text x="1698" y="508" font-size="14.5" fill="#0b2463" text-anchor="start"  font-weight="600">Police clearance</text>
+<rect x="880" y="546" width="320" height="244" rx="16" fill="#fff" stroke="#d3ddef" stroke-width="2"  filter="url(#sh)"/>
+<rect x="894" y="560" width="40" height="40" rx="10" fill="#eef4ff"/>
+<g transform="translate(902,568) scale(1)" fill="none" stroke="#1747a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></g>
+<text x="946" y="579" font-size="18" font-weight="700" fill="#0b2463" text-anchor="start" >Gemini models</text>
+<text x="946" y="599" font-size="13.5" font-weight="600" fill="#1747a8" text-anchor="start" >automatic fallback chain</text>
+<text x="898" y="628" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >gemini-3.5-flash-lite  (primary)</text>
+<text x="898" y="651" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >→ gemini-3.8-flash</text>
+<text x="898" y="674" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >→ gemini-3.5-flash</text>
+<text x="898" y="697" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Busy or rate-limited (429 / 5xx)?</text>
+<text x="898" y="720" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >the question moves to the next</text>
+<text x="898" y="743" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >model before any text is sent.</text>
+<rect x="1214" y="546" width="300" height="244" rx="16" fill="#fff" stroke="#d3ddef" stroke-width="2"  filter="url(#sh)"/>
+<rect x="1228" y="560" width="40" height="40" rx="10" fill="#fff6dc"/>
+<g transform="translate(1236,568) scale(1)" fill="none" stroke="#b98300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="14" width="4" height="6" rx="2"/><rect x="6" y="4" width="4" height="6" rx="2"/><path d="M6 20h4"/><path d="M14 10h4"/><path d="M6 14h2v6"/><path d="M14 4h2v6"/></g>
+<text x="1280" y="579" font-size="18" font-weight="700" fill="#0b2463" text-anchor="start" >Gemini embeddings</text>
+<text x="1280" y="599" font-size="13.5" font-weight="600" fill="#1747a8" text-anchor="start" >semantic search</text>
+<text x="1232" y="628" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >gemini-embedding-2</text>
+<text x="1232" y="651" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >768-dimension vectors</text>
+<text x="1232" y="674" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >for official passages and</text>
+<text x="1232" y="697" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >for each search query</text>
+<text x="1232" y="720" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" ></text>
+<text x="1232" y="743" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >same model offline and online</text>
+<rect x="1528" y="546" width="332" height="244" rx="16" fill="#fff" stroke="#d3ddef" stroke-width="2"  filter="url(#sh)"/>
+<rect x="1542" y="560" width="40" height="40" rx="10" fill="#e7f6ee"/>
+<g transform="translate(1550,568) scale(1)" fill="none" stroke="#1b7a4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g>
+<text x="1594" y="579" font-size="18" font-weight="700" fill="#0b2463" text-anchor="start" >Guardrails</text>
+<text x="1594" y="599" font-size="13.5" font-weight="600" fill="#1747a8" text-anchor="start" >responsible AI, in every agent</text>
+<text x="1546" y="628" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Facts only from tool results</text>
+<text x="1546" y="651" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Fees, ages, numbers copied exactly</text>
+<text x="1546" y="674" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >No data → "not sure" + office contact</text>
+<text x="1546" y="697" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Wrong claim → corrected first</text>
+<text x="1546" y="720" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Out of scope → politely declined</text>
+<text x="1546" y="743" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Internal ids &amp; refs stripped</text>
+<rect x="40" y="850" width="1200" height="290" rx="22" fill="#fffdf5" stroke="#b98300" stroke-width="2.2" stroke-dasharray="9 7" />
+<g transform="translate(60,866) scale(0.9166666666666666)" fill="none" stroke="#b98300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g>
+<text x="92" y="885" font-size="19" font-weight="800" fill="#b98300" text-anchor="start" >RAG pipeline · official text, searchable by meaning</text>
+<text x="64" y="908" font-size="13.5" font-weight="800" fill="#b98300" text-anchor="start" >INGEST  (offline, re-indexes only what changed)</text>
+<rect x="64" y="920" width="204" height="76" rx="12" fill="#fff" stroke="#ead9a6" stroke-width="2"  />
+<g transform="translate(76,932) scale(0.9166666666666666)" fill="none" stroke="#b98300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></g>
+<text x="106" y="949" font-size="15.5" font-weight="700" fill="#0b2463" text-anchor="start" >Official pages</text>
+<text x="78" y="980" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >gov.lk departments</text>
+<line x1="270" y1="958" x2="296" y2="958" stroke="#b98300" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="298" y="920" width="204" height="76" rx="12" fill="#fff" stroke="#ead9a6" stroke-width="2"  />
+<g transform="translate(310,932) scale(0.9166666666666666)" fill="none" stroke="#b98300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></g>
+<text x="340" y="949" font-size="15.5" font-weight="700" fill="#0b2463" text-anchor="start" >Source-tagged facts</text>
+<text x="312" y="980" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >every fact → its URL</text>
+<line x1="504" y1="958" x2="530" y2="958" stroke="#b98300" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="532" y="920" width="204" height="76" rx="12" fill="#fff" stroke="#ead9a6" stroke-width="2"  />
+<g transform="translate(544,932) scale(0.9166666666666666)" fill="none" stroke="#b98300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></g>
+<text x="574" y="949" font-size="15.5" font-weight="700" fill="#0b2463" text-anchor="start" >Chunker</text>
+<text x="546" y="980" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >drops unconfirmed facts</text>
+<line x1="738" y1="958" x2="764" y2="958" stroke="#b98300" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="766" y="920" width="204" height="76" rx="12" fill="#fff" stroke="#ead9a6" stroke-width="2"  />
+<g transform="translate(778,932) scale(0.9166666666666666)" fill="none" stroke="#b98300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="14" width="4" height="6" rx="2"/><rect x="6" y="4" width="4" height="6" rx="2"/><path d="M6 20h4"/><path d="M14 10h4"/><path d="M6 14h2v6"/><path d="M14 4h2v6"/></g>
+<text x="808" y="949" font-size="15.5" font-weight="700" fill="#0b2463" text-anchor="start" >Embed</text>
+<text x="780" y="980" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >gemini-embedding-2</text>
+<line x1="972" y1="958" x2="998" y2="958" stroke="#b98300" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="1000" y="920" width="204" height="76" rx="12" fill="#fff" stroke="#ead9a6" stroke-width="2"  />
+<g transform="translate(1012,932) scale(0.9166666666666666)" fill="none" stroke="#b98300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></g>
+<text x="1042" y="949" font-size="15.5" font-weight="700" fill="#0b2463" text-anchor="start" >Vector index</text>
+<text x="1014" y="980" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >Atlas Vector Search</text>
+<text x="64" y="1034" font-size="13.5" font-weight="800" fill="#b98300" text-anchor="start" >RETRIEVE  (when a question needs a special case, e.g. a lost passport)</text>
+<rect x="64" y="1046" width="153.5" height="40" rx="10" fill="#fff6dc" stroke="#e8c766" stroke-width="1.5"  />
+<text x="140.75" y="1071" font-size="14" fill="#0b2463" text-anchor="middle"  font-weight="600">query → embedding</text>
+<line x1="219.5" y1="1066" x2="239.5" y2="1066" stroke="#b98300" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="241.5" y="1046" width="281" height="40" rx="10" fill="#fff6dc" stroke="#e8c766" stroke-width="1.5"  />
+<text x="382" y="1071" font-size="14" fill="#0b2463" text-anchor="middle"  font-weight="600">$vectorSearch, filtered by service</text>
+<line x1="524.5" y1="1066" x2="544.5" y2="1066" stroke="#b98300" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="546.5" y="1046" width="131" height="40" rx="10" fill="#fff6dc" stroke="#e8c766" stroke-width="1.5"  />
+<text x="612" y="1071" font-size="14" fill="#0b2463" text-anchor="middle"  font-weight="600">top 5 passages</text>
+<line x1="679.5" y1="1066" x2="699.5" y2="1066" stroke="#b98300" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="701.5" y="1046" width="161" height="40" rx="10" fill="#fff6dc" stroke="#e8c766" stroke-width="1.5"  />
+<text x="782" y="1071" font-size="14" fill="#0b2463" text-anchor="middle"  font-weight="600">keep score ≥ 0.825</text>
+<line x1="864.5" y1="1066" x2="884.5" y2="1066" stroke="#b98300" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="886.5" y="1046" width="288.5" height="40" rx="10" fill="#fff6dc" stroke="#e8c766" stroke-width="1.5"  />
+<text x="1030.75" y="1071" font-size="14" fill="#0b2463" text-anchor="middle"  font-weight="600">cite as [S1], [S2] → official links</text>
+<text x="64" y="1118" font-size="14" font-weight="400" fill="#5b6880" text-anchor="start" font-style="italic">Structured JSON holds what must be exact (fees, rules, prerequisites); RAG covers the long tail.</text>
+<text x="1216" y="1118" font-size="14" font-weight="700" fill="#b98300" text-anchor="end" >↑ used by the search_official_documents tool</text>
+<rect x="1260" y="850" width="300" height="290" rx="16" fill="#fff" stroke="#d3ddef" stroke-width="2"  filter="url(#sh)"/>
+<rect x="1274" y="864" width="40" height="40" rx="10" fill="#eef4ff"/>
+<g transform="translate(1282,872) scale(1)" fill="none" stroke="#1747a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></g>
+<text x="1326" y="883" font-size="18" font-weight="700" fill="#0b2463" text-anchor="start" >MongoDB Atlas</text>
+<text x="1326" y="903" font-size="13.5" font-weight="600" fill="#1747a8" text-anchor="start" >one database, five collections</text>
+<rect x="1278" y="922" width="264" height="34" rx="10" fill="#f1f4fa" stroke="#d3ddef" stroke-width="1.5"  />
+<text x="1410" y="944" font-size="13.5" fill="#0b2463" text-anchor="middle" font-family="Cascadia Code, Consolas, monospace" font-weight="600">services</text>
+<rect x="1278" y="964" width="264" height="34" rx="10" fill="#f1f4fa" stroke="#d3ddef" stroke-width="1.5"  />
+<text x="1410" y="986" font-size="13.5" fill="#0b2463" text-anchor="middle" font-family="Cascadia Code, Consolas, monospace" font-weight="600">categories</text>
+<rect x="1278" y="1006" width="264" height="34" rx="10" fill="#f1f4fa" stroke="#d3ddef" stroke-width="1.5"  />
+<text x="1410" y="1028" font-size="13.5" fill="#0b2463" text-anchor="middle" font-family="Cascadia Code, Consolas, monospace" font-weight="600">chunks  (+ vectors)</text>
+<rect x="1278" y="1048" width="264" height="34" rx="10" fill="#f1f4fa" stroke="#d3ddef" stroke-width="1.5"  />
+<text x="1410" y="1070" font-size="13.5" fill="#0b2463" text-anchor="middle" font-family="Cascadia Code, Consolas, monospace" font-weight="600">applications</text>
+<rect x="1278" y="1090" width="264" height="34" rx="10" fill="#f1f4fa" stroke="#d3ddef" stroke-width="1.5"  />
+<text x="1410" y="1112" font-size="13.5" fill="#0b2463" text-anchor="middle" font-family="Cascadia Code, Consolas, monospace" font-weight="600">sessions</text>
+<line x1="1410" y1="812" x2="1410" y2="848" stroke="#0b2463" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="1422" y="817" width="179.60000000000002" height="21" rx="6" fill="#fff" stroke="#d3ddef"/>
+<text x="1429" y="833" font-size="13" font-weight="600" fill="#0b2463" text-anchor="start" >tools read official data</text>
+<line x1="1050" y1="812" x2="1050" y2="848" stroke="#b98300" stroke-width="2.5" marker-end="url(#ah)" />
+<rect x="1580" y="850" width="300" height="290" rx="16" fill="#fff" stroke="#d3ddef" stroke-width="2"  filter="url(#sh)"/>
+<rect x="1594" y="864" width="40" height="40" rx="10" fill="#fbecef"/>
+<g transform="translate(1602,872) scale(1)" fill="none" stroke="#9b1b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></g>
+<text x="1646" y="883" font-size="18" font-weight="700" fill="#0b2463" text-anchor="start" >Reminder automation</text>
+<text x="1646" y="903" font-size="13.5" font-weight="600" fill="#1747a8" text-anchor="start" >n8n + Gmail</text>
+<text x="1598" y="932" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >n8n, every 5 minutes:</text>
+<text x="1598" y="955" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >1. claim due reminders from the API</text>
+<text x="1598" y="978" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >    (X-Automation-Key)</text>
+<text x="1598" y="1001" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >2. send by Gmail SMTP</text>
+<text x="1598" y="1024" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >3. mark sent (or retry)</text>
+<text x="1598" y="1047" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Backend decides; n8n only sends.</text>
+<text x="1598" y="1070" font-size="15" font-weight="400" fill="#33405a" text-anchor="start" >Never for locked or done steps.</text>
+<rect x="40" y="1168" width="1840" height="100" rx="18" fill="#ffffff" stroke="#d3ddef" stroke-width="2"  filter="url(#sh)"/>
+<rect x="66" y="1192" width="44" height="44" rx="10" fill="#e7f6ee"/>
+<g transform="translate(76,1202) scale(1)" fill="none" stroke="#1b7a4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></g>
+<text x="124" y="1210" font-size="16.5" font-weight="700" fill="#0b2463" text-anchor="start" >Answer-quality evaluation</text>
+<text x="124" y="1233" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >30 questions · 97% accurate with sources · 0 unsafe (4 Dec)</text>
+<rect x="526" y="1192" width="44" height="44" rx="10" fill="#e7f6ee"/>
+<g transform="translate(536,1202) scale(1)" fill="none" stroke="#1b7a4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></g>
+<text x="584" y="1210" font-size="16.5" font-weight="700" fill="#0b2463" text-anchor="start" >Automated tests</text>
+<text x="584" y="1233" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >238 backend tests + frontend unit tests</text>
+<rect x="986" y="1192" width="44" height="44" rx="10" fill="#e7f6ee"/>
+<g transform="translate(996,1202) scale(1)" fill="none" stroke="#1b7a4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></g>
+<text x="1044" y="1210" font-size="16.5" font-weight="700" fill="#0b2463" text-anchor="start" >CI on every pull request</text>
+<text x="1044" y="1233" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >lint · format · tests · API-contract check</text>
+<rect x="1446" y="1192" width="44" height="44" rx="10" fill="#e7f6ee"/>
+<g transform="translate(1456,1202) scale(1)" fill="none" stroke="#1b7a4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g>
+<text x="1504" y="1210" font-size="16.5" font-weight="700" fill="#0b2463" text-anchor="start" >Privacy by design</text>
+<text x="1504" y="1233" font-size="13.5" font-weight="400" fill="#5b6880" text-anchor="start" >no account · hashed tokens · no PII in logs</text>
 </svg>
