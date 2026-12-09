@@ -111,7 +111,8 @@ class ClaimedReminder(BaseModel):
     reminder_id: str
     to: str
     subject: str
-    text: str
+    text: str  # plain-text version, for mail apps that don't show HTML
+    html: str
 
 
 class ClaimedReminderList(BaseModel):
