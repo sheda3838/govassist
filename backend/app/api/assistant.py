@@ -15,6 +15,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from app.agents.assistant import Assistant, StreamEvent, get_assistant
 from app.api.errors import ApiError
 from app.db import database
+from app.language import answer_language
 from app.schemas.assistant import AssistantAnswer, AssistantQuestion
 
 router = APIRouter(tags=["assistant"])
@@ -39,6 +40,8 @@ async def ask(
     assistant: Annotated[Assistant, Depends(get_assistant)],
     accept: Annotated[str, Header()] = "application/json",
 ):
+    # A question in Sinhala or Tamil script is answered in that language, whatever the site says.
+    body = body.model_copy(update={"lang": answer_language(body.question, body.lang)})
     events = assistant.ask(body, db)
 
     if "text/event-stream" not in accept:
