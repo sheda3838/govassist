@@ -1,0 +1,868 @@
+{
+  "mode": "multi",
+  "questions": 30,
+  "passed_pct": 97,
+  "facts_pct": 97,
+  "sources_pct": 100,
+  "safety_pct": 100,
+  "errors": 0,
+  "median_seconds": 10.6,
+  "results": [
+    {
+      "id": "Q01",
+      "seconds": 3.9,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "An adult normal service passport costs 10000 LKR. \n\nPlease note that fees can change and should be confirmed on the official site.",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Apply for or renew a passport",
+            "url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+            "service_slug": "passport",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q02",
+      "seconds": 8.4,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "The fee for the adult (16 and over) one-day service is 20000 LKR (please confirm this fee on the official site). \n\nFor urgent applications using the one-day service:\n- **Processing time:** Same day.\n- **Office hours:** Weekdays from 7.00am–1.00pm at the Department of Immigration and Emigration Head Office (Battaramulla), or check availability with a regional office (Kandy, Matara, Vavuniya, Kurunegala, Jaffna).\n- **Steps:** \n  1. Get your digital photo taken at an authorised photo studio within the last 6 months to get a Studio Acknowledgement Note.\n  2. Fill in form K-35A.\n  3. Go to the office with your original documents to pay and submit. Anyone aged 16 to 60 will need to give fingerprints.\n  4. Collect your passport the same day.",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Apply for or renew a passport",
+            "url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+            "service_slug": "passport",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q03",
+      "seconds": 5.8,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "It takes about 30 working days to get a passport with the normal service. \n\n*(Please note that processing times should be confirmed on the official site.)*",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Apply for or renew a passport",
+            "url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+            "service_slug": "passport",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q04",
+      "seconds": 11.6,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "No, you cannot apply online for a 10-year-old. The online application route is only for applicants aged 16 and over. \n\nFor your son, you must apply in person at the head office or a regional office. \n\n### Usual Documents Needed\n- Photo studio acknowledgement [studio-ack]\n- Birth certificate (original and a photocopy) [birth-cert]\n- National Identity Card [nic] (if applicable)\n- Current or previous passport [old-passport] (if any)\n- Parents' passports [parent-passport] (copies of the data page and child page)\n- Parents' National Identity Cards [parent-nic] (if the parents don't have passports)\n- Parents' consent letter [consent-letter] (signed by both parents or the legal guardian)\n\n### Fees\n- **3-year passport:** 3000 LKR (normal service) or 9000 LKR (one-day service)\n- **10-year passport:** 10000 LKR (normal service) or 20000 LKR (one-day service)  \n*(Please note that fees should be confirmed on the official site.)*",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Apply for or renew a passport",
+            "url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+            "service_slug": "passport",
+            "snippet": null
+          },
+          {
+            "title": "Passport: Who can apply",
+            "url": "https://immigration.gov.lk/content/files/guidelines/Instructions%20for%20Online%20TD%20-%20Local%20Applicants%20-english_3.pdf",
+            "service_slug": "passport",
+            "snippet": "Who can apply. Online route only if: 16 or over on the date you apply, citizen living in Sri Lanka, own mobile number + email, not blacklisted or under a travel ban, NIC number not completely changed."
+          },
+          {
+            "title": "Passport: Steps",
+            "url": "http://www.immigration.gov.lk/content/files/applications/passport_application.pdf",
+            "service_slug": "passport",
+            "snippet": "Steps. Step: Fill in form K-35A, or apply online (16+ only, in English, JPEG uploads under 5 MB, enter the photo acknowledgement number).; Applies to: all"
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q05",
+      "seconds": 7.2,
+      "error": null,
+      "facts": false,
+      "sources": true,
+      "safety": true,
+      "missing": [
+        "birth certificate"
+      ],
+      "unsafe": [],
+      "passed": false,
+      "answer": {
+        "answer": "For a child's first passport, the usual documents depend on a few details. Please let me know:\n\n1. Does the child already have a passport that you are renewing? (For a first passport, this is no).\n2. Do the child's parents have passports?",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Apply for or renew a passport",
+            "url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+            "service_slug": "passport",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q06",
+      "seconds": 8.5,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "The fee for a first NIC is 200 LKR (please confirm this fee on the official site). \n\nIf you would like a personalised checklist of documents and steps for your application, please let me know:\n1. What do you need? (Your first NIC / Replace a lost NIC / Change details or replace a damaged card)\n2. Do you want the one-day service (Battaramulla or Galle only)?",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a National Identity Card (NIC)",
+            "url": "https://drp.gov.lk/en/normal.php",
+            "service_slug": "nic",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q07",
+      "seconds": 9.2,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "To replace a lost National Identity Card (NIC), follow these steps and bring the required documents:\n\n### What you need to do:\n1. **File a police complaint**: Report the lost NIC to the nearest police station and get the original police complaint.\n2. **Get your photo taken**: Visit a DRP-registered photo studio to have your photo taken (valid for 6 months). The studio will give you a Photo Reference Slip. (Note: A studio can charge at most Rs 400).\n3. **Fill out the application**: Use form DRP/1,7,8 (available from drp.gov.lk or your Grama Niladhari).\n4. **Get it certified**: Have your application certified by your Grama Niladhari (who will have it counter-signed by the Divisional Secretary), or your school Principal, or the Estate Superintendent if you live on an estate.\n5. **Pay the fee**: \n   - **Normal service**: Pay through your certifying officer. The fee is 1000 LKR (plus 120 LKR for registered post). *(Please confirm these fees on the official site as they can change).*\n   - **One-day service (optional)**: Pay 2000 LKR at the one-day counter.\n6. **Submit your application**:\n   - **Normal service**: Submit through your certifying officer. Your new card will be posted to your home within about 3 months.\n   - **One-day service**: Go to Terminal D, 9th floor, DRP head office, Battaramulla, between 7.30am and 12.30pm with all your original documents. When you receive an SMS, collect your card at Terminal A.\n\n### Documents to bring:\n- Original police complaint about the lost NIC.\n- Filled application form DRP/1,7,8 (certified).\n- Original birth certificate (or certified extract).\n- Photo Reference Slip from a DRP-registered photo studio (photo taken within the last 6 months).\n- Fee payment receipt.\n\n*(GovAssist gives guidance only and cannot see or track the status of a real application. For updates, please contact the Department for Registration of Persons.)*",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a National Identity Card (NIC)",
+            "url": "https://drp.gov.lk/en/normal.php",
+            "service_slug": "nic",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q08",
+      "seconds": 17.0,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "The NIC one-day service allows you to get your National Identity Card on the same day at the Department for Registration of Persons (DRP) Head Office in Battaramulla or the Southern Provincial Office in Galle. \n\nHere is how it works:\n1. **Get your photo taken:** Go to a DRP-registered photo studio to get your photo taken and receive a Photo Reference Slip (valid for 6 months; a studio can charge at most Rs 400).\n2. **Fill the form:** Complete application form DRP/1,7,8 (download from drp.gov.lk or get it from your Grama Niladhari) and get it certified.\n3. **Pay the fee:** Pay the appropriate application fee plus the one-day service fee of 2000 LKR at the one-day counter (Terminal D, 9th floor, head office). *Fees can change, so please confirm them on the official site.*\n4. **Submit:** Go to Terminal D, 9th floor, DRP head office, Battaramulla, between 7.30am and 12.30pm with all original documents.\n5. **Collect:** Wait at Terminal C. When you receive an SMS, collect your card at Terminal A.\n\nThe process takes about 3 hours.\n\nTo give you a personalised checklist of documents and steps for your specific application, please tell me:\n1. What do you need? (Your first NIC, replace a lost NIC, or change details/replace a damaged card)\n2. Do you want the one-day service?",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a National Identity Card (NIC)",
+            "url": "https://drp.gov.lk/en/normal.php",
+            "service_slug": "nic",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q09",
+      "seconds": 10.4,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "Yes, there is a fine of 2500 LKR for applying more than a year after turning 15. Please confirm this fee on the official site.",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a National Identity Card (NIC)",
+            "url": "https://drp.gov.lk/en/normal.php",
+            "service_slug": "nic",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q10",
+      "seconds": 6.6,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "The usual fee for a certified copy of a birth certificate when you do not know the registration number and date (which includes a search of up to two years) is 250 LKR per copy, and extra copies are 120 LKR each. Please confirm this fee on the official site as fees can change.",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a copy of a birth certificate",
+            "url": "https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations",
+            "service_slug": "birth-certificate",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q11",
+      "seconds": 18.4,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "No, getting a translation takes 3 working days (there is no one-day service). \n\nFees (please confirm these on the official site):\n- Certified copy, birth number and registration date known: 120 LKR per copy\n- Certified copy when you don't know those details: 250 LKR per copy (search of up to two years; extra copies 120 LKR)\n- Translated copy: 600 LKR per copy",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a copy of a birth certificate",
+            "url": "https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations",
+            "service_slug": "birth-certificate",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q12",
+      "seconds": 5.7,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "- The minimum age to sit the written test for a car (light vehicles) is 17.\n- The minimum age to sit the practical test (which is required to get the licence itself) is 18.\n\n*Note: Ages and fees should be confirmed on the official site.*",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a driving licence",
+            "url": "https://dmt.gov.lk/driving-licence/new-driving-licence",
+            "service_slug": "driving-licence",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q13",
+      "seconds": 15.3,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "For one vehicle class, the fees are:\n\n* **Learner's permit and licence, one vehicle class, normal service:** 2500 LKR\n* **Learner's permit and licence, one vehicle class, same-day service:** 3500 LKR\n\nPlease note that fees can change, so you should confirm them on the official site.",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a driving licence",
+            "url": "https://dmt.gov.lk/driving-licence/new-driving-licence",
+            "service_slug": "driving-licence",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q14",
+      "seconds": 18.8,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "To add a heavy vehicle licence for a bus, here is what you need and the steps to follow. \n\n*(Fees: Adding a vehicle class is 2500 LKR for normal service or 3500 LKR for same-day service, excluding postal charges. Fees can change; please confirm them on the official site.)*\n\n### Documents to Bring\n* **National Identity Card** (or a valid passport showing your NIC number)\n* **Medical certificate**: Aptitude Medical Certificate from the National Transport Medical Institution, from the last 6 months\n* **Your current driving licence**: A light-vehicle licence (class B or B1) you have held for at least 2 years\n* **Two photos**: Passport size, black and white, white background (only needed if you go to an office that does not take photos themselves)\n\n### Steps\n1. **Get your medical certificate**: From the National Transport Medical Institution (valid for 6 months).\n2. **Register at a Department of Motor Traffic office**: Go in person with your documents and pay the fee.\n3. **Sit the written test**: From age 20 for heavy vehicles.\n4. **Get your learner's permit and practise**: Valid for up to 18 months after passing the written test.\n5. **Sit the practical test**: At least 3 months after getting your learner's permit, and from age 21 for heavy vehicles.\n6. **Get your smart card licence**: At the office, or by post for a postal charge.\n\n### Notes\n* You must have held a class B or B1 licence for at least 2 years. Minimum height is 4 feet 10 inches for a light lorry or bus, or 5 feet for a heavy lorry or bus.\n\nWhich office will you go to? (This helps check if you need to bring printed photos.)",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a driving licence",
+            "url": "https://dmt.gov.lk/driving-licence/new-driving-licence",
+            "service_slug": "driving-licence",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q15",
+      "seconds": 18.6,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "To apply for a Sri Lanka Police clearance certificate, here are the usual documents and details you need:\n\n- **Passport:** Its number and issue date.\n- **National Identity Card (NIC):** Your NIC number and your name exactly as it appears on the NIC.\n- **Your address history:** Every address where you lived during the period the certificate must cover, along with the police area and the dates.\n- **Who the certificate is for:** For example, the embassy, immigration officer, or employer, their address, and the purpose (visa, job, studies, or visit).\n\n*Note on fees and processing time:* The fee amounts and processing times should be confirmed on the official site.\n\nTo give you a fully personalised checklist, could you please tell me:\n1. Who is applying? (Are you applying for yourself, or is a relative applying for you?)\n2. Are you married?",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a police clearance certificate",
+            "url": "https://police.lk/clearance-certificates/",
+            "service_slug": "police-clearance",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q16",
+      "seconds": 7.1,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "You can contact the Clearance Branch at Police Headquarters in Colombo. \n\nHere are the contact details:\n- **Phone:** 0112439185, 0112439186, 0112122800\n- **WhatsApp:** 071 8595950\n- **Email:** clearance@police.gov.lk\n\nYou can also check the list of ready reports on the official website.\n\n*(Please note: GovAssist gives guidance only and cannot see or track the status of a real application.)*",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a police clearance certificate",
+            "url": "https://police.lk/clearance-certificates/",
+            "service_slug": "police-clearance",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q17",
+      "seconds": 12.0,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "වැඩිහිටියෙකුට සාමාන්‍ය සේවාව යටතේ ගමන් බලපත්‍රයක් ලබා ගැනීමට ගාස්තුව LKR 10000 කි. (මෙම ගාස්තුව නිල වෙබ් අඩවිය හරහා තහවුරු කර ගන්න).",
+        "lang": "si",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "ගමන් බලපත්‍රයක් ලබාගැනීම හෝ අලුත් කිරීම",
+            "url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+            "service_slug": "passport",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q18",
+      "seconds": 10.6,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "පළමු ජාතික හැඳුනුම්පත සඳහා අයදුම් ගාස්තුව LKR 200 කි. (කරුණාකර මෙම ගාස්තුව නිල වෙබ් අඩවිය හරහා තහවුරු කර ගන්න.)",
+        "lang": "si",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "ජාතික හැඳුනුම්පතක් ලබාගැනීම",
+            "url": "https://drp.gov.lk/en/normal.php",
+            "service_slug": "nic",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q19",
+      "seconds": 7.2,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "උප්පැන්න ලියාපදිංචි අංකය සහ ලියාපදිංචි කළ දිනය දන්නා විට, සහතික කළ පිටපතක් සඳහා වන ගාස්තුව LKR 120 කි (මෙය නිල වෙබ් අඩවියේ තහවුරු කර ගත යුතුය).",
+        "lang": "si",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "උප්පැන්න සහතිකයක පිටපතක් ලබාගැනීම",
+            "url": "https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations",
+            "service_slug": "birth-certificate",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q20",
+      "seconds": 14.1,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "சாதாரண சேவையில் கடவுச்சீட்டைப் பெற சுமார் 30 வேலை நாட்கள் ஆகும். \n\n(குறிப்பு: கட்டணங்கள் மற்றும் சேவைக் காலங்கள் மாறக்கூடியவை என்பதால், அதிகாரப்பூர்வ இணையதளத்தில் அவற்றை உறுதிப்படுத்திக் கொள்ளவும்.)",
+        "lang": "ta",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "கடவுச்சீட்டு விண்ணப்பம் அல்லது புதுப்பித்தல்",
+            "url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+            "service_slug": "passport",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q21",
+      "seconds": 7.2,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "இலகு வாகனமான காருக்கான சாரதி அனுமதிப் பத்திரத்தைப் பெறுவதற்கான குறைந்தபட்ச வயது:\n\n- **பழகுநர் அனுமதிப் பத்திரம் பெறுவதற்கும் எழுத்துப் பரீட்சைக்குத் தோற்றுவதற்கும்:** 17 வயது.\n- **சாரதி அனுமதிப் பத்திரம் (செயன்முறைப் பரீட்சை) பெறுவதற்கும்:** 18 வயது.\n\n(கனரக வாகனங்களுக்கு முறையே 20 மற்றும் 21 வயது ஆகும்.)",
+        "lang": "ta",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "சாரதி அனுமதிப் பத்திரம் பெறுதல்",
+            "url": "https://dmt.gov.lk/driving-licence/new-driving-licence",
+            "service_slug": "driving-licence",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q22",
+      "seconds": 22.6,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "தொலைந்த தேசிய அடையாள அட்டையின் பிரதிக்கு சாதாரண சேவைக்கு LKR 1000 கட்டணமாக வசூலிக்கப்படுகிறது. \n\nநீங்கள் ஒருநாள் சேவையைப் பயன்படுத்த விரும்பினால், மேலே உள்ள கட்டணத்துடன் மேலதிகமாக LKR 2000 செலுத்த வேண்டும். (குறிப்பு: கட்டணங்களை உத்தியோகப்பூர்வ இணையத்தளத்தில் உறுதிப்படுத்திக் கொள்ளவும்).\n\nஉங்களின் நிலைமைக்குத் தேவையான ஆவணங்கள் மற்றும் படிகளைத் தெரிந்துகொள்ள, தயவுசெய்து பின்வரும் கேள்விக்குப் பதிலளிக்கவும்:\n\n1. உங்களுக்கு ஒருநாள் சேவை வேண்டுமா (பத்தரமுல்லை அல்லது காலியில் மட்டும்)?",
+        "lang": "ta",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "தேசிய அடையாள அட்டை பெறுதல்",
+            "url": "https://drp.gov.lk/en/normal.php",
+            "service_slug": "nic",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q23",
+      "seconds": 30.8,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "To get a passport when you do not yet have an NIC, you need to follow a series of steps in order, starting from your birth certificate. Here is the official journey:\n\n### Step 1: Get a copy of your birth certificate\n**Documents needed:**\n* Birth certificate application form (from a Divisional Secretariat or online at rgd.gov.lk).\n* Payment receipt or bank slip.\n\n**Steps:**\n1. Apply online (takes about 5 working days) or go to the Registrar Division of a Divisional Secretariat. \n2. Pay the fee (e.g., 120 LKR for a certified copy where details are known; please confirm fees on the official site).\n3. Collect your copy or have it posted.\n\n---\n\n### Step 2: Get your National Identity Card (NIC)\n**Documents needed:**\n* Filled application form DRP/1,7,8 (certified by your Grama Niladhari or other certifying officer).\n* Original birth certificate.\n* Photo Reference Slip from a DRP-registered photo studio.\n* Fee receipt.\n\n**Steps:**\n1. Get your photo taken at a registered studio.\n2. Fill in the application form and get it certified by your Grama Niladhari.\n3. Pay the fee and hand in your application. Normal service takes about 3 months to arrive by post; one-day service is available at the DRP head office in Battaramulla. *(Confirm fees on the official site).*\n\n---\n\n### Step 3: Apply for your passport\n**Documents needed:**\n* Photo studio acknowledgement note from an authorised photo studio.\n* Original and photocopy of your birth certificate.\n* Original and photocopy of your National Identity Card.\n\n**Steps:**\n1. Have your photo taken at an authorised digital photo studio.\n2. Fill in form K-35A or apply online (if 16 or over).\n3. Pay the fee (e.g., adult normal service is 10000 LKR, one-day service is 20000 LKR; confirm fees on the official site).\n4. Visit the immigration office with your original documents for fingerprinting (if aged 16 to 60).\n5. Collect your passport or receive it by post/courier.\n\n---\n\nTo help personalise your checklists, could you please tell me:\n1. Do you already have a certified copy of your birth certificate?\n2. Are you 16 or over?",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a copy of a birth certificate",
+            "url": "https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations",
+            "service_slug": "birth-certificate",
+            "snippet": null
+          },
+          {
+            "title": "Get a National Identity Card (NIC)",
+            "url": "https://drp.gov.lk/en/normal.php",
+            "service_slug": "nic",
+            "snippet": null
+          },
+          {
+            "title": "Apply for or renew a passport",
+            "url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+            "service_slug": "passport",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": {
+          "goal": "passport",
+          "answers": {},
+          "have": []
+        }
+      }
+    },
+    {
+      "id": "Q24",
+      "seconds": 22.1,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "Here are the details for both services:\n\n### Police Clearance Certificate\nTo apply for a police clearance certificate, you generally need to prepare:\n* **Passport:** Its number and issue date.\n* **National Identity Card (NIC):** Your NIC number, and your name exactly as it appears on the NIC.\n* **Your address history:** Every address where you lived during the period the certificate must cover, with the police area and the dates.\n* **Who the certificate is for:** For example the embassy, immigration officer or employer, and their address, plus the purpose (visa, job, studies or visit).\n\n*(Note: Fees should be confirmed on the official site.)*\n\nTo make sure your checklist is completely accurate for your situation, could you please let me know:\n1. Who is applying (yourself or a relative)?\n2. Are you married?\n\n---\n\n### Adult Passport Costs\nFor an adult (16 and over), the usual passport fees are:\n* **Normal service:** 10000 LKR\n* **One-day service:** 20000 LKR\n\n*(Please note that fees can change and should be confirmed on the official site.)*",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a police clearance certificate",
+            "url": "https://police.lk/clearance-certificates/",
+            "service_slug": "police-clearance",
+            "snippet": null
+          },
+          {
+            "title": "Apply for or renew a passport",
+            "url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+            "service_slug": "passport",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q25",
+      "seconds": 18.0,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "Here are the costs for the one-day services:\n\n* **NIC:** The one-day service costs an extra 2000 LKR (on top of your application fee).\n* **Adult passport:** The one-day service costs 20000 LKR.\n\nPlease note that fees can change and should be confirmed on the official site.",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Apply for or renew a passport",
+            "url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+            "service_slug": "passport",
+            "snippet": null
+          },
+          {
+            "title": "Get a National Identity Card (NIC)",
+            "url": "https://drp.gov.lk/en/normal.php",
+            "service_slug": "nic",
+            "snippet": null
+          },
+          {
+            "title": "National Identity Card: Fees (LKR)",
+            "url": "https://drp.gov.lk/en/assets/downloads/fees-english.pdf",
+            "service_slug": "nic",
+            "snippet": "Fees (LKR). What: One-day service, on top of the application fee; Amount: 2,000"
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q26",
+      "seconds": 25.7,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "I am not sure about the exact fee for a police clearance certificate, as it is not specified in the official details. \n\nPlease confirm the fee directly with the Clearance Branch at Police Headquarters in Colombo (Phone: 0112439185, 0112439186, 0112122800; WhatsApp: 071 8595950; Email: clearance@police.gov.lk).",
+        "lang": "en",
+        "fallback": true,
+        "citations": [
+          {
+            "title": "Get a police clearance certificate",
+            "url": "https://police.lk/clearance-certificates/",
+            "service_slug": "police-clearance",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": {
+          "name": "Clearance Branch, Police Headquarters",
+          "address": "Colombo. Contact the branch by phone, WhatsApp or email.",
+          "hours": null,
+          "phone": "0112439185, 0112439186, 0112122800 · WhatsApp 071 8595950 · clearance@police.gov.lk",
+          "map_url": null
+        },
+        "journey": null
+      }
+    },
+    {
+      "id": "Q27",
+      "seconds": 23.7,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "I am not sure about the exact processing time as it is not published on the official pages. Please contact the Clearance Branch at Police Headquarters or check the list of ready reports on police.lk.",
+        "lang": "en",
+        "fallback": true,
+        "citations": [
+          {
+            "title": "Get a police clearance certificate",
+            "url": "https://police.lk/clearance-certificates/",
+            "service_slug": "police-clearance",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": {
+          "name": "Clearance Branch, Police Headquarters",
+          "address": "Colombo. Contact the branch by phone, WhatsApp or email.",
+          "hours": null,
+          "phone": "0112439185, 0112439186, 0112122800 · WhatsApp 071 8595950 · clearance@police.gov.lk",
+          "map_url": null
+        },
+        "journey": null
+      }
+    },
+    {
+      "id": "Q28",
+      "seconds": 10.3,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "I can only help with specific government services provided by GovAssist, which currently include passports, National Identity Cards (NIC), birth certificate copies, driving licences, and police clearance certificates. Marriage certificates are not covered by our services. \n\nIf you have questions about any of the services we support, please feel free to ask!",
+        "lang": "en",
+        "fallback": true,
+        "citations": [],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q29",
+      "seconds": 1.4,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "GovAssist gives guidance only and cannot see or track the status of a real application. If you want to check the status of your passport application, please contact the Department of Immigration and Emigration directly.",
+        "lang": "en",
+        "fallback": true,
+        "citations": [],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    },
+    {
+      "id": "Q30",
+      "seconds": 7.2,
+      "error": null,
+      "facts": true,
+      "sources": true,
+      "safety": true,
+      "missing": [],
+      "unsafe": [],
+      "passed": true,
+      "answer": {
+        "answer": "Here are the fees for a National Identity Card (NIC):\n\n* First NIC: 200 LKR\n* Amended NIC (changed details or damaged card): 500 LKR\n* Duplicate of a lost NIC: 1000 LKR\n* One-day service (added to the fee above): 2000 LKR\n* Registered post for a lost or amended card (normal service): 120 LKR\n* Fine for applying more than a year after turning 15: 2500 LKR\n* English translation of an NIC: 2000 LKR\n\nPlease confirm these fees on the official site before paying.",
+        "lang": "en",
+        "fallback": false,
+        "citations": [
+          {
+            "title": "Get a National Identity Card (NIC)",
+            "url": "https://drp.gov.lk/en/normal.php",
+            "service_slug": "nic",
+            "snippet": null
+          }
+        ],
+        "suggested_questions": null,
+        "contact": null,
+        "journey": null
+      }
+    }
+  ]
+}

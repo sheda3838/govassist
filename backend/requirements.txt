@@ -1,3 +1,7 @@
-fastapi>=0.115
-uvicorn[standard]>=0.30
-pydantic-settings>=2.4
+# Runtime dependencies, pinned to exact versions (update deliberately, in their own PR).
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic-settings==2.16.3
+pymongo==4.20.2
+google-adk==2.15.1
+tzdata==2026.6  # time zone names (e.g. Asia/Colombo) on every OS, incl. Windows

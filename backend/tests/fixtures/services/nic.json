@@ -1,0 +1,14 @@
+{
+  "_id": "nic",
+  "category": "identity",
+  "source_url": "https://drp.gov.lk/",
+  "last_verified": "2026-12-01",
+  "content": {
+    "en": {
+      "name": "Get a National Identity Card",
+      "summary": "TEST FIXTURE ONLY - first card, replacement or change of details.",
+      "agency": "Department for Registration of Persons",
+      "keywords": ["id card", "identity card"]
+    }
+  }
+}

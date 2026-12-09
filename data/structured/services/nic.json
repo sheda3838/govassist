@@ -1,0 +1,568 @@
+{
+  "_id": "nic",
+  "category": "identity",
+  "source_url": "https://drp.gov.lk/en/normal.php",
+  "last_verified": "2026-12-02",
+  "related": [
+    "birth-certificate",
+    "passport"
+  ],
+  "prerequisites": [
+    { "document": "birth-cert", "service": "birth-certificate" }
+  ],
+  "fees": [
+    {
+      "id": "first",
+      "amount": 200,
+      "currency": "LKR"
+    },
+    {
+      "id": "amended",
+      "amount": 500,
+      "currency": "LKR"
+    },
+    {
+      "id": "lost",
+      "amount": 1000,
+      "currency": "LKR"
+    },
+    {
+      "id": "one-day",
+      "amount": 2000,
+      "currency": "LKR"
+    },
+    {
+      "id": "post",
+      "amount": 120,
+      "currency": "LKR"
+    },
+    {
+      "id": "late",
+      "amount": 2500,
+      "currency": "LKR"
+    },
+    {
+      "id": "translation",
+      "amount": 2000,
+      "currency": "LKR"
+    }
+  ],
+  "rules": [
+    {
+      "when": {
+        "application_type": "first"
+      },
+      "exclude_documents": [
+        "police-complaint",
+        "old-nic"
+      ],
+      "notes": [
+        "apply-at-15"
+      ]
+    },
+    {
+      "when": {
+        "application_type": "lost"
+      },
+      "require_documents": [
+        "police-complaint"
+      ],
+      "exclude_documents": [
+        "old-nic"
+      ],
+      "notes": [
+        "police-first"
+      ]
+    },
+    {
+      "when": {
+        "application_type": "change"
+      },
+      "require_documents": [
+        "old-nic"
+      ],
+      "exclude_documents": [
+        "police-complaint"
+      ]
+    },
+    {
+      "when": {
+        "one_day": true
+      },
+      "notes": [
+        "one-day"
+      ]
+    },
+    {
+      "when": {
+        "application_type": [
+          "first",
+          "lost",
+          "change"
+        ]
+      },
+      "notes": [
+        "confirm-fee"
+      ]
+    }
+  ],
+  "content": {
+    "en": {
+      "name": "Get a National Identity Card (NIC)",
+      "summary": "Apply for your first NIC from age 15, replace a lost one, or change the details on your card.",
+      "agency": "Department for Registration of Persons",
+      "processing_time": "Normal: posted to you within about 3 months. One-day service: within about 3 hours, at the head office in Battaramulla or the Galle provincial office.",
+      "keywords": [
+        "id card",
+        "identity card",
+        "national id",
+        "nic",
+        "lost id",
+        "duplicate",
+        "drp",
+        "one-day"
+      ],
+      "fees": {
+        "first": "First NIC",
+        "amended": "Amended NIC (changed details or damaged card)",
+        "lost": "Duplicate of a lost NIC",
+        "one-day": "One-day service (added to the fee above)",
+        "post": "Registered post for a lost or amended card (normal service)",
+        "late": "Fine for applying more than a year after turning 15",
+        "translation": "English translation of an NIC"
+      },
+      "documents": [
+        {
+          "id": "application",
+          "name": "Application form DRP/1,7,8",
+          "description": "Filled in and certified by your certifying officer.",
+          "required": true
+        },
+        {
+          "id": "birth-cert",
+          "name": "Birth certificate",
+          "description": "Or an extract certified by the Additional District Registrar. Bring the original.",
+          "required": true
+        },
+        {
+          "id": "photo-slip",
+          "name": "Photo Reference Slip",
+          "description": "From a DRP-registered photo studio. The photo must be taken within the last 6 months.",
+          "required": true
+        },
+        {
+          "id": "fee-receipt",
+          "name": "Fee receipt",
+          "description": "Proof that you paid the application fee.",
+          "required": true
+        },
+        {
+          "id": "police-complaint",
+          "name": "Police complaint about the lost NIC",
+          "description": "The original copy from the police station where you reported it.",
+          "required": false
+        },
+        {
+          "id": "old-nic",
+          "name": "Your current NIC",
+          "description": "The card you used before, when you change your details or replace a damaged card.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "photo",
+          "title": "Get your photo taken at a DRP-registered studio",
+          "detail": "The studio sends the photo to the DRP system and gives you a Photo Reference Slip. The photo is valid for 6 months; a studio can charge at most Rs 400."
+        },
+        {
+          "id": "fill-form",
+          "title": "Fill in application form DRP/1,7,8",
+          "detail": "Download it from drp.gov.lk or get it from your Grama Niladhari."
+        },
+        {
+          "id": "certify",
+          "title": "Get the application certified",
+          "detail": "By your Grama Niladhari (then counter-signed by the Divisional Secretary), your school Principal if you apply through school, or the Estate Superintendent if you live on an estate."
+        },
+        {
+          "id": "pay",
+          "title": "Pay the fee",
+          "detail": "Normal service: through your certifying officer. One-day service: at the one-day counter (Terminal D, 9th floor, head office)."
+        },
+        {
+          "id": "submit",
+          "title": "Hand in the application",
+          "detail": "Normal service: through your certifying officer. One-day service: go to Terminal D, 9th floor, DRP head office, Battaramulla, between 7.30am and 12.30pm with all original documents."
+        },
+        {
+          "id": "collect",
+          "title": "Get your NIC",
+          "detail": "Normal service: the card is posted to your home address within about 3 months. One-day service: wait at Terminal C; when you get the SMS, collect the card at Terminal A."
+        }
+      ],
+      "offices": [
+        {
+          "name": "Department for Registration of Persons, Head Office",
+          "address": "Suhurupaya, Sri Subuthipura Road, Battaramulla",
+          "hours": "One-day service: 7.30am–12.30pm (Terminal D, 9th floor). Phone enquiries: weekdays 8.30am–4.15pm.",
+          "phone": "(011) 5226126 (NIC details), (011) 5226100"
+        },
+        {
+          "name": "Southern Provincial Office, Galle",
+          "address": "Galle. Call before you go.",
+          "hours": "Also offers the one-day service.",
+          "phone": "091 2228348"
+        },
+        {
+          "name": "Other provincial offices: Kurunegala, Batticaloa, Vavuniya",
+          "address": "Call the office for the address.",
+          "phone": "Kurunegala 037 222 4337, Batticaloa 065 222 9449, Vavuniya 024 222 7201"
+        }
+      ],
+      "questions": [
+        {
+          "id": "application_type",
+          "text": "What do you need?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "first",
+              "label": "My first NIC"
+            },
+            {
+              "value": "lost",
+              "label": "Replace a lost NIC"
+            },
+            {
+              "value": "change",
+              "label": "Change details or replace a damaged card"
+            }
+          ]
+        },
+        {
+          "id": "one_day",
+          "text": "Do you want the one-day service (Battaramulla or Galle only)?",
+          "type": "boolean"
+        }
+      ],
+      "forms": [
+        {
+          "id": "drp-1-7-8",
+          "name": "Application for a National Identity Card (DRP/1,7,8)",
+          "url": "https://drp.gov.lk/en/assets/formats/application.pdf"
+        }
+      ],
+      "notes": {
+        "apply-at-15": "Apply when you turn 15. Applying more than a year later means an extra fine of Rs 2,500.",
+        "police-first": "Report the lost NIC to the nearest police station first. You need the original police complaint.",
+        "one-day": "One-day service: get the form certified by your Grama Niladhari and Divisional Secretary first, then go to the head office (Battaramulla) or the Galle provincial office with all originals. It costs Rs 2,000 extra and takes about 3 hours.",
+        "confirm-fee": "Fees can change. Check the current fee on drp.gov.lk before you pay."
+      }
+    },
+    "si": {
+      "name": "ජාතික හැඳුනුම්පතක් ලබාගැනීම",
+      "summary": "වයස 15 සිට ඔබේ පළමු ජාතික හැඳුනුම්පත ලබාගන්න, නැතිවූ හැඳුනුම්පතක් වෙනුවට අලුත් එකක් ලබාගන්න, නැතහොත් හැඳුනුම්පතේ තොරතුරු වෙනස් කරන්න.",
+      "agency": "පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව",
+      "processing_time": "සාමාන්‍ය සේවාව: මාස 3ක් පමණ ඇතුළත තැපෑලෙන් එවනු ලැබේ. එක්දින සේවාව: පැය 3ක් පමණ ඇතුළත, බත්තරමුල්ල ප්‍රධාන කාර්යාලයේ හෝ ගාල්ල පළාත් කාර්යාලයේ.",
+      "keywords": [
+        "හැඳුනුම්පත",
+        "ජාතික හැඳුනුම්පත",
+        "අයිඩී",
+        "නැතිවූ හැඳුනුම්පත",
+        "අනුපිටපත",
+        "එක්දින සේවාව",
+        "පුද්ගලයින් ලියාපදිංචි කිරීම"
+      ],
+      "fees": {
+        "first": "පළමු ජාතික හැඳුනුම්පත",
+        "amended": "සංශෝධිත හැඳුනුම්පත (තොරතුරු වෙනස් කිරීම හෝ හානි වූ කාඩ්පත)",
+        "lost": "නැතිවූ හැඳුනුම්පතක අනුපිටපත",
+        "one-day": "එක්දින සේවාව (ඉහත ගාස්තුවට අමතරව)",
+        "post": "නැතිවූ හෝ සංශෝධිත කාඩ්පතක් සඳහා ලියාපදිංචි තැපෑල (සාමාන්‍ය සේවාව)",
+        "late": "වයස 15 සම්පූර්ණ වී වසරකට පසු අයදුම් කිරීම සඳහා දඩය",
+        "translation": "ජාතික හැඳුනුම්පතේ ඉංග්‍රීසි පරිවර්තනය"
+      },
+      "documents": [
+        {
+          "id": "application",
+          "name": "DRP/1,7,8 අයදුම් පත්‍රය",
+          "description": "පුරවා, ඔබේ සහතික කරන නිලධාරියා විසින් සහතික කළ.",
+          "required": true
+        },
+        {
+          "id": "birth-cert",
+          "name": "උප්පැන්න සහතිකය",
+          "description": "නැතහොත් අතිරේක දිස්ත්‍රික් රෙජිස්ට්‍රාර් විසින් සහතික කළ උපුටා ගැනීමක්. මුල් පිටපත රැගෙන එන්න.",
+          "required": true
+        },
+        {
+          "id": "photo-slip",
+          "name": "ඡායාරූප යොමු පත්‍රිකාව",
+          "description": "DRP හි ලියාපදිංචි ඡායාරූප ආයතනයකින්. ඡායාරූපය පසුගිය මාස 6 ඇතුළත ගත් එකක් විය යුතුය.",
+          "required": true
+        },
+        {
+          "id": "fee-receipt",
+          "name": "ගාස්තු රිසිට්පත",
+          "description": "අයදුම් ගාස්තුව ගෙවූ බවට සාක්ෂිය.",
+          "required": true
+        },
+        {
+          "id": "police-complaint",
+          "name": "නැතිවූ හැඳුනුම්පත පිළිබඳ පොලිස් පැමිණිල්ල",
+          "description": "ඔබ පැමිණිලි කළ පොලිස් ස්ථානයෙන් ලැබුණු මුල් පිටපත.",
+          "required": false
+        },
+        {
+          "id": "old-nic",
+          "name": "ඔබේ වර්තමාන ජාතික හැඳුනුම්පත",
+          "description": "තොරතුරු වෙනස් කරන විට හෝ හානි වූ කාඩ්පතක් වෙනුවට ගන්නා විට, ඔබ මීට පෙර භාවිතා කළ කාඩ්පත.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "photo",
+          "title": "DRP හි ලියාපදිංචි ඡායාරූප ආයතනයකින් ඡායාරූපය ගන්න",
+          "detail": "ආයතනය ඡායාරූපය DRP පද්ධතියට යවා ඔබට ඡායාරූප යොමු පත්‍රිකාවක් ලබා දෙයි. ඡායාරූපය මාස 6ක් වලංගුය; ආයතනයකට අය කළ හැකි උපරිම මුදල රු. 400කි."
+        },
+        {
+          "id": "fill-form",
+          "title": "DRP/1,7,8 අයදුම් පත්‍රය පුරවන්න",
+          "detail": "drp.gov.lk වෙතින් බාගත කරන්න, නැතහොත් ඔබේ ග්‍රාම නිලධාරීගෙන් ලබාගන්න."
+        },
+        {
+          "id": "certify",
+          "title": "අයදුම්පත සහතික කරවා ගන්න",
+          "detail": "ඔබේ ග්‍රාම නිලධාරී (පසුව ප්‍රාදේශීය ලේකම් ප්‍රතිඅත්සන් කරයි), පාසල හරහා අයදුම් කරන්නේ නම් විදුහල්පති, හෝ වතුයායක ජීවත් වන්නේ නම් වතු අධිකාරී මගින්."
+        },
+        {
+          "id": "pay",
+          "title": "ගාස්තුව ගෙවන්න",
+          "detail": "සාමාන්‍ය සේවාව: ඔබේ සහතික කරන නිලධාරියා හරහා. එක්දින සේවාව: එක්දින කවුළුවේදී (D පර්යන්තය, 9 වන මහල, ප්‍රධාන කාර්යාලය)."
+        },
+        {
+          "id": "submit",
+          "title": "අයදුම්පත භාර දෙන්න",
+          "detail": "සාමාන්‍ය සේවාව: ඔබේ සහතික කරන නිලධාරියා හරහා. එක්දින සේවාව: සියලු මුල් ලේඛන සමඟ පෙ.ව. 7.30 සිට ප.ව. 12.30 දක්වා බත්තරමුල්ල DRP ප්‍රධාන කාර්යාලයේ 9 වන මහලේ D පර්යන්තයට යන්න."
+        },
+        {
+          "id": "collect",
+          "title": "ඔබේ ජාතික හැඳුනුම්පත ලබාගන්න",
+          "detail": "සාමාන්‍ය සේවාව: මාස 3ක් පමණ ඇතුළත කාඩ්පත ඔබේ නිවසේ ලිපිනයට තැපැල් කෙරේ. එක්දින සේවාව: C පර්යන්තයේ රැඳී සිට, SMS එක ලැබුණු පසු A පර්යන්තයෙන් කාඩ්පත ලබාගන්න."
+        }
+      ],
+      "offices": [
+        {
+          "name": "පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව, ප්‍රධාන කාර්යාලය",
+          "address": "Suhurupaya, Sri Subuthipura Road, Battaramulla",
+          "hours": "එක්දින සේවාව: පෙ.ව. 7.30–ප.ව. 12.30 (D පර්යන්තය, 9 වන මහල). දුරකථන විමසීම්: සතියේ දිනවල පෙ.ව. 8.30–ප.ව. 4.15.",
+          "phone": "(011) 5226126 (NIC details), (011) 5226100"
+        },
+        {
+          "name": "දකුණු පළාත් කාර්යාලය, ගාල්ල",
+          "address": "ගාල්ල. යාමට පෙර අමතන්න.",
+          "hours": "එක්දින සේවාවද ලබා දෙයි.",
+          "phone": "091 2228348"
+        },
+        {
+          "name": "වෙනත් පළාත් කාර්යාල: කුරුණෑගල, මඩකලපුව, වවුනියාව",
+          "address": "ලිපිනය සඳහා කාර්යාලය අමතන්න.",
+          "phone": "Kurunegala 037 222 4337, Batticaloa 065 222 9449, Vavuniya 024 222 7201"
+        }
+      ],
+      "questions": [
+        {
+          "id": "application_type",
+          "text": "ඔබට අවශ්‍ය කුමක්ද?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "first",
+              "label": "මගේ පළමු හැඳුනුම්පත"
+            },
+            {
+              "value": "lost",
+              "label": "නැතිවූ හැඳුනුම්පතක් වෙනුවට"
+            },
+            {
+              "value": "change",
+              "label": "තොරතුරු වෙනස් කිරීම හෝ හානි වූ කාඩ්පතක් වෙනුවට"
+            }
+          ]
+        },
+        {
+          "id": "one_day",
+          "text": "ඔබට එක්දින සේවාව අවශ්‍යද (බත්තරමුල්ල හෝ ගාල්ලේ පමණි)?",
+          "type": "boolean"
+        }
+      ],
+      "forms": [
+        {
+          "id": "drp-1-7-8",
+          "name": "ජාතික හැඳුනුම්පත සඳහා අයදුම් පත්‍රය (DRP/1,7,8)",
+          "url": "https://drp.gov.lk/en/assets/formats/application.pdf"
+        }
+      ],
+      "notes": {
+        "apply-at-15": "වයස 15 සම්පූර්ණ වූ විට අයදුම් කරන්න. වසරකට වඩා ප්‍රමාද වුවහොත් රු. 2,500ක අමතර දඩයක් ගෙවිය යුතුය.",
+        "police-first": "පළමුව නැතිවූ හැඳුනුම්පත ළඟම පොලිස් ස්ථානයට පැමිණිලි කරන්න. ඔබට පොලිස් පැමිණිල්ලේ මුල් පිටපත අවශ්‍ය වේ.",
+        "one-day": "එක්දින සේවාව: පළමුව ඔබේ ග්‍රාම නිලධාරී සහ ප්‍රාදේශීය ලේකම් මගින් අයදුම්පත සහතික කරවා, සියලු මුල් ලේඛන සමඟ ප්‍රධාන කාර්යාලයට (බත්තරමුල්ල) හෝ ගාල්ල පළාත් කාර්යාලයට යන්න. අමතරව රු. 2,000ක් වැය වන අතර පැය 3ක් පමණ ගත වේ.",
+        "confirm-fee": "ගාස්තු වෙනස් විය හැක. ගෙවීමට පෙර drp.gov.lk හි වර්තමාන ගාස්තුව පරීක්ෂා කරන්න."
+      }
+    },
+    "ta": {
+      "name": "தேசிய அடையாள அட்டை பெறுதல்",
+      "summary": "15 வயதிலிருந்து உங்கள் முதல் தேசிய அடையாள அட்டையைப் பெறுங்கள், தொலைந்த அட்டைக்குப் பதிலாகப் புதிய அட்டை பெறுங்கள், அல்லது அட்டையிலுள்ள விவரங்களை மாற்றுங்கள்.",
+      "agency": "ஆட்பதிவுத் திணைக்களம்",
+      "processing_time": "சாதாரண சேவை: சுமார் 3 மாதங்களுக்குள் தபாலில் அனுப்பப்படும். ஒருநாள் சேவை: சுமார் 3 மணித்தியாலங்களுக்குள், பத்தரமுல்லை தலைமை அலுவலகத்தில் அல்லது காலி மாகாண அலுவலகத்தில்.",
+      "keywords": [
+        "அடையாள அட்டை",
+        "தேசிய அடையாள அட்டை",
+        "ஐடி",
+        "தொலைந்த அடையாள அட்டை",
+        "பிரதி",
+        "ஒருநாள் சேவை",
+        "ஆட்பதிவு"
+      ],
+      "fees": {
+        "first": "முதல் தேசிய அடையாள அட்டை",
+        "amended": "திருத்திய அடையாள அட்டை (விவர மாற்றம் அல்லது சேதமடைந்த அட்டை)",
+        "lost": "தொலைந்த அடையாள அட்டையின் பிரதி",
+        "one-day": "ஒருநாள் சேவை (மேலே உள்ள கட்டணத்துடன் மேலதிகமாக)",
+        "post": "தொலைந்த அல்லது திருத்திய அட்டைக்கான பதிவுத் தபால் (சாதாரண சேவை)",
+        "late": "15 வயது பூர்த்தியாகி ஒரு வருடத்துக்குப் பின் விண்ணப்பித்தால் அபராதம்",
+        "translation": "தேசிய அடையாள அட்டையின் ஆங்கில மொழிபெயர்ப்பு"
+      },
+      "documents": [
+        {
+          "id": "application",
+          "name": "DRP/1,7,8 விண்ணப்பப் படிவம்",
+          "description": "நிரப்பி, உங்கள் உறுதிப்படுத்தும் அலுவலரால் உறுதிப்படுத்தப்பட்டது.",
+          "required": true
+        },
+        {
+          "id": "birth-cert",
+          "name": "பிறப்புச் சான்றிதழ்",
+          "description": "அல்லது மேலதிக மாவட்டப் பதிவாளரால் உறுதிப்படுத்தப்பட்ட பிரதித்தெடுப்பு. மூலப் பிரதியைக் கொண்டு வாருங்கள்.",
+          "required": true
+        },
+        {
+          "id": "photo-slip",
+          "name": "புகைப்படக் குறிப்புச் சீட்டு",
+          "description": "ஆட்பதிவுத் திணைக்களத்தில் பதிவுசெய்யப்பட்ட புகைப்பட நிலையத்திலிருந்து. புகைப்படம் கடந்த 6 மாதங்களுக்குள் எடுக்கப்பட்டிருக்க வேண்டும்.",
+          "required": true
+        },
+        {
+          "id": "fee-receipt",
+          "name": "கட்டணப் பற்றுச்சீட்டு",
+          "description": "விண்ணப்பக் கட்டணம் செலுத்தியதற்கான சான்று.",
+          "required": true
+        },
+        {
+          "id": "police-complaint",
+          "name": "தொலைந்த அடையாள அட்டை பற்றிய பொலிஸ் முறைப்பாடு",
+          "description": "நீங்கள் முறைப்பாடு செய்த பொலிஸ் நிலையத்திலிருந்து பெற்ற மூலப் பிரதி.",
+          "required": false
+        },
+        {
+          "id": "old-nic",
+          "name": "உங்கள் தற்போதைய அடையாள அட்டை",
+          "description": "விவரங்களை மாற்றும்போது அல்லது சேதமடைந்த அட்டைக்குப் பதில் பெறும்போது, நீங்கள் முன்பு பயன்படுத்திய அட்டை.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "photo",
+          "title": "பதிவுசெய்யப்பட்ட புகைப்பட நிலையத்தில் புகைப்படம் எடுங்கள்",
+          "detail": "நிலையம் புகைப்படத்தை ஆட்பதிவுத் திணைக்கள முறைமைக்கு அனுப்பி உங்களுக்குப் புகைப்படக் குறிப்புச் சீட்டை வழங்கும். புகைப்படம் 6 மாதங்களுக்குச் செல்லுபடியாகும்; நிலையம் அதிகபட்சம் ரூ. 400 அறவிடலாம்."
+        },
+        {
+          "id": "fill-form",
+          "title": "DRP/1,7,8 விண்ணப்பப் படிவத்தை நிரப்புங்கள்",
+          "detail": "drp.gov.lk இலிருந்து பதிவிறக்குங்கள், அல்லது உங்கள் கிராம உத்தியோகத்தரிடம் பெறுங்கள்."
+        },
+        {
+          "id": "certify",
+          "title": "விண்ணப்பத்தை உறுதிப்படுத்துங்கள்",
+          "detail": "உங்கள் கிராம உத்தியோகத்தர் (பின்னர் பிரதேச செயலாளர் மேலொப்பமிடுவார்), பாடசாலை மூலம் விண்ணப்பித்தால் அதிபர், அல்லது தோட்டத்தில் வசித்தால் தோட்ட அத்தியட்சகர் மூலம்."
+        },
+        {
+          "id": "pay",
+          "title": "கட்டணத்தைச் செலுத்துங்கள்",
+          "detail": "சாதாரண சேவை: உங்கள் உறுதிப்படுத்தும் அலுவலர் மூலம். ஒருநாள் சேவை: ஒருநாள் சேவைப் பீடத்தில் (D முனையம், 9ஆம் மாடி, தலைமை அலுவலகம்)."
+        },
+        {
+          "id": "submit",
+          "title": "விண்ணப்பத்தைக் கையளியுங்கள்",
+          "detail": "சாதாரண சேவை: உங்கள் உறுதிப்படுத்தும் அலுவலர் மூலம். ஒருநாள் சேவை: எல்லா மூல ஆவணங்களுடனும் மு.ப. 7.30 முதல் பி.ப. 12.30 வரை பத்தரமுல்லை தலைமை அலுவலகத்தின் 9ஆம் மாடி D முனையத்துக்குச் செல்லுங்கள்."
+        },
+        {
+          "id": "collect",
+          "title": "உங்கள் அடையாள அட்டையைப் பெறுங்கள்",
+          "detail": "சாதாரண சேவை: சுமார் 3 மாதங்களுக்குள் உங்கள் வீட்டு முகவரிக்குத் தபாலில் அனுப்பப்படும். ஒருநாள் சேவை: C முனையத்தில் காத்திருந்து, SMS வந்ததும் A முனையத்தில் அட்டையைப் பெறுங்கள்."
+        }
+      ],
+      "offices": [
+        {
+          "name": "ஆட்பதிவுத் திணைக்களம், தலைமை அலுவலகம்",
+          "address": "Suhurupaya, Sri Subuthipura Road, Battaramulla",
+          "hours": "ஒருநாள் சேவை: மு.ப. 7.30–பி.ப. 12.30 (D முனையம், 9ஆம் மாடி). தொலைபேசி விசாரணை: வார நாட்களில் மு.ப. 8.30–பி.ப. 4.15.",
+          "phone": "(011) 5226126 (NIC details), (011) 5226100"
+        },
+        {
+          "name": "தென் மாகாண அலுவலகம், காலி",
+          "address": "காலி. செல்வதற்கு முன் அழையுங்கள்.",
+          "hours": "ஒருநாள் சேவையும் வழங்குகிறது.",
+          "phone": "091 2228348"
+        },
+        {
+          "name": "ஏனைய மாகாண அலுவலகங்கள்: குருநாகல், மட்டக்களப்பு, வவுனியா",
+          "address": "முகவரிக்கு அலுவலகத்தை அழையுங்கள்.",
+          "phone": "Kurunegala 037 222 4337, Batticaloa 065 222 9449, Vavuniya 024 222 7201"
+        }
+      ],
+      "questions": [
+        {
+          "id": "application_type",
+          "text": "உங்களுக்கு என்ன தேவை?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "first",
+              "label": "எனது முதல் அடையாள அட்டை"
+            },
+            {
+              "value": "lost",
+              "label": "தொலைந்த அடையாள அட்டைக்குப் பதில்"
+            },
+            {
+              "value": "change",
+              "label": "விவர மாற்றம் அல்லது சேதமடைந்த அட்டைக்குப் பதில்"
+            }
+          ]
+        },
+        {
+          "id": "one_day",
+          "text": "உங்களுக்கு ஒருநாள் சேவை வேண்டுமா (பத்தரமுல்லை அல்லது காலியில் மட்டும்)?",
+          "type": "boolean"
+        }
+      ],
+      "forms": [
+        {
+          "id": "drp-1-7-8",
+          "name": "தேசிய அடையாள அட்டைக்கான விண்ணப்பம் (DRP/1,7,8)",
+          "url": "https://drp.gov.lk/en/assets/formats/application.pdf"
+        }
+      ],
+      "notes": {
+        "apply-at-15": "15 வயது பூர்த்தியானதும் விண்ணப்பியுங்கள். ஒரு வருடத்துக்கு மேல் தாமதித்தால் ரூ. 2,500 மேலதிக அபராதம் செலுத்த வேண்டும்.",
+        "police-first": "முதலில் தொலைந்த அடையாள அட்டை பற்றி அருகிலுள்ள பொலிஸ் நிலையத்தில் முறைப்பாடு செய்யுங்கள். பொலிஸ் முறைப்பாட்டின் மூலப் பிரதி தேவை.",
+        "one-day": "ஒருநாள் சேவை: முதலில் உங்கள் கிராம உத்தியோகத்தர் மற்றும் பிரதேச செயலாளரால் விண்ணப்பத்தை உறுதிப்படுத்தி, எல்லா மூல ஆவணங்களுடனும் தலைமை அலுவலகத்துக்கு (பத்தரமுல்லை) அல்லது காலி மாகாண அலுவலகத்துக்குச் செல்லுங்கள். மேலதிகமாக ரூ. 2,000 செலவாகும், சுமார் 3 மணித்தியாலங்கள் ஆகும்.",
+        "confirm-fee": "கட்டணங்கள் மாறலாம். செலுத்தும் முன் drp.gov.lk இல் தற்போதைய கட்டணத்தைச் சரிபார்க்கவும்."
+      }
+    }
+  }
+}

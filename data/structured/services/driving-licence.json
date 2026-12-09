@@ -1,0 +1,584 @@
+{
+  "_id": "driving-licence",
+  "category": "vehicles",
+  "source_url": "https://dmt.gov.lk/driving-licence/new-driving-licence",
+  "last_verified": "2026-12-02",
+  "related": [
+    "nic",
+    "birth-certificate"
+  ],
+  "prerequisites": [
+    { "document": "nic", "service": "nic" },
+    { "document": "birth-cert", "service": "birth-certificate" }
+  ],
+  "fees": [
+    {
+      "id": "one-class",
+      "amount": 2500,
+      "currency": "LKR"
+    },
+    {
+      "id": "one-class-same-day",
+      "amount": 3500,
+      "currency": "LKR"
+    },
+    {
+      "id": "two-classes",
+      "amount": 3000,
+      "currency": "LKR"
+    },
+    {
+      "id": "two-classes-same-day",
+      "amount": 4000,
+      "currency": "LKR"
+    },
+    {
+      "id": "three-classes",
+      "amount": 3500,
+      "currency": "LKR"
+    },
+    {
+      "id": "three-classes-same-day",
+      "amount": 4500,
+      "currency": "LKR"
+    },
+    {
+      "id": "add-class",
+      "amount": 2500,
+      "currency": "LKR"
+    },
+    {
+      "id": "add-class-same-day",
+      "amount": 3500,
+      "currency": "LKR"
+    },
+    {
+      "id": "written-retest",
+      "amount": 500,
+      "currency": "LKR"
+    },
+    {
+      "id": "practical-retest",
+      "amount": 1000,
+      "currency": "LKR"
+    },
+    {
+      "id": "l-plates",
+      "amount": 1000,
+      "currency": "LKR"
+    },
+    {
+      "id": "post",
+      "amount": 225,
+      "currency": "LKR"
+    }
+  ],
+  "rules": [
+    {
+      "when": {
+        "licence_type": "light"
+      },
+      "exclude_documents": [
+        "current-licence"
+      ],
+      "notes": [
+        "light-ages",
+        "confirm-fee"
+      ]
+    },
+    {
+      "when": {
+        "licence_type": "heavy"
+      },
+      "require_documents": [
+        "current-licence"
+      ],
+      "exclude_documents": [
+        "birth-cert"
+      ],
+      "notes": [
+        "heavy-rules",
+        "confirm-fee"
+      ]
+    },
+    {
+      "when": {
+        "office_type": "online"
+      },
+      "exclude_documents": [
+        "photos"
+      ],
+      "notes": [
+        "photos-at-office"
+      ]
+    },
+    {
+      "when": {
+        "office_type": "offline"
+      },
+      "require_documents": [
+        "photos"
+      ]
+    }
+  ],
+  "content": {
+    "en": {
+      "name": "Get a driving licence",
+      "summary": "Get your first driving licence (learner's permit, written and practical tests), or add heavy vehicles to your licence.",
+      "agency": "Department of Motor Traffic",
+      "processing_time": "At least 3 months: you practise with a learner's permit (valid up to 18 months) before the practical test. Same-day service is available for a higher fee.",
+      "keywords": [
+        "driving licence",
+        "driving license",
+        "learner",
+        "learner's permit",
+        "dmt",
+        "motor traffic",
+        "car",
+        "motorcycle",
+        "bike",
+        "three-wheeler",
+        "heavy vehicle",
+        "written test",
+        "trial"
+      ],
+      "fees": {
+        "one-class": "Learner's permit and licence, one vehicle class, normal service",
+        "one-class-same-day": "Learner's permit and licence, one vehicle class, same-day service",
+        "two-classes": "Learner's permit and licence, two classes at once, normal service",
+        "two-classes-same-day": "Learner's permit and licence, two classes at once, same-day service",
+        "three-classes": "Learner's permit and licence, three or more classes, normal service",
+        "three-classes-same-day": "Learner's permit and licence, three or more classes, same-day service",
+        "add-class": "Adding a vehicle class to your licence (e.g. heavy vehicles), normal service",
+        "add-class-same-day": "Adding a vehicle class to your licence, same-day service",
+        "written-retest": "Re-sitting the written test",
+        "practical-retest": "Re-sitting the practical test",
+        "l-plates": "A pair of \"L\" plates (11\" × 9\"; the 5\" × 4\" size is Rs 500)",
+        "post": "Postal charges (packaging, delivery and courier)"
+      },
+      "documents": [
+        {
+          "id": "nic",
+          "name": "National Identity Card",
+          "description": "Or a valid passport that shows your NIC number.",
+          "required": true
+        },
+        {
+          "id": "birth-cert",
+          "name": "Birth certificate",
+          "description": "The original, for your first driving licence.",
+          "required": true
+        },
+        {
+          "id": "medical",
+          "name": "Medical certificate",
+          "description": "Aptitude Medical Certificate from the National Transport Medical Institution, from the last 6 months.",
+          "required": true
+        },
+        {
+          "id": "photos",
+          "name": "Two photos",
+          "description": "Passport size, black and white, white background. Only at offices that don't take photos themselves.",
+          "required": false
+        },
+        {
+          "id": "current-licence",
+          "name": "Your current driving licence",
+          "description": "A light-vehicle licence (class B or B1) you have held for at least 2 years.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "medical",
+          "title": "Get your medical certificate",
+          "detail": "From the National Transport Medical Institution. It is valid for 6 months."
+        },
+        {
+          "id": "register",
+          "title": "Register at a Department of Motor Traffic office",
+          "detail": "Go in person with your documents and pay the fee."
+        },
+        {
+          "id": "written-test",
+          "title": "Sit the written test",
+          "detail": "From age 17 for light vehicles, or 20 for heavy vehicles."
+        },
+        {
+          "id": "learner-permit",
+          "title": "Get your learner's permit and practise",
+          "detail": "After passing the written test you get a learner's permit, valid for up to 18 months."
+        },
+        {
+          "id": "practical-test",
+          "title": "Sit the practical test",
+          "detail": "At least 3 months after getting the learner's permit, and from age 18 (21 for heavy vehicles). You must pass it."
+        },
+        {
+          "id": "licence",
+          "title": "Get your smart card licence",
+          "detail": "At the office, or by post for a postal charge."
+        }
+      ],
+      "offices": [
+        {
+          "name": "Department of Motor Traffic, Head Office",
+          "address": "No. 341, Elvitigala Mawatha, Colombo 05",
+          "phone": "+94 11 269 4331, info@dmt.gov.lk"
+        },
+        {
+          "name": "Driving licence head office, Werahera",
+          "address": "Werahera. Photos are taken at the office.",
+          "hours": "Check the hours with the department before you go."
+        },
+        {
+          "name": "District offices that take photos (online method)",
+          "address": "Kurunegala, Hambantota, Gampaha (and the Negombo sub-office), Anuradhapura, Kalutara, Jaffna, Monaragala. Other district offices need two printed photos."
+        }
+      ],
+      "questions": [
+        {
+          "id": "licence_type",
+          "text": "What do you want to drive?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "light",
+              "label": "Car, van, three-wheeler or motorcycle (first licence)"
+            },
+            {
+              "value": "heavy",
+              "label": "Heavy vehicles: lorry or bus (I already have a licence)"
+            }
+          ]
+        },
+        {
+          "id": "office_type",
+          "text": "Which office will you go to?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "online",
+              "label": "Werahera, Kurunegala, Hambantota, Gampaha/Negombo, Anuradhapura, Kalutara, Jaffna or Monaragala"
+            },
+            {
+              "value": "offline",
+              "label": "Another district office"
+            }
+          ]
+        }
+      ],
+      "forms": [],
+      "notes": {
+        "light-ages": "Written test from age 17. Practical test from age 18, at least 3 months after you get the learner's permit.",
+        "heavy-rules": "You need a class B or B1 licence held for at least 2 years. Written test from 20, practical test from 21. Minimum height: 4 feet 10 inches for a light lorry or bus, 5 feet for a lorry or bus.",
+        "photos-at-office": "No need to bring photos: they are taken at the office.",
+        "confirm-fee": "Fees can change. Check the current fee on dmt.gov.lk before you pay."
+      }
+    },
+    "si": {
+      "name": "රියදුරු බලපත්‍රයක් ලබාගැනීම",
+      "summary": "ඔබේ පළමු රියදුරු බලපත්‍රය ලබාගන්න (ඉගෙනුම් බලපත්‍රය, ලිඛිත සහ ප්‍රායෝගික පරීක්ෂණ), නැතහොත් ඔබේ බලපත්‍රයට බර වාහන එක් කරන්න.",
+      "agency": "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව",
+      "processing_time": "අවම වශයෙන් මාස 3ක්: ප්‍රායෝගික පරීක්ෂණයට පෙර ඉගෙනුම් බලපත්‍රයක් (මාස 18ක් දක්වා වලංගු) සමඟ පුහුණු විය යුතුය. වැඩි ගාස්තුවකට එදින සේවාවද ඇත.",
+      "keywords": [
+        "රියදුරු බලපත්‍රය",
+        "ලයිසන්",
+        "ඉගෙනුම් බලපත්‍රය",
+        "මෝටර් රථ ප්‍රවාහන",
+        "කාර්",
+        "යතුරුපැදි",
+        "බයිසිකල්",
+        "ත්‍රීරෝද",
+        "බර වාහන",
+        "ලිඛිත පරීක්ෂණය",
+        "ට්‍රයල්"
+      ],
+      "fees": {
+        "one-class": "ඉගෙනුම් බලපත්‍රය සහ බලපත්‍රය, එක් වාහන පන්තියක්, සාමාන්‍ය සේවාව",
+        "one-class-same-day": "ඉගෙනුම් බලපත්‍රය සහ බලපත්‍රය, එක් වාහන පන්තියක්, එදින සේවාව",
+        "two-classes": "ඉගෙනුම් බලපත්‍රය සහ බලපත්‍රය, පන්ති දෙකක් එකවර, සාමාන්‍ය සේවාව",
+        "two-classes-same-day": "ඉගෙනුම් බලපත්‍රය සහ බලපත්‍රය, පන්ති දෙකක් එකවර, එදින සේවාව",
+        "three-classes": "ඉගෙනුම් බලපත්‍රය සහ බලපත්‍රය, පන්ති තුනක් හෝ වැඩි, සාමාන්‍ය සේවාව",
+        "three-classes-same-day": "ඉගෙනුම් බලපත්‍රය සහ බලපත්‍රය, පන්ති තුනක් හෝ වැඩි, එදින සේවාව",
+        "add-class": "ඔබේ බලපත්‍රයට වාහන පන්තියක් එක් කිරීම (උදා: බර වාහන), සාමාන්‍ය සේවාව",
+        "add-class-same-day": "ඔබේ බලපත්‍රයට වාහන පන්තියක් එක් කිරීම, එදින සේවාව",
+        "written-retest": "ලිඛිත පරීක්ෂණයට නැවත පෙනී සිටීම",
+        "practical-retest": "ප්‍රායෝගික පරීක්ෂණයට නැවත පෙනී සිටීම",
+        "l-plates": "\"L\" පුවරු යුගලයක් (අඟල් 11 × 9; අඟල් 5 × 4 ප්‍රමාණය රු. 500)",
+        "post": "තැපැල් ගාස්තු (ඇසුරුම්, බෙදාහැරීම සහ කුරියර්)"
+      },
+      "documents": [
+        {
+          "id": "nic",
+          "name": "ජාතික හැඳුනුම්පත",
+          "description": "නැතහොත් ඔබේ ජාතික හැඳුනුම්පත් අංකය සඳහන් වලංගු ගමන් බලපත්‍රයක්.",
+          "required": true
+        },
+        {
+          "id": "birth-cert",
+          "name": "උප්පැන්න සහතිකය",
+          "description": "ඔබේ පළමු රියදුරු බලපත්‍රය සඳහා මුල් පිටපත.",
+          "required": true
+        },
+        {
+          "id": "medical",
+          "name": "වෛද්‍ය සහතිකය",
+          "description": "ජාතික ප්‍රවාහන වෛද්‍ය ආයතනයෙන් ලබාගත්, පසුගිය මාස 6 ඇතුළත යෝග්‍යතා වෛද්‍ය සහතිකය.",
+          "required": true
+        },
+        {
+          "id": "photos",
+          "name": "ඡායාරූප දෙකක්",
+          "description": "ගමන් බලපත්‍ර ප්‍රමාණය, කළු සුදු, සුදු පසුබිම. ඡායාරූප තමන්ම නොගන්නා කාර්යාලවල පමණි.",
+          "required": false
+        },
+        {
+          "id": "current-licence",
+          "name": "ඔබේ වර්තමාන රියදුරු බලපත්‍රය",
+          "description": "ඔබ අවම වශයෙන් වසර 2ක් තබාගෙන සිටින සැහැල්ලු වාහන බලපත්‍රයක් (B හෝ B1 පන්තිය).",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "medical",
+          "title": "ඔබේ වෛද්‍ය සහතිකය ලබාගන්න",
+          "detail": "ජාතික ප්‍රවාහන වෛද්‍ය ආයතනයෙන්. එය මාස 6ක් වලංගුය."
+        },
+        {
+          "id": "register",
+          "title": "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තු කාර්යාලයක ලියාපදිංචි වන්න",
+          "detail": "ඔබේ ලේඛන සමඟ පෞද්ගලිකව ගොස් ගාස්තුව ගෙවන්න."
+        },
+        {
+          "id": "written-test",
+          "title": "ලිඛිත පරීක්ෂණයට පෙනී සිටින්න",
+          "detail": "සැහැල්ලු වාහන සඳහා වයස 17 සිට, බර වාහන සඳහා වයස 20 සිට."
+        },
+        {
+          "id": "learner-permit",
+          "title": "ඔබේ ඉගෙනුම් බලපත්‍රය ලබාගෙන පුහුණු වන්න",
+          "detail": "ලිඛිත පරීක්ෂණය සමත් වූ පසු මාස 18ක් දක්වා වලංගු ඉගෙනුම් බලපත්‍රයක් ලැබේ."
+        },
+        {
+          "id": "practical-test",
+          "title": "ප්‍රායෝගික පරීක්ෂණයට පෙනී සිටින්න",
+          "detail": "ඉගෙනුම් බලපත්‍රය ලැබී අවම වශයෙන් මාස 3කට පසු, වයස 18 සිට (බර වාහන සඳහා 21). එය සමත් විය යුතුමය."
+        },
+        {
+          "id": "licence",
+          "title": "ඔබේ ස්මාර්ට් කාඩ් බලපත්‍රය ලබාගන්න",
+          "detail": "කාර්යාලයෙන්, නැතහොත් තැපැල් ගාස්තුවක් ගෙවා තැපෑලෙන්."
+        }
+      ],
+      "offices": [
+        {
+          "name": "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව, ප්‍රධාන කාර්යාලය",
+          "address": "No. 341, Elvitigala Mawatha, Colombo 05",
+          "phone": "+94 11 269 4331, info@dmt.gov.lk"
+        },
+        {
+          "name": "රියදුරු බලපත්‍ර ප්‍රධාන කාර්යාලය, වේරහැර",
+          "address": "වේරහැර. ඡායාරූප කාර්යාලයේදී ගනු ලැබේ.",
+          "hours": "යාමට පෙර දෙපාර්තමේන්තුවෙන් වේලාවන් පරීක්ෂා කරන්න."
+        },
+        {
+          "name": "ඡායාරූප ගන්නා දිස්ත්‍රික් කාර්යාල (මාර්ගගත ක්‍රමය)",
+          "address": "කුරුණෑගල, හම්බන්තොට, ගම්පහ (සහ මීගමුව උප කාර්යාලය), අනුරාධපුරය, කළුතර, යාපනය, මොණරාගල. අනෙක් දිස්ත්‍රික් කාර්යාලවලට මුද්‍රිත ඡායාරූප දෙකක් අවශ්‍යයි."
+        }
+      ],
+      "questions": [
+        {
+          "id": "licence_type",
+          "text": "ඔබට පැදවීමට අවශ්‍ය කුමක්ද?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "light",
+              "label": "කාර්, වෑන්, ත්‍රීරෝද හෝ යතුරුපැදි (පළමු බලපත්‍රය)"
+            },
+            {
+              "value": "heavy",
+              "label": "බර වාහන: ලොරි හෝ බස් (මට දැනටමත් බලපත්‍රයක් ඇත)"
+            }
+          ]
+        },
+        {
+          "id": "office_type",
+          "text": "ඔබ යන්නේ කුමන කාර්යාලයටද?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "online",
+              "label": "වේරහැර, කුරුණෑගල, හම්බන්තොට, ගම්පහ/මීගමුව, අනුරාධපුරය, කළුතර, යාපනය හෝ මොණරාගල"
+            },
+            {
+              "value": "offline",
+              "label": "වෙනත් දිස්ත්‍රික් කාර්යාලයක්"
+            }
+          ]
+        }
+      ],
+      "forms": [],
+      "notes": {
+        "light-ages": "ලිඛිත පරීක්ෂණය වයස 17 සිට. ප්‍රායෝගික පරීක්ෂණය වයස 18 සිට, ඉගෙනුම් බලපත්‍රය ලැබී අවම වශයෙන් මාස 3කට පසු.",
+        "heavy-rules": "ඔබට අවම වශයෙන් වසර 2ක් තබාගෙන සිටින B හෝ B1 පන්තියේ බලපත්‍රයක් අවශ්‍යයි. ලිඛිත පරීක්ෂණය 20 සිට, ප්‍රායෝගික පරීක්ෂණය 21 සිට. අවම උස: සැහැල්ලු ලොරි හෝ බස් සඳහා අඩි 4 අඟල් 10, ලොරි හෝ බස් සඳහා අඩි 5.",
+        "photos-at-office": "ඡායාරූප රැගෙන ඒම අවශ්‍ය නැත: ඒවා කාර්යාලයේදී ගනු ලැබේ.",
+        "confirm-fee": "ගාස්තු වෙනස් විය හැක. ගෙවීමට පෙර dmt.gov.lk හි වර්තමාන ගාස්තුව පරීක්ෂා කරන්න."
+      }
+    },
+    "ta": {
+      "name": "சாரதி அனுமதிப் பத்திரம் பெறுதல்",
+      "summary": "உங்கள் முதல் சாரதி அனுமதிப் பத்திரத்தைப் பெறுங்கள் (பழகுநர் அனுமதிப் பத்திரம், எழுத்து மற்றும் செயன்முறைப் பரீட்சைகள்), அல்லது உங்கள் அனுமதிப் பத்திரத்தில் கனரக வாகனங்களைச் சேர்க்கவும்.",
+      "agency": "மோட்டார் போக்குவரத்துத் திணைக்களம்",
+      "processing_time": "குறைந்தது 3 மாதங்கள்: செயன்முறைப் பரீட்சைக்கு முன் பழகுநர் அனுமதிப் பத்திரத்துடன் (18 மாதங்கள் வரை செல்லுபடி) பயிற்சி செய்ய வேண்டும். அதிக கட்டணத்தில் அதே நாள் சேவையும் உண்டு.",
+      "keywords": [
+        "சாரதி அனுமதிப் பத்திரம்",
+        "லைசன்ஸ்",
+        "ஓட்டுநர் உரிமம்",
+        "பழகுநர் அனுமதிப் பத்திரம்",
+        "மோட்டார் போக்குவரத்து",
+        "கார்",
+        "மோட்டார் சைக்கிள்",
+        "முச்சக்கர வண்டி",
+        "கனரக வாகனம்",
+        "எழுத்துப் பரீட்சை",
+        "ட்ரயல்"
+      ],
+      "fees": {
+        "one-class": "பழகுநர் அனுமதிப் பத்திரமும் அனுமதிப் பத்திரமும், ஒரு வாகன வகுப்பு, சாதாரண சேவை",
+        "one-class-same-day": "பழகுநர் அனுமதிப் பத்திரமும் அனுமதிப் பத்திரமும், ஒரு வாகன வகுப்பு, அதே நாள் சேவை",
+        "two-classes": "பழகுநர் அனுமதிப் பத்திரமும் அனுமதிப் பத்திரமும், ஒரே நேரத்தில் இரண்டு வகுப்புகள், சாதாரண சேவை",
+        "two-classes-same-day": "பழகுநர் அனுமதிப் பத்திரமும் அனுமதிப் பத்திரமும், ஒரே நேரத்தில் இரண்டு வகுப்புகள், அதே நாள் சேவை",
+        "three-classes": "பழகுநர் அனுமதிப் பத்திரமும் அனுமதிப் பத்திரமும், மூன்று அல்லது அதற்கு மேற்பட்ட வகுப்புகள், சாதாரண சேவை",
+        "three-classes-same-day": "பழகுநர் அனுமதிப் பத்திரமும் அனுமதிப் பத்திரமும், மூன்று அல்லது அதற்கு மேற்பட்ட வகுப்புகள், அதே நாள் சேவை",
+        "add-class": "உங்கள் அனுமதிப் பத்திரத்தில் வாகன வகுப்பைச் சேர்த்தல் (எ.கா. கனரக வாகனங்கள்), சாதாரண சேவை",
+        "add-class-same-day": "உங்கள் அனுமதிப் பத்திரத்தில் வாகன வகுப்பைச் சேர்த்தல், அதே நாள் சேவை",
+        "written-retest": "எழுத்துப் பரீட்சைக்கு மீண்டும் தோற்றுதல்",
+        "practical-retest": "செயன்முறைப் பரீட்சைக்கு மீண்டும் தோற்றுதல்",
+        "l-plates": "ஒரு சோடி \"L\" தகடுகள் (11 × 9 அங்குலம்; 5 × 4 அங்குல அளவு ரூ. 500)",
+        "post": "தபால் கட்டணம் (பொதியிடல், விநியோகம் மற்றும் கூரியர்)"
+      },
+      "documents": [
+        {
+          "id": "nic",
+          "name": "தேசிய அடையாள அட்டை",
+          "description": "அல்லது உங்கள் தேசிய அடையாள அட்டை இலக்கம் உள்ள செல்லுபடியான கடவுச்சீட்டு.",
+          "required": true
+        },
+        {
+          "id": "birth-cert",
+          "name": "பிறப்புச் சான்றிதழ்",
+          "description": "உங்கள் முதல் சாரதி அனுமதிப் பத்திரத்துக்கு மூலப் பிரதி.",
+          "required": true
+        },
+        {
+          "id": "medical",
+          "name": "மருத்துவச் சான்றிதழ்",
+          "description": "தேசிய போக்குவரத்து மருத்துவ நிறுவனத்திடமிருந்து, கடந்த 6 மாதங்களுக்குள் பெற்ற தகைமை மருத்துவச் சான்றிதழ்.",
+          "required": true
+        },
+        {
+          "id": "photos",
+          "name": "இரண்டு புகைப்படங்கள்",
+          "description": "கடவுச்சீட்டு அளவு, கறுப்பு வெள்ளை, வெள்ளைப் பின்னணி. தாங்களே புகைப்படம் எடுக்காத அலுவலகங்களில் மட்டும்.",
+          "required": false
+        },
+        {
+          "id": "current-licence",
+          "name": "உங்கள் தற்போதைய சாரதி அனுமதிப் பத்திரம்",
+          "description": "குறைந்தது 2 ஆண்டுகள் வைத்திருக்கும் இலகு வாகன அனுமதிப் பத்திரம் (B அல்லது B1 வகுப்பு).",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "medical",
+          "title": "உங்கள் மருத்துவச் சான்றிதழைப் பெறுங்கள்",
+          "detail": "தேசிய போக்குவரத்து மருத்துவ நிறுவனத்திடமிருந்து. இது 6 மாதங்களுக்குச் செல்லுபடியாகும்."
+        },
+        {
+          "id": "register",
+          "title": "மோட்டார் போக்குவரத்துத் திணைக்கள அலுவலகத்தில் பதிவுசெய்யுங்கள்",
+          "detail": "உங்கள் ஆவணங்களுடன் நேரில் சென்று கட்டணத்தைச் செலுத்துங்கள்."
+        },
+        {
+          "id": "written-test",
+          "title": "எழுத்துப் பரீட்சைக்குத் தோற்றுங்கள்",
+          "detail": "இலகு வாகனங்களுக்கு 17 வயதிலிருந்து, கனரக வாகனங்களுக்கு 20 வயதிலிருந்து."
+        },
+        {
+          "id": "learner-permit",
+          "title": "பழகுநர் அனுமதிப் பத்திரம் பெற்றுப் பயிற்சி செய்யுங்கள்",
+          "detail": "எழுத்துப் பரீட்சையில் சித்தியடைந்ததும் 18 மாதங்கள் வரை செல்லுபடியான பழகுநர் அனுமதிப் பத்திரம் கிடைக்கும்."
+        },
+        {
+          "id": "practical-test",
+          "title": "செயன்முறைப் பரீட்சைக்குத் தோற்றுங்கள்",
+          "detail": "பழகுநர் அனுமதிப் பத்திரம் கிடைத்துக் குறைந்தது 3 மாதங்களுக்குப் பின், 18 வயதிலிருந்து (கனரக வாகனங்களுக்கு 21). இதில் சித்தியடைய வேண்டும்."
+        },
+        {
+          "id": "licence",
+          "title": "உங்கள் ஸ்மார்ட் அட்டை அனுமதிப் பத்திரத்தைப் பெறுங்கள்",
+          "detail": "அலுவலகத்தில், அல்லது தபால் கட்டணம் செலுத்தித் தபாலில்."
+        }
+      ],
+      "offices": [
+        {
+          "name": "மோட்டார் போக்குவரத்துத் திணைக்களம், தலைமை அலுவலகம்",
+          "address": "No. 341, Elvitigala Mawatha, Colombo 05",
+          "phone": "+94 11 269 4331, info@dmt.gov.lk"
+        },
+        {
+          "name": "சாரதி அனுமதிப் பத்திரத் தலைமை அலுவலகம், வேரஹெர",
+          "address": "வேரஹெர. புகைப்படங்கள் அலுவலகத்தில் எடுக்கப்படும்.",
+          "hours": "செல்வதற்கு முன் திணைக்களத்திடம் நேரத்தைச் சரிபார்க்கவும்."
+        },
+        {
+          "name": "புகைப்படம் எடுக்கும் மாவட்ட அலுவலகங்கள் (இணையவழி முறை)",
+          "address": "குருநாகல், அம்பாந்தோட்டை, கம்பஹா (மற்றும் நீர்கொழும்பு உப அலுவலகம்), அநுராதபுரம், களுத்துறை, யாழ்ப்பாணம், மொனராகலை. ஏனைய மாவட்ட அலுவலகங்களுக்கு அச்சிட்ட இரண்டு புகைப்படங்கள் தேவை."
+        }
+      ],
+      "questions": [
+        {
+          "id": "licence_type",
+          "text": "நீங்கள் எதை ஓட்ட விரும்புகிறீர்கள்?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "light",
+              "label": "கார், வேன், முச்சக்கர வண்டி அல்லது மோட்டார் சைக்கிள் (முதல் அனுமதிப் பத்திரம்)"
+            },
+            {
+              "value": "heavy",
+              "label": "கனரக வாகனங்கள்: லொறி அல்லது பஸ் (என்னிடம் ஏற்கனவே அனுமதிப் பத்திரம் உள்ளது)"
+            }
+          ]
+        },
+        {
+          "id": "office_type",
+          "text": "நீங்கள் எந்த அலுவலகத்துக்குச் செல்வீர்கள்?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "online",
+              "label": "வேரஹெர, குருநாகல், அம்பாந்தோட்டை, கம்பஹா/நீர்கொழும்பு, அநுராதபுரம், களுத்துறை, யாழ்ப்பாணம் அல்லது மொனராகலை"
+            },
+            {
+              "value": "offline",
+              "label": "வேறொரு மாவட்ட அலுவலகம்"
+            }
+          ]
+        }
+      ],
+      "forms": [],
+      "notes": {
+        "light-ages": "எழுத்துப் பரீட்சை 17 வயதிலிருந்து. செயன்முறைப் பரீட்சை 18 வயதிலிருந்து, பழகுநர் அனுமதிப் பத்திரம் கிடைத்துக் குறைந்தது 3 மாதங்களுக்குப் பின்.",
+        "heavy-rules": "குறைந்தது 2 ஆண்டுகள் வைத்திருக்கும் B அல்லது B1 வகுப்பு அனுமதிப் பத்திரம் தேவை. எழுத்துப் பரீட்சை 20 வயதிலிருந்து, செயன்முறைப் பரீட்சை 21 வயதிலிருந்து. குறைந்தபட்ச உயரம்: இலகு லொறி அல்லது பஸ்ஸுக்கு 4 அடி 10 அங்குலம், லொறி அல்லது பஸ்ஸுக்கு 5 அடி.",
+        "photos-at-office": "புகைப்படங்கள் கொண்டுவரத் தேவையில்லை: அவை அலுவலகத்தில் எடுக்கப்படும்.",
+        "confirm-fee": "கட்டணங்கள் மாறலாம். செலுத்தும் முன் dmt.gov.lk இல் தற்போதைய கட்டணத்தைச் சரிபார்க்கவும்."
+      }
+    }
+  }
+}

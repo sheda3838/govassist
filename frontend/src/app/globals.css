@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* GovAssist design tokens (GA-008), taken from the GovAssist logo: navy and royal blue,
+   with gold and maroon accents. Use these names in classes, e.g. bg-brand-700, text-ink-muted. */
+@theme {
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dce7fd;
+  --color-brand-200: #b9cffa;
+  --color-brand-500: #2f6ae0;
+  --color-brand-600: #1d56c9;
+  --color-brand-700: #1747a8;
+  --color-brand-800: #12367f;
+  --color-brand-900: #0b2463;
+  --color-accent-100: #fff4d1;
+  --color-accent-400: #f5b301; /* decoration only: too light for text or focus rings */
+  --color-accent-500: #b98300;
+  --color-accent-700: #7a5600;
+  --color-maroon-600: #9b1b30;
+  --color-ink: #0f1b33;
+  --color-ink-muted: #4e5b73;
+  --color-line: #dbe3f0;
+  --color-surface: #f4f7fd;
+  --color-danger: #b42318;
+  --color-ok: #1f7a3d;
+
+  --font-sans: var(--font-noto), var(--font-noto-sinhala), var(--font-noto-tamil), system-ui,
+    sans-serif;
+
+  --animate-float: float 3s ease-in-out infinite;
+  --animate-scan: scan 1.6s ease-in-out infinite;
+  --animate-blink: blink 4s infinite;
+  --animate-pop: pop 0.18s ease-out;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+}
+
+@keyframes float {
+  50% { transform: translateY(-6px); }
+}
+@keyframes scan {
+  0%, 100% { transform: translate(-10px, 0) rotate(-12deg); }
+  50% { transform: translate(10px, -4px) rotate(12deg); }
+}
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+body {
+  background:
+    radial-gradient(1200px 400px at 50% -120px, var(--color-brand-100), transparent),
+    var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* Things you can click show a hand cursor; disabled ones say they can't be used. */
+button:not(:disabled),
+[role="button"],
+select:not(:disabled),
+summary,
+label:has(> input[type="radio"]),
+label:has(> input[type="checkbox"]) {
+  cursor: pointer;
+}
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+/* Visible keyboard focus everywhere (accessibility, GA-031). */
+:focus-visible {
+  outline: 3px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+
+/* Placeholder shapes while content loads. */
+.skeleton {
+  border-radius: 0.75rem;
+  background: linear-gradient(
+      90deg,
+      var(--color-brand-50) 25%,
+      var(--color-brand-100) 50%,
+      var(--color-brand-50) 75%
+    )
+    0 0 / 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Answers from the assistant arrive as Markdown. */
+.prose-answer p {
+  margin: 0.5rem 0;
+}
+.prose-answer ul,
+.prose-answer ol {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+.prose-answer ul {
+  list-style: disc;
+}
+.prose-answer ol {
+  list-style: decimal;
+}
+.prose-answer li {
+  margin: 0.15rem 0;
+}
+.prose-answer strong {
+  font-weight: 600;
+}
+.prose-answer a {
+  color: var(--color-brand-700);
+  text-decoration: underline;
+}

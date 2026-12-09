@@ -1,0 +1,107 @@
+{
+  "name": "GovAssist reminders",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "minutes", "minutesInterval": 5 }]
+        }
+      },
+      "id": "0f6f1c1e-6a51-4d8e-9a3c-1b2c3d4e5f01",
+      "name": "Every 5 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/api/automation/reminders/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "0f6f1c1e-6a51-4d8e-9a3c-1b2c3d4e5f02",
+      "name": "Claim due reminders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0],
+      "notes": "GovAssist checks every rule (email, on/off, not completed, not locked) and returns emails ready to send. n8n decides nothing."
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "items",
+        "options": {}
+      },
+      "id": "0f6f1c1e-6a51-4d8e-9a3c-1b2c3d4e5f03",
+      "name": "One item per email",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "fromEmail": "GovAssist <your.address@gmail.com>",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": { "appendAttribution": false }
+      },
+      "id": "0f6f1c1e-6a51-4d8e-9a3c-1b2c3d4e5f04",
+      "name": "Send email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [660, 0],
+      "onError": "continueErrorOutput",
+      "notes": "Change fromEmail to the Gmail address of your SMTP credential."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://127.0.0.1:8000/api/automation/reminders/{{ $('One item per email').item.json.reminder_id }}/sent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "0f6f1c1e-6a51-4d8e-9a3c-1b2c3d4e5f05",
+      "name": "Mark sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, -100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://127.0.0.1:8000/api/automation/reminders/{{ $('One item per email').item.json.reminder_id }}/failed",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "0f6f1c1e-6a51-4d8e-9a3c-1b2c3d4e5f06",
+      "name": "Mark failed (retried later)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 100]
+    }
+  ],
+  "connections": {
+    "Every 5 minutes": {
+      "main": [[{ "node": "Claim due reminders", "type": "main", "index": 0 }]]
+    },
+    "Claim due reminders": {
+      "main": [[{ "node": "One item per email", "type": "main", "index": 0 }]]
+    },
+    "One item per email": {
+      "main": [[{ "node": "Send email", "type": "main", "index": 0 }]]
+    },
+    "Send email": {
+      "main": [
+        [{ "node": "Mark sent", "type": "main", "index": 0 }],
+        [{ "node": "Mark failed (retried later)", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}

@@ -1,0 +1,613 @@
+{
+  "_id": "passport",
+  "category": "identity",
+  "source_url": "https://www.immigration.gov.lk/pages_e.php?id=7",
+  "last_verified": "2026-12-01",
+  "apply_online_url": "https://www.immigration.gov.lk/",
+  "related": [
+    "nic",
+    "birth-certificate"
+  ],
+  "prerequisites": [
+    { "document": "nic", "service": "nic" },
+    { "document": "birth-cert", "service": "birth-certificate" }
+  ],
+  "fees": [
+    {
+      "id": "adult-normal",
+      "amount": 10000,
+      "currency": "LKR"
+    },
+    {
+      "id": "adult-urgent",
+      "amount": 20000,
+      "currency": "LKR"
+    },
+    {
+      "id": "minor-3y-normal",
+      "amount": 3000,
+      "currency": "LKR"
+    },
+    {
+      "id": "minor-3y-urgent",
+      "amount": 9000,
+      "currency": "LKR"
+    },
+    {
+      "id": "minor-10y-normal",
+      "amount": 10000,
+      "currency": "LKR"
+    },
+    {
+      "id": "minor-10y-urgent",
+      "amount": 20000,
+      "currency": "LKR"
+    },
+    {
+      "id": "lost-1y",
+      "amount": 20000,
+      "currency": "LKR"
+    },
+    {
+      "id": "lost-later",
+      "amount": 15000,
+      "currency": "LKR"
+    },
+    {
+      "id": "alteration",
+      "amount": 1200,
+      "currency": "LKR"
+    },
+    {
+      "id": "ds-photo",
+      "amount": 350,
+      "currency": "LKR"
+    }
+  ],
+  "rules": [
+    {
+      "when": {
+        "is_renewal": true
+      },
+      "require_documents": [
+        "old-passport"
+      ],
+      "notes": [
+        "one-day-head-office"
+      ]
+    },
+    {
+      "when": {
+        "age_group": "under16"
+      },
+      "require_documents": [
+        "parent-passport",
+        "consent-letter"
+      ],
+      "exclude_documents": [
+        "nic",
+        "marriage-cert"
+      ],
+      "notes": [
+        "minor-no-online"
+      ]
+    },
+    {
+      "when": {
+        "age_group": "under16",
+        "parents_have_passports": false
+      },
+      "require_documents": [
+        "parent-nic"
+      ]
+    },
+    {
+      "when": {
+        "age_group": "adult"
+      },
+      "exclude_documents": [
+        "parent-passport",
+        "parent-nic",
+        "consent-letter"
+      ],
+      "exclude_steps": [
+        "parent-consent"
+      ]
+    },
+    {
+      "when": {
+        "age_group": [
+          "under16",
+          "adult"
+        ]
+      },
+      "notes": [
+        "confirm-fee"
+      ]
+    }
+  ],
+  "content": {
+    "en": {
+      "name": "Apply for or renew a passport",
+      "summary": "Get a new Sri Lankan passport or renew your current one, at an immigration office or online (16 and over).",
+      "agency": "Department of Immigration and Emigration",
+      "processing_time": "Normal: about 30 working days. One-day service: same day.",
+      "keywords": [
+        "travel document",
+        "renew",
+        "renewal",
+        "immigration",
+        "one-day",
+        "urgent"
+      ],
+      "fees": {
+        "adult-normal": "Adult (16 and over), normal service",
+        "adult-urgent": "Adult (16 and over), one-day service",
+        "minor-3y-normal": "Under 16, 3-year passport, normal service",
+        "minor-3y-urgent": "Under 16, 3-year passport, one-day service",
+        "minor-10y-normal": "Under 16, 10-year passport, normal service",
+        "minor-10y-urgent": "Under 16, 10-year passport, one-day service",
+        "lost-1y": "Fine for a lost passport, lost within 1 year of issue (added to the passport fee)",
+        "lost-later": "Fine for a lost passport, lost after 1 year (added to the passport fee)",
+        "alteration": "Alteration, e.g. name change after marriage",
+        "ds-photo": "Photo at a Divisional Secretariat DRP unit (online route)"
+      },
+      "documents": [
+        {
+          "id": "studio-ack",
+          "name": "Photo studio acknowledgement",
+          "description": "The note (or number, if applying online) from an authorised photo studio.",
+          "required": true
+        },
+        {
+          "id": "birth-cert",
+          "name": "Birth certificate",
+          "description": "Original and a photocopy.",
+          "required": true
+        },
+        {
+          "id": "nic",
+          "name": "National Identity Card",
+          "description": "Original and a photocopy.",
+          "required": true
+        },
+        {
+          "id": "old-passport",
+          "name": "Current or previous passport",
+          "description": "Original and a copy of the bio-data page.",
+          "required": false
+        },
+        {
+          "id": "marriage-cert",
+          "name": "Marriage certificate",
+          "description": "Only if your name changed after marriage. Original and a photocopy.",
+          "required": false
+        },
+        {
+          "id": "parent-passport",
+          "name": "Parents' passports",
+          "description": "Copies of the data page and the child page.",
+          "required": false
+        },
+        {
+          "id": "parent-nic",
+          "name": "Parents' National Identity Cards",
+          "description": "Only if the parents don't have passports.",
+          "required": false
+        },
+        {
+          "id": "consent-letter",
+          "name": "Parents' consent letter",
+          "description": "Signed by both parents or the legal guardian.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "photo",
+          "title": "Get your photo taken at an authorised photo studio",
+          "detail": "The photo must be digital and taken within the last 6 months; printed photos are not accepted. The studio uploads it and gives you a Studio Acknowledgement Note."
+        },
+        {
+          "id": "parent-consent",
+          "title": "Both parents (or the legal guardian) come with the child",
+          "detail": "Bring the signed consent letter."
+        },
+        {
+          "id": "fill-form",
+          "title": "Fill in the application",
+          "detail": "Use form K-35A, or apply online if you are 16 or over (in English, enter the photo acknowledgement number, upload JPEG files under 5 MB)."
+        },
+        {
+          "id": "pay",
+          "title": "Pay the fee",
+          "detail": "Online: by card or 'Pay at bank' at any Bank of Ceylon branch (an SMS confirms payment). At the office: pay when you submit."
+        },
+        {
+          "id": "visit-office",
+          "title": "Go to the office with your original documents",
+          "detail": "Everyone aged 16 to 60 gives fingerprints. Online applicants wait for an SMS with a date and time and go to the centre they chose."
+        },
+        {
+          "id": "collect",
+          "title": "Get your passport",
+          "detail": "One-day service: collect it the same day. Online: it is sent to you by post (normal) or courier (urgent) at no cost."
+        }
+      ],
+      "offices": [
+        {
+          "name": "Department of Immigration and Emigration, Head Office",
+          "address": "\"Suhurupaya\", Sri Subhuthipura Road, Battaramulla",
+          "hours": "Weekdays. One-day service 7.00am–1.00pm; normal service 8.00am–1.00pm; online-application counter 8.00am–12 noon. Closed weekends and public holidays.",
+          "phone": "1962 (hotline), +94 112 101 500"
+        },
+        {
+          "name": "Regional offices: Kandy, Matara, Vavuniya, Kurunegala, Jaffna",
+          "address": "Check the address on immigration.gov.lk before you go.",
+          "hours": "Weekdays until 4.00pm (check one-day service availability with the office). Closed weekends and public holidays."
+        }
+      ],
+      "questions": [
+        {
+          "id": "is_renewal",
+          "text": "Do you already have a passport that you are renewing?",
+          "type": "boolean"
+        },
+        {
+          "id": "age_group",
+          "text": "How old is the person who needs the passport?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "under16",
+              "label": "Under 16"
+            },
+            {
+              "value": "adult",
+              "label": "16 or over"
+            }
+          ]
+        },
+        {
+          "id": "parents_have_passports",
+          "text": "(Under 16 only) Do the child's parents have passports?",
+          "type": "boolean"
+        }
+      ],
+      "forms": [
+        {
+          "id": "k35a",
+          "name": "Application form K-35A",
+          "url": "http://www.immigration.gov.lk/content/files/applications/passport_application.pdf"
+        }
+      ],
+      "notes": {
+        "one-day-head-office": "Need it urgently? The head office in Battaramulla offers the one-day service. If you plan to use a regional office, check with them first.",
+        "minor-no-online": "Applicants under 16 can't use the online application. Apply in person.",
+        "confirm-fee": "Fees can change. Check the current fee on immigration.gov.lk before you pay."
+      }
+    },
+    "si": {
+      "name": "ගමන් බලපත්‍රයක් ලබාගැනීම හෝ අලුත් කිරීම",
+      "summary": "නව ශ්‍රී ලංකා ගමන් බලපත්‍රයක් ලබාගන්න, නැතහොත් ඔබේ වර්තමාන ගමන් බලපත්‍රය අලුත් කරන්න. ආගමන කාර්යාලයකදී හෝ මාර්ගගතව (වයස 16 සහ ඊට වැඩි අයට).",
+      "agency": "ආගමන හා විගමන දෙපාර්තමේන්තුව",
+      "processing_time": "සාමාන්‍ය සේවාව: වැඩ කරන දින 30ක් පමණ. එක්දින සේවාව: එදිනම.",
+      "keywords": [
+        "ගමන් බලපත්‍රය",
+        "පාස්පෝට්",
+        "අලුත් කිරීම",
+        "ආගමන",
+        "විගමන",
+        "එක්දින සේවාව",
+        "හදිසි"
+      ],
+      "fees": {
+        "adult-normal": "වැඩිහිටි (16 සහ ඊට වැඩි), සාමාන්‍ය සේවාව",
+        "adult-urgent": "වැඩිහිටි (16 සහ ඊට වැඩි), එක්දින සේවාව",
+        "minor-3y-normal": "16ට අඩු, වසර 3 ගමන් බලපත්‍රය, සාමාන්‍ය සේවාව",
+        "minor-3y-urgent": "16ට අඩු, වසර 3 ගමන් බලපත්‍රය, එක්දින සේවාව",
+        "minor-10y-normal": "16ට අඩු, වසර 10 ගමන් බලපත්‍රය, සාමාන්‍ය සේවාව",
+        "minor-10y-urgent": "16ට අඩු, වසර 10 ගමන් බලපත්‍රය, එක්දින සේවාව",
+        "lost-1y": "නැතිවූ ගමන් බලපත්‍රයක් සඳහා දඩය, නිකුත් කර වසරක් ඇතුළත නැතිවූ විට (ගමන් බලපත්‍ර ගාස්තුවට අමතරව)",
+        "lost-later": "නැතිවූ ගමන් බලපත්‍රයක් සඳහා දඩය, වසරකට පසු නැතිවූ විට (ගමන් බලපත්‍ර ගාස්තුවට අමතරව)",
+        "alteration": "සංශෝධනය, උදා: විවාහයෙන් පසු නම වෙනස් කිරීම",
+        "ds-photo": "ප්‍රාදේශීය ලේකම් කාර්යාලයේ DRP ඒකකයේ ඡායාරූපය (මාර්ගගත ක්‍රමය)"
+      },
+      "documents": [
+        {
+          "id": "studio-ack",
+          "name": "ඡායාරූප ආයතනයේ තහවුරු කිරීමේ පත්‍රිකාව",
+          "description": "බලයලත් ඡායාරූප ආයතනයකින් ලැබෙන පත්‍රිකාව (මාර්ගගතව අයදුම් කරන්නේ නම් එහි අංකය).",
+          "required": true
+        },
+        {
+          "id": "birth-cert",
+          "name": "උප්පැන්න සහතිකය",
+          "description": "මුල් පිටපත සහ ඡායා පිටපතක්.",
+          "required": true
+        },
+        {
+          "id": "nic",
+          "name": "ජාතික හැඳුනුම්පත",
+          "description": "මුල් පිටපත සහ ඡායා පිටපතක්.",
+          "required": true
+        },
+        {
+          "id": "old-passport",
+          "name": "වර්තමාන හෝ පෙර ගමන් බලපත්‍රය",
+          "description": "මුල් පිටපත සහ පුද්ගල තොරතුරු පිටුවේ පිටපතක්.",
+          "required": false
+        },
+        {
+          "id": "marriage-cert",
+          "name": "විවාහ සහතිකය",
+          "description": "විවාහයෙන් පසු ඔබේ නම වෙනස් වූයේ නම් පමණි. මුල් පිටපත සහ ඡායා පිටපතක්.",
+          "required": false
+        },
+        {
+          "id": "parent-passport",
+          "name": "දෙමාපියන්ගේ ගමන් බලපත්‍ර",
+          "description": "දත්ත පිටුවේ සහ දරුවාගේ පිටුවේ පිටපත්.",
+          "required": false
+        },
+        {
+          "id": "parent-nic",
+          "name": "දෙමාපියන්ගේ ජාතික හැඳුනුම්පත්",
+          "description": "දෙමාපියන්ට ගමන් බලපත්‍ර නොමැති නම් පමණි.",
+          "required": false
+        },
+        {
+          "id": "consent-letter",
+          "name": "දෙමාපියන්ගේ කැමැත්ත ලිපිය",
+          "description": "දෙමාපියන් දෙදෙනාම හෝ නීත්‍යානුකූල භාරකරු අත්සන් කළ.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "photo",
+          "title": "බලයලත් ඡායාරූප ආයතනයකින් ඡායාරූපය ගන්න",
+          "detail": "ඡායාරූපය ඩිජිටල් විය යුතු අතර පසුගිය මාස 6 ඇතුළත ගත් එකක් විය යුතුය; මුද්‍රිත ඡායාරූප භාර නොගනී. ආයතනය එය උඩුගත කර ඔබට ඡායාරූප ආයතනයේ තහවුරු කිරීමේ පත්‍රිකාවක් ලබා දෙයි."
+        },
+        {
+          "id": "parent-consent",
+          "title": "දෙමාපියන් දෙදෙනාම (හෝ නීත්‍යානුකූල භාරකරු) දරුවා සමඟ පැමිණිය යුතුය",
+          "detail": "අත්සන් කළ කැමැත්ත ලිපිය රැගෙන එන්න."
+        },
+        {
+          "id": "fill-form",
+          "title": "අයදුම්පත පුරවන්න",
+          "detail": "K-35A ආකෘති පත්‍රය භාවිතා කරන්න, නැතහොත් ඔබ 16 හෝ ඊට වැඩි නම් මාර්ගගතව අයදුම් කරන්න (ඉංග්‍රීසියෙන්, ඡායාරූප තහවුරු කිරීමේ අංකය ඇතුළත් කර, 5 MB ට අඩු JPEG ගොනු උඩුගත කරන්න)."
+        },
+        {
+          "id": "pay",
+          "title": "ගාස්තුව ගෙවන්න",
+          "detail": "මාර්ගගතව: කාඩ්පතෙන් හෝ ඕනෑම ලංකා බැංකු ශාඛාවක 'බැංකුවේදී ගෙවන්න' ක්‍රමයෙන් (ගෙවීම SMS මගින් තහවුරු වේ). කාර්යාලයේදී: අයදුම්පත භාරදෙන විට ගෙවන්න."
+        },
+        {
+          "id": "visit-office",
+          "title": "ඔබේ මුල් ලේඛන සමඟ කාර්යාලයට යන්න",
+          "detail": "වයස 16 සිට 60 දක්වා සියලු දෙනා ඇඟිලි සලකුණු ලබා දිය යුතුය. මාර්ගගත අයදුම්කරුවන් දිනය සහ වේලාව සහිත SMS එකක් ලැබෙන තුරු සිට, තෝරාගත් මධ්‍යස්ථානයට යා යුතුය."
+        },
+        {
+          "id": "collect",
+          "title": "ඔබේ ගමන් බලපත්‍රය ලබාගන්න",
+          "detail": "එක්දින සේවාව: එදිනම ලබාගන්න. මාර්ගගතව: තැපෑලෙන් (සාමාන්‍ය) හෝ කුරියර් මගින් (හදිසි) නොමිලේ එවනු ලැබේ."
+        }
+      ],
+      "offices": [
+        {
+          "name": "ආගමන හා විගමන දෙපාර්තමේන්තුව, ප්‍රධාන කාර්යාලය",
+          "address": "\"Suhurupaya\", Sri Subhuthipura Road, Battaramulla",
+          "hours": "සතියේ දිනවල. එක්දින සේවාව පෙ.ව. 7.00–ප.ව. 1.00; සාමාන්‍ය සේවාව පෙ.ව. 8.00–ප.ව. 1.00; මාර්ගගත අයදුම්පත් කවුළුව පෙ.ව. 8.00–දවල් 12.00. සති අන්ත සහ රජයේ නිවාඩු දිනවල වසා ඇත.",
+          "phone": "1962 (hotline), +94 112 101 500"
+        },
+        {
+          "name": "ප්‍රාදේශීය කාර්යාල: මහනුවර, මාතර, වවුනියාව, කුරුණෑගල, යාපනය",
+          "address": "යාමට පෙර immigration.gov.lk හි ලිපිනය පරීක්ෂා කරන්න.",
+          "hours": "සතියේ දිනවල ප.ව. 4.00 දක්වා (එක්දින සේවාව ඇත්දැයි කාර්යාලයෙන් විමසන්න). සති අන්ත සහ රජයේ නිවාඩු දිනවල වසා ඇත."
+        }
+      ],
+      "questions": [
+        {
+          "id": "is_renewal",
+          "text": "ඔබ අලුත් කරන ගමන් බලපත්‍රයක් දැනටමත් ඔබ සතුව තිබේද?",
+          "type": "boolean"
+        },
+        {
+          "id": "age_group",
+          "text": "ගමන් බලපත්‍රය අවශ්‍ය පුද්ගලයාගේ වයස කීයද?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "under16",
+              "label": "16ට අඩු"
+            },
+            {
+              "value": "adult",
+              "label": "16 හෝ ඊට වැඩි"
+            }
+          ]
+        },
+        {
+          "id": "parents_have_passports",
+          "text": "(16ට අඩු අයට පමණි) දරුවාගේ දෙමාපියන්ට ගමන් බලපත්‍ර තිබේද?",
+          "type": "boolean"
+        }
+      ],
+      "forms": [
+        {
+          "id": "k35a",
+          "name": "K-35A අයදුම් පත්‍රය",
+          "url": "http://www.immigration.gov.lk/content/files/applications/passport_application.pdf"
+        }
+      ],
+      "notes": {
+        "one-day-head-office": "හදිසියෙන් අවශ්‍යද? බත්තරමුල්ල ප්‍රධාන කාර්යාලය එක්දින සේවාව ලබා දෙයි. ප්‍රාදේශීය කාර්යාලයක් භාවිතා කිරීමට අදහස් කරන්නේ නම්, පළමුව ඔවුන්ගෙන් විමසන්න.",
+        "minor-no-online": "16ට අඩු අයදුම්කරුවන්ට මාර්ගගතව අයදුම් කළ නොහැක. පෞද්ගලිකව පැමිණ අයදුම් කරන්න.",
+        "confirm-fee": "ගාස්තු වෙනස් විය හැක. ගෙවීමට පෙර immigration.gov.lk හි වර්තමාන ගාස්තුව පරීක්ෂා කරන්න."
+      }
+    },
+    "ta": {
+      "name": "கடவுச்சீட்டு விண்ணப்பம் அல்லது புதுப்பித்தல்",
+      "summary": "புதிய இலங்கைக் கடவுச்சீட்டைப் பெறுங்கள் அல்லது உங்கள் தற்போதைய கடவுச்சீட்டைப் புதுப்பியுங்கள். குடிவரவு அலுவலகத்தில் அல்லது இணையவழியில் (16 வயதும் அதற்கு மேலும்).",
+      "agency": "குடிவரவு மற்றும் குடியகல்வுத் திணைக்களம்",
+      "processing_time": "சாதாரண சேவை: சுமார் 30 வேலை நாட்கள். ஒருநாள் சேவை: அதே நாளில்.",
+      "keywords": [
+        "கடவுச்சீட்டு",
+        "பாஸ்போர்ட்",
+        "புதுப்பித்தல்",
+        "குடிவரவு",
+        "குடியகல்வு",
+        "ஒருநாள் சேவை",
+        "அவசர"
+      ],
+      "fees": {
+        "adult-normal": "வயது வந்தவர் (16 மற்றும் அதற்கு மேல்), சாதாரண சேவை",
+        "adult-urgent": "வயது வந்தவர் (16 மற்றும் அதற்கு மேல்), ஒருநாள் சேவை",
+        "minor-3y-normal": "16 வயதுக்குட்பட்டவர், 3 ஆண்டுக் கடவுச்சீட்டு, சாதாரண சேவை",
+        "minor-3y-urgent": "16 வயதுக்குட்பட்டவர், 3 ஆண்டுக் கடவுச்சீட்டு, ஒருநாள் சேவை",
+        "minor-10y-normal": "16 வயதுக்குட்பட்டவர், 10 ஆண்டுக் கடவுச்சீட்டு, சாதாரண சேவை",
+        "minor-10y-urgent": "16 வயதுக்குட்பட்டவர், 10 ஆண்டுக் கடவுச்சீட்டு, ஒருநாள் சேவை",
+        "lost-1y": "தொலைந்த கடவுச்சீட்டுக்கான அபராதம், வழங்கி ஒரு வருடத்துக்குள் தொலைந்தால் (கடவுச்சீட்டுக் கட்டணத்துடன் மேலதிகமாக)",
+        "lost-later": "தொலைந்த கடவுச்சீட்டுக்கான அபராதம், ஒரு வருடத்துக்குப் பின் தொலைந்தால் (கடவுச்சீட்டுக் கட்டணத்துடன் மேலதிகமாக)",
+        "alteration": "திருத்தம், எ.கா. திருமணத்துக்குப் பின் பெயர் மாற்றம்",
+        "ds-photo": "பிரதேச செயலகத்தின் ஆட்பதிவுப் பிரிவில் புகைப்படம் (இணையவழி முறை)"
+      },
+      "documents": [
+        {
+          "id": "studio-ack",
+          "name": "புகைப்பட நிலைய உறுதிப்படுத்தல் சீட்டு",
+          "description": "அங்கீகரிக்கப்பட்ட புகைப்பட நிலையத்திலிருந்து பெறும் சீட்டு (இணையவழியில் விண்ணப்பித்தால் அதன் இலக்கம்).",
+          "required": true
+        },
+        {
+          "id": "birth-cert",
+          "name": "பிறப்புச் சான்றிதழ்",
+          "description": "மூலப் பிரதியும் ஒரு நகலும்.",
+          "required": true
+        },
+        {
+          "id": "nic",
+          "name": "தேசிய அடையாள அட்டை",
+          "description": "மூலப் பிரதியும் ஒரு நகலும்.",
+          "required": true
+        },
+        {
+          "id": "old-passport",
+          "name": "தற்போதைய அல்லது முந்தைய கடவுச்சீட்டு",
+          "description": "மூலப் பிரதியும் தனிப்பட்ட விவரப் பக்கத்தின் நகலும்.",
+          "required": false
+        },
+        {
+          "id": "marriage-cert",
+          "name": "திருமணச் சான்றிதழ்",
+          "description": "திருமணத்துக்குப் பின் உங்கள் பெயர் மாறியிருந்தால் மட்டும். மூலப் பிரதியும் ஒரு நகலும்.",
+          "required": false
+        },
+        {
+          "id": "parent-passport",
+          "name": "பெற்றோரின் கடவுச்சீட்டுகள்",
+          "description": "தரவுப் பக்கம் மற்றும் பிள்ளையின் பக்கத்தின் நகல்கள்.",
+          "required": false
+        },
+        {
+          "id": "parent-nic",
+          "name": "பெற்றோரின் தேசிய அடையாள அட்டைகள்",
+          "description": "பெற்றோரிடம் கடவுச்சீட்டு இல்லையெனில் மட்டும்.",
+          "required": false
+        },
+        {
+          "id": "consent-letter",
+          "name": "பெற்றோரின் சம்மதக் கடிதம்",
+          "description": "பெற்றோர் இருவரும் அல்லது சட்டப் பாதுகாவலர் கையொப்பமிட்டது.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "photo",
+          "title": "அங்கீகரிக்கப்பட்ட புகைப்பட நிலையத்தில் புகைப்படம் எடுங்கள்",
+          "detail": "புகைப்படம் டிஜிட்டல் ஆகவும் கடந்த 6 மாதங்களுக்குள் எடுக்கப்பட்டதாகவும் இருக்க வேண்டும்; அச்சிட்ட புகைப்படங்கள் ஏற்கப்படாது. நிலையம் அதைப் பதிவேற்றி உங்களுக்கு உறுதிப்படுத்தல் சீட்டை வழங்கும்."
+        },
+        {
+          "id": "parent-consent",
+          "title": "பெற்றோர் இருவரும் (அல்லது சட்டப் பாதுகாவலர்) பிள்ளையுடன் வர வேண்டும்",
+          "detail": "கையொப்பமிட்ட சம்மதக் கடிதத்தைக் கொண்டு வாருங்கள்."
+        },
+        {
+          "id": "fill-form",
+          "title": "விண்ணப்பத்தை நிரப்புங்கள்",
+          "detail": "K-35A படிவத்தைப் பயன்படுத்துங்கள், அல்லது 16 வயதும் அதற்கு மேலும் எனில் இணையவழியில் விண்ணப்பியுங்கள் (ஆங்கிலத்தில், புகைப்பட உறுதிப்படுத்தல் இலக்கத்தை உள்ளிட்டு, 5 MB க்குக் குறைவான JPEG கோப்புகளைப் பதிவேற்றுங்கள்)."
+        },
+        {
+          "id": "pay",
+          "title": "கட்டணத்தைச் செலுத்துங்கள்",
+          "detail": "இணையவழி: அட்டை மூலம் அல்லது எந்த இலங்கை வங்கிக் கிளையிலும் 'வங்கியில் செலுத்து' முறையில் (SMS மூலம் உறுதிப்படுத்தப்படும்). அலுவலகத்தில்: விண்ணப்பத்தைக் கையளிக்கும்போது செலுத்துங்கள்."
+        },
+        {
+          "id": "visit-office",
+          "title": "மூல ஆவணங்களுடன் அலுவலகத்துக்குச் செல்லுங்கள்",
+          "detail": "16 முதல் 60 வயது வரையான அனைவரும் கைரேகை வழங்க வேண்டும். இணையவழி விண்ணப்பதாரர்கள் திகதியும் நேரமும் கொண்ட SMS வரும் வரை காத்திருந்து, தெரிவுசெய்த நிலையத்துக்குச் செல்ல வேண்டும்."
+        },
+        {
+          "id": "collect",
+          "title": "உங்கள் கடவுச்சீட்டைப் பெறுங்கள்",
+          "detail": "ஒருநாள் சேவை: அதே நாளில் பெறுங்கள். இணையவழி: தபால் (சாதாரண) அல்லது கூரியர் (அவசர) மூலம் கட்டணமின்றி அனுப்பப்படும்."
+        }
+      ],
+      "offices": [
+        {
+          "name": "குடிவரவு மற்றும் குடியகல்வுத் திணைக்களம், தலைமை அலுவலகம்",
+          "address": "\"Suhurupaya\", Sri Subhuthipura Road, Battaramulla",
+          "hours": "வார நாட்களில். ஒருநாள் சேவை மு.ப. 7.00–பி.ப. 1.00; சாதாரண சேவை மு.ப. 8.00–பி.ப. 1.00; இணையவழி விண்ணப்பப் பீடம் மு.ப. 8.00–நண்பகல் 12.00. வார இறுதி மற்றும் அரச விடுமுறை நாட்களில் மூடப்பட்டிருக்கும்.",
+          "phone": "1962 (hotline), +94 112 101 500"
+        },
+        {
+          "name": "பிராந்திய அலுவலகங்கள்: கண்டி, மாத்தறை, வவுனியா, குருநாகல், யாழ்ப்பாணம்",
+          "address": "செல்வதற்கு முன் immigration.gov.lk இல் முகவரியைச் சரிபார்க்கவும்.",
+          "hours": "வார நாட்களில் பி.ப. 4.00 வரை (ஒருநாள் சேவை உள்ளதா என அலுவலகத்திடம் கேளுங்கள்). வார இறுதி மற்றும் அரச விடுமுறை நாட்களில் மூடப்பட்டிருக்கும்."
+        }
+      ],
+      "questions": [
+        {
+          "id": "is_renewal",
+          "text": "நீங்கள் புதுப்பிக்கும் கடவுச்சீட்டு ஏற்கனவே உங்களிடம் உள்ளதா?",
+          "type": "boolean"
+        },
+        {
+          "id": "age_group",
+          "text": "கடவுச்சீட்டு தேவைப்படுபவரின் வயது என்ன?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "under16",
+              "label": "16 வயதுக்குக் குறைவு"
+            },
+            {
+              "value": "adult",
+              "label": "16 அல்லது அதற்கு மேல்"
+            }
+          ]
+        },
+        {
+          "id": "parents_have_passports",
+          "text": "(16 வயதுக்குட்பட்டோருக்கு மட்டும்) பிள்ளையின் பெற்றோரிடம் கடவுச்சீட்டு உள்ளதா?",
+          "type": "boolean"
+        }
+      ],
+      "forms": [
+        {
+          "id": "k35a",
+          "name": "K-35A விண்ணப்பப் படிவம்",
+          "url": "http://www.immigration.gov.lk/content/files/applications/passport_application.pdf"
+        }
+      ],
+      "notes": {
+        "one-day-head-office": "அவசரமாகத் தேவையா? பத்தரமுல்லை தலைமை அலுவலகம் ஒருநாள் சேவையை வழங்குகிறது. பிராந்திய அலுவலகத்தைப் பயன்படுத்த விரும்பினால், முதலில் அவர்களிடம் கேளுங்கள்.",
+        "minor-no-online": "16 வயதுக்குட்பட்டோர் இணையவழியில் விண்ணப்பிக்க முடியாது. நேரில் விண்ணப்பியுங்கள்.",
+        "confirm-fee": "கட்டணங்கள் மாறலாம். செலுத்தும் முன் immigration.gov.lk இல் தற்போதைய கட்டணத்தைச் சரிபார்க்கவும்."
+      }
+    }
+  }
+}

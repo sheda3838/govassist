@@ -1,0 +1,34 @@
+[
+  {
+    "_id": "identity",
+    "names": {
+      "en": "Identity and travel",
+      "si": "හැඳුනුම්පත් සහ ගමන් බලපත්‍ර",
+      "ta": "அடையாளம் மற்றும் பயணம்"
+    }
+  },
+  {
+    "_id": "civil-registration",
+    "names": {
+      "en": "Births, marriages and deaths",
+      "si": "උප්පැන්න, විවාහ සහ මරණ",
+      "ta": "பிறப்பு, திருமணம் மற்றும் இறப்பு"
+    }
+  },
+  {
+    "_id": "vehicles",
+    "names": {
+      "en": "Vehicles and driving",
+      "si": "වාහන සහ රිය පැදවීම",
+      "ta": "வாகனங்கள் மற்றும் வாகனம் ஓட்டுதல்"
+    }
+  },
+  {
+    "_id": "police",
+    "names": {
+      "en": "Police",
+      "si": "පොලිසිය",
+      "ta": "பொலிஸ்"
+    }
+  }
+]

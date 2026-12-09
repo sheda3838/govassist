@@ -1,0 +1,61 @@
+{
+  "_id": "passport",
+  "category": "identity",
+  "source_url": "https://www.immigration.gov.lk/",
+  "last_verified": "2026-12-01",
+  "apply_online_url": "https://www.immigration.gov.lk/",
+  "prerequisites": [{ "document": "nic", "service": "nic" }],
+  "related": ["nic"],
+  "fees": [
+    { "id": "normal", "amount": 10000, "currency": "LKR" },
+    { "id": "one-day", "amount": 20000, "currency": "LKR" }
+  ],
+  "rules": [
+    { "when": { "is_renewal": true }, "require_documents": ["old-passport"], "notes": ["one-day"] },
+    { "when": { "age_group": "under16" }, "require_documents": ["parent-nic"], "exclude_documents": ["nic"] },
+    { "when": { "age_group": "adult" }, "exclude_steps": ["parent-consent"] }
+  ],
+  "content": {
+    "en": {
+      "name": "Apply for or renew a passport",
+      "summary": "TEST FIXTURE ONLY - not verified data. Get a new passport or renew an expired one.",
+      "agency": "Department of Immigration and Emigration",
+      "processing_time": "Sample value",
+      "keywords": ["travel document"],
+      "fees": { "normal": "Normal service", "one-day": "One-day service" },
+      "documents": [
+        { "id": "nic", "name": "National Identity Card", "description": "Original and a photocopy.", "required": true },
+        { "id": "birth-cert", "name": "Birth certificate", "description": "Original.", "required": true },
+        { "id": "old-passport", "name": "Previous passport", "description": "Only when renewing.", "required": false },
+        { "id": "parent-nic", "name": "Parent's NIC", "description": "For applicants under 16.", "required": false },
+        { "id": "marriage-cert", "name": "Marriage certificate", "description": "If your name changed.", "required": false }
+      ],
+      "steps": [
+        { "id": "photo", "title": "Get a photo from an approved studio" },
+        { "id": "parent-consent", "title": "Parent signs the consent section" },
+        { "id": "fill-form", "title": "Fill in the application form" },
+        { "id": "visit-office", "title": "Visit the office with your documents" }
+      ],
+      "offices": [{ "name": "Head Office, Battaramulla", "address": "Battaramulla", "phone": "+94 11 5329000" }],
+      "questions": [
+        { "id": "is_renewal", "text": "Are you renewing?", "type": "boolean" },
+        {
+          "id": "age_group",
+          "text": "How old is the applicant?",
+          "type": "choice",
+          "options": [{ "value": "under16", "label": "Under 16" }, { "value": "adult", "label": "16 or over" }]
+        }
+      ],
+      "forms": [{ "id": "k35a", "name": "Form K-35A", "url": "https://www.immigration.gov.lk/" }],
+      "notes": { "one-day": "Renewals can use the one-day service." }
+    },
+    "si": {
+      "name": "SI-NAME passport",
+      "summary": "SI-SUMMARY",
+      "agency": "SI-AGENCY",
+      "fees": { "normal": "SI-normal" },
+      "documents": [],
+      "notes": { "one-day": "SI-one-day" }
+    }
+  }
+}

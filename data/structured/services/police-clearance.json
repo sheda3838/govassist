@@ -1,0 +1,436 @@
+{
+  "_id": "police-clearance",
+  "category": "police",
+  "source_url": "https://police.lk/clearance-certificates/",
+  "last_verified": "2026-12-02",
+  "apply_online_url": "https://eservices.police.lk/ClearanceCertificate/apply",
+  "related": [
+    "passport",
+    "nic"
+  ],
+  "prerequisites": [
+    { "document": "passport", "service": "passport" },
+    { "document": "nic", "service": "nic" }
+  ],
+  "fees": [],
+  "rules": [
+    {
+      "when": {
+        "applicant": "self"
+      },
+      "exclude_documents": [
+        "relative-id"
+      ],
+      "notes": [
+        "confirm-fee"
+      ]
+    },
+    {
+      "when": {
+        "applicant": "relative"
+      },
+      "require_documents": [
+        "relative-id"
+      ],
+      "notes": [
+        "relatives",
+        "confirm-fee"
+      ]
+    },
+    {
+      "when": {
+        "is_married": true
+      },
+      "require_documents": [
+        "spouse-details"
+      ]
+    },
+    {
+      "when": {
+        "is_married": false
+      },
+      "exclude_documents": [
+        "spouse-details"
+      ]
+    }
+  ],
+  "content": {
+    "en": {
+      "name": "Get a police clearance certificate",
+      "summary": "Apply online for a Sri Lanka Police clearance certificate, for example for a visa, a job or studies abroad.",
+      "agency": "Sri Lanka Police",
+      "processing_time": "Not published on the pages we checked. Ask the Clearance Branch, or check the list of ready reports on police.lk.",
+      "keywords": [
+        "police clearance",
+        "police report",
+        "clearance certificate",
+        "pcc",
+        "character certificate",
+        "visa",
+        "abroad",
+        "foreign employment"
+      ],
+      "fees": {},
+      "documents": [
+        {
+          "id": "passport",
+          "name": "Passport",
+          "description": "Its number and issue date are needed for the application.",
+          "required": true
+        },
+        {
+          "id": "nic",
+          "name": "National Identity Card",
+          "description": "Your NIC number, and your name exactly as it appears on the NIC.",
+          "required": true
+        },
+        {
+          "id": "address-history",
+          "name": "Your address history",
+          "description": "Every address where you lived during the period the certificate must cover, with the police area and the dates.",
+          "required": true
+        },
+        {
+          "id": "addressee",
+          "name": "Who the certificate is for",
+          "description": "For example the embassy, immigration officer or employer, and their address, plus the purpose (visa, job, studies or visit).",
+          "required": true
+        },
+        {
+          "id": "spouse-details",
+          "name": "Spouse's details",
+          "description": "Full name, nationality and passport or NIC number.",
+          "required": false
+        },
+        {
+          "id": "relative-id",
+          "name": "Your relative's NIC or passport",
+          "description": "When a relative applies for you.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "instructions",
+          "title": "Read the official instructions",
+          "detail": "On police.lk, in English, Sinhala or Tamil."
+        },
+        {
+          "id": "gather",
+          "title": "Gather your details",
+          "detail": "Passport, NIC, and every address where you lived during the period the certificate must cover, with the police areas and dates."
+        },
+        {
+          "id": "apply",
+          "title": "Apply online",
+          "detail": "At eservices.police.lk; it takes about 15 minutes. You can also download the paper form and fill it in English, in capital letters."
+        },
+        {
+          "id": "pay",
+          "title": "Pay the fee",
+          "detail": "Online, the Police only see your application after payment. The paper form accepts cash, card, eZ Cash, cheque or wire transfer."
+        },
+        {
+          "id": "track",
+          "title": "Check whether it is ready",
+          "detail": "See the list of ready reports on police.lk, or contact the Clearance Branch."
+        },
+        {
+          "id": "receive",
+          "title": "Receive your certificate",
+          "detail": "It is sent by post, or handed over to the Ministry of Foreign Affairs."
+        }
+      ],
+      "offices": [
+        {
+          "name": "Clearance Branch, Police Headquarters",
+          "address": "Colombo. Contact the branch by phone, WhatsApp or email.",
+          "phone": "0112439185, 0112439186, 0112122800 · WhatsApp 071 8595950 · clearance@police.gov.lk"
+        }
+      ],
+      "questions": [
+        {
+          "id": "applicant",
+          "text": "Who is applying?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "self",
+              "label": "I am applying for myself"
+            },
+            {
+              "value": "relative",
+              "label": "A relative is applying for me"
+            }
+          ]
+        },
+        {
+          "id": "is_married",
+          "text": "Are you married?",
+          "type": "boolean"
+        }
+      ],
+      "forms": [
+        {
+          "id": "application",
+          "name": "Police clearance certificate application form",
+          "url": "https://police.lk/wp-content/uploads/2026/01/clearance_application.pdf"
+        }
+      ],
+      "notes": {
+        "relatives": "A relative can apply for you: father, mother, wife, husband, daughter, son, brother or sister.",
+        "confirm-fee": "The fee is shown on the official portal when you pay. Check it there; we don't show an amount we couldn't confirm."
+      }
+    },
+    "si": {
+      "name": "පොලිස් නිෂ්කාශන සහතිකයක් ලබාගැනීම",
+      "summary": "ශ්‍රී ලංකා පොලිසියේ නිෂ්කාශන සහතිකයක් සඳහා මාර්ගගතව අයදුම් කරන්න, උදාහරණයක් ලෙස වීසා, රැකියා හෝ විදෙස් අධ්‍යාපනය සඳහා.",
+      "agency": "ශ්‍රී ලංකා පොලිසිය",
+      "processing_time": "අප පරීක්ෂා කළ පිටුවල සඳහන් නැත. නිෂ්කාශන අංශයෙන් විමසන්න, නැතහොත් police.lk හි සූදානම් වාර්තා ලැයිස්තුව බලන්න.",
+      "keywords": [
+        "පොලිස් නිෂ්කාශන",
+        "පොලිස් වාර්තාව",
+        "නිෂ්කාශන සහතිකය",
+        "චරිත සහතිකය",
+        "වීසා",
+        "විදෙස් රැකියා"
+      ],
+      "fees": {},
+      "documents": [
+        {
+          "id": "passport",
+          "name": "ගමන් බලපත්‍රය",
+          "description": "අයදුම්පත සඳහා එහි අංකය සහ නිකුත් කළ දිනය අවශ්‍යයි.",
+          "required": true
+        },
+        {
+          "id": "nic",
+          "name": "ජාතික හැඳුනුම්පත",
+          "description": "ඔබේ හැඳුනුම්පත් අංකය, සහ හැඳුනුම්පතේ ඇති ආකාරයටම ඔබේ නම.",
+          "required": true
+        },
+        {
+          "id": "address-history",
+          "name": "ඔබේ ලිපින ඉතිහාසය",
+          "description": "සහතිකය ආවරණය කළ යුතු කාලය තුළ ඔබ ජීවත් වූ සෑම ලිපිනයක්ම, පොලිස් බල ප්‍රදේශය සහ දින සමඟ.",
+          "required": true
+        },
+        {
+          "id": "addressee",
+          "name": "සහතිකය යොමු කරන්නේ කාටද",
+          "description": "උදාහරණයක් ලෙස තානාපති කාර්යාලය, ආගමන නිලධාරී හෝ සේවා යෝජකයා සහ ඔවුන්ගේ ලිපිනය, සමඟ අරමුණ (වීසා, රැකියා, අධ්‍යාපනය හෝ සංචාරය).",
+          "required": true
+        },
+        {
+          "id": "spouse-details",
+          "name": "කලත්‍රයාගේ තොරතුරු",
+          "description": "සම්පූර්ණ නම, ජාතිකත්වය සහ ගමන් බලපත්‍ර හෝ හැඳුනුම්පත් අංකය.",
+          "required": false
+        },
+        {
+          "id": "relative-id",
+          "name": "ඔබේ ඥාතියාගේ හැඳුනුම්පත හෝ ගමන් බලපත්‍රය",
+          "description": "ඥාතියෙකු ඔබ වෙනුවෙන් අයදුම් කරන විට.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "instructions",
+          "title": "නිල උපදෙස් කියවන්න",
+          "detail": "police.lk හි, සිංහල, දෙමළ හෝ ඉංග්‍රීසියෙන්."
+        },
+        {
+          "id": "gather",
+          "title": "ඔබේ තොරතුරු එකතු කරන්න",
+          "detail": "ගමන් බලපත්‍රය, හැඳුනුම්පත, සහ සහතිකය ආවරණය කළ යුතු කාලය තුළ ඔබ ජීවත් වූ සෑම ලිපිනයක්ම පොලිස් බල ප්‍රදේශ සහ දින සමඟ."
+        },
+        {
+          "id": "apply",
+          "title": "මාර්ගගතව අයදුම් කරන්න",
+          "detail": "eservices.police.lk හි; විනාඩි 15ක් පමණ ගත වේ. මුද්‍රිත ආකෘති පත්‍රය බාගත කර ඉංග්‍රීසි කැපිටල් අකුරින් පුරවන්නද හැක."
+        },
+        {
+          "id": "pay",
+          "title": "ගාස්තුව ගෙවන්න",
+          "detail": "මාර්ගගතව, ගෙවීමෙන් පසුව පමණක් පොලිසියට ඔබේ අයදුම්පත පෙනේ. මුද්‍රිත ආකෘති පත්‍රය මුදල්, කාඩ්පත්, eZ Cash, චෙක්පත් හෝ වයර් මාරු භාර ගනී."
+        },
+        {
+          "id": "track",
+          "title": "එය සූදානම්දැයි බලන්න",
+          "detail": "police.lk හි සූදානම් වාර්තා ලැයිස්තුව බලන්න, නැතහොත් නිෂ්කාශන අංශය අමතන්න."
+        },
+        {
+          "id": "receive",
+          "title": "ඔබේ සහතිකය ලබාගන්න",
+          "detail": "එය තැපෑලෙන් එවනු ලැබේ, නැතහොත් විදේශ කටයුතු අමාත්‍යාංශයට භාර දෙනු ලැබේ."
+        }
+      ],
+      "offices": [
+        {
+          "name": "නිෂ්කාශන අංශය, පොලිස් මූලස්ථානය",
+          "address": "කොළඹ. දුරකථනයෙන්, WhatsApp හෝ ඊමේල් මගින් අංශය අමතන්න.",
+          "phone": "0112439185, 0112439186, 0112122800 · WhatsApp 071 8595950 · clearance@police.gov.lk"
+        }
+      ],
+      "questions": [
+        {
+          "id": "applicant",
+          "text": "අයදුම් කරන්නේ කවුද?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "self",
+              "label": "මම මා වෙනුවෙන් අයදුම් කරමි"
+            },
+            {
+              "value": "relative",
+              "label": "ඥාතියෙකු මා වෙනුවෙන් අයදුම් කරයි"
+            }
+          ]
+        },
+        {
+          "id": "is_married",
+          "text": "ඔබ විවාහකද?",
+          "type": "boolean"
+        }
+      ],
+      "forms": [
+        {
+          "id": "application",
+          "name": "පොලිස් නිෂ්කාශන සහතික අයදුම් පත්‍රය",
+          "url": "https://police.lk/wp-content/uploads/2026/01/clearance_application.pdf"
+        }
+      ],
+      "notes": {
+        "relatives": "ඥාතියෙකුට ඔබ වෙනුවෙන් අයදුම් කළ හැක: පියා, මව, බිරිඳ, සැමියා, දියණිය, පුතා, සහෝදරයා හෝ සහෝදරිය.",
+        "confirm-fee": "ගෙවන විට නිල ද්වාරයේ ගාස්තුව පෙන්වයි. එය එහිදී පරීක්ෂා කරන්න; අපට තහවුරු කළ නොහැකි මුදලක් අප පෙන්වන්නේ නැත."
+      }
+    },
+    "ta": {
+      "name": "பொலிஸ் அனுமதிச் சான்றிதழ் பெறுதல்",
+      "summary": "இலங்கைப் பொலிஸ் அனுமதிச் சான்றிதழுக்கு இணையவழியில் விண்ணப்பியுங்கள், உதாரணமாக விசா, வேலை அல்லது வெளிநாட்டுக் கல்விக்காக.",
+      "agency": "இலங்கைப் பொலிஸ்",
+      "processing_time": "நாங்கள் சரிபார்த்த பக்கங்களில் குறிப்பிடப்படவில்லை. அனுமதிப் பிரிவிடம் கேளுங்கள், அல்லது police.lk இல் தயாரான அறிக்கைகள் பட்டியலைப் பாருங்கள்.",
+      "keywords": [
+        "பொலிஸ் அனுமதி",
+        "பொலிஸ் அறிக்கை",
+        "அனுமதிச் சான்றிதழ்",
+        "நன்னடத்தைச் சான்றிதழ்",
+        "விசா",
+        "வெளிநாட்டு வேலை"
+      ],
+      "fees": {},
+      "documents": [
+        {
+          "id": "passport",
+          "name": "கடவுச்சீட்டு",
+          "description": "விண்ணப்பத்துக்கு அதன் இலக்கமும் வழங்கிய திகதியும் தேவை.",
+          "required": true
+        },
+        {
+          "id": "nic",
+          "name": "தேசிய அடையாள அட்டை",
+          "description": "உங்கள் அடையாள அட்டை இலக்கம், மற்றும் அடையாள அட்டையில் உள்ளவாறே உங்கள் பெயர்.",
+          "required": true
+        },
+        {
+          "id": "address-history",
+          "name": "உங்கள் முகவரி வரலாறு",
+          "description": "சான்றிதழ் உள்ளடக்க வேண்டிய காலத்தில் நீங்கள் வசித்த ஒவ்வொரு முகவரியும், பொலிஸ் பிரிவு மற்றும் திகதிகளுடன்.",
+          "required": true
+        },
+        {
+          "id": "addressee",
+          "name": "சான்றிதழ் யாருக்கானது",
+          "description": "உதாரணமாக தூதரகம், குடிவரவு அலுவலர் அல்லது தொழில்தருநர் மற்றும் அவர்களின் முகவரி, நோக்கத்துடன் (விசா, வேலை, கல்வி அல்லது சுற்றுலா).",
+          "required": true
+        },
+        {
+          "id": "spouse-details",
+          "name": "வாழ்க்கைத் துணையின் விவரங்கள்",
+          "description": "முழுப் பெயர், தேசியம் மற்றும் கடவுச்சீட்டு அல்லது அடையாள அட்டை இலக்கம்.",
+          "required": false
+        },
+        {
+          "id": "relative-id",
+          "name": "உங்கள் உறவினரின் அடையாள அட்டை அல்லது கடவுச்சீட்டு",
+          "description": "உறவினர் ஒருவர் உங்களுக்காக விண்ணப்பிக்கும்போது.",
+          "required": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "instructions",
+          "title": "அதிகாரப்பூர்வ அறிவுறுத்தல்களை வாசியுங்கள்",
+          "detail": "police.lk இல், தமிழ், சிங்களம் அல்லது ஆங்கிலத்தில்."
+        },
+        {
+          "id": "gather",
+          "title": "உங்கள் விவரங்களைச் சேகரியுங்கள்",
+          "detail": "கடவுச்சீட்டு, அடையாள அட்டை, மற்றும் சான்றிதழ் உள்ளடக்க வேண்டிய காலத்தில் நீங்கள் வசித்த ஒவ்வொரு முகவரியும் பொலிஸ் பிரிவுகள் மற்றும் திகதிகளுடன்."
+        },
+        {
+          "id": "apply",
+          "title": "இணையவழியில் விண்ணப்பியுங்கள்",
+          "detail": "eservices.police.lk இல்; சுமார் 15 நிமிடங்கள் ஆகும். அச்சிடும் படிவத்தைப் பதிவிறக்கி ஆங்கிலப் பெரிய எழுத்துகளில் நிரப்பவும் முடியும்."
+        },
+        {
+          "id": "pay",
+          "title": "கட்டணத்தைச் செலுத்துங்கள்",
+          "detail": "இணையவழியில், கட்டணம் செலுத்திய பின்பே பொலிஸுக்கு உங்கள் விண்ணப்பம் தெரியும். அச்சிடும் படிவம் பணம், அட்டை, eZ Cash, காசோலை அல்லது வயர் பரிமாற்றம் ஏற்கும்."
+        },
+        {
+          "id": "track",
+          "title": "தயாரா எனப் பாருங்கள்",
+          "detail": "police.lk இல் தயாரான அறிக்கைகள் பட்டியலைப் பாருங்கள், அல்லது அனுமதிப் பிரிவைத் தொடர்புகொள்ளுங்கள்."
+        },
+        {
+          "id": "receive",
+          "title": "உங்கள் சான்றிதழைப் பெறுங்கள்",
+          "detail": "இது தபாலில் அனுப்பப்படும், அல்லது வெளிவிவகார அமைச்சிடம் கையளிக்கப்படும்."
+        }
+      ],
+      "offices": [
+        {
+          "name": "அனுமதிப் பிரிவு, பொலிஸ் தலைமையகம்",
+          "address": "கொழும்பு. தொலைபேசி, WhatsApp அல்லது மின்னஞ்சல் மூலம் பிரிவைத் தொடர்புகொள்ளுங்கள்.",
+          "phone": "0112439185, 0112439186, 0112122800 · WhatsApp 071 8595950 · clearance@police.gov.lk"
+        }
+      ],
+      "questions": [
+        {
+          "id": "applicant",
+          "text": "யார் விண்ணப்பிக்கிறார்கள்?",
+          "type": "choice",
+          "options": [
+            {
+              "value": "self",
+              "label": "நான் எனக்காக விண்ணப்பிக்கிறேன்"
+            },
+            {
+              "value": "relative",
+              "label": "உறவினர் ஒருவர் எனக்காக விண்ணப்பிக்கிறார்"
+            }
+          ]
+        },
+        {
+          "id": "is_married",
+          "text": "நீங்கள் திருமணமானவரா?",
+          "type": "boolean"
+        }
+      ],
+      "forms": [
+        {
+          "id": "application",
+          "name": "பொலிஸ் அனுமதிச் சான்றிதழ் விண்ணப்பப் படிவம்",
+          "url": "https://police.lk/wp-content/uploads/2026/01/clearance_application.pdf"
+        }
+      ],
+      "notes": {
+        "relatives": "உறவினர் ஒருவர் உங்களுக்காக விண்ணப்பிக்கலாம்: தந்தை, தாய், மனைவி, கணவன், மகள், மகன், சகோதரன் அல்லது சகோதரி.",
+        "confirm-fee": "கட்டணம் செலுத்தும்போது அதிகாரப்பூர்வ இணையத்தளத்தில் காட்டப்படும். அங்கே சரிபாருங்கள்; எங்களால் உறுதிப்படுத்த முடியாத தொகையை நாங்கள் காட்டுவதில்லை."
+      }
+    }
+  }
+}
