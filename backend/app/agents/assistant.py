@@ -71,9 +71,12 @@ def collect_tool_output(event, citations: dict[str, Citation], contact: list) ->
 REFS = re.compile(r"\s?\[(S\d+(?:\s*,\s*S\d+)*)\]")
 
 
-# A tool's name written like a ref, e.g. "[get_service_details]" (seen live in GA-032). Tool
-# names are snake_case; passage refs ([S1]) never are.
-TOOL_TAG = re.compile(r"\s?\[[a-z]+(?:_[a-z]+)+\]")
+# An id copied from the tool data, written like a ref: a tool name ("[get_service_details]",
+# seen live in GA-032) or a document or step id ("[birth-cert]", "[nic, studio-ack]", seen in a
+# Tamil answer on 9 Dec). Ids are lowercase with - or _; passage refs ([S1]) and form numbers in
+# brackets ("[K-35A]") are not.
+_ID = r"[a-z0-9]+(?:[-_][a-z0-9]+)*"
+TOOL_TAG = re.compile(rf"\s?\[{_ID}(?:\s*,\s*{_ID})*\]")
 
 
 # The language line we send to the model ([Language: en]); seen live copied into a reply once.

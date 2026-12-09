@@ -27,10 +27,13 @@ async function loadJourneys(lang: Lang) {
       apps.map(async (app): Promise<[string, Progress]> => {
         const list = await buildChecklist(app.service_slug, app.answers, lang);
         const total = list.documents.length + list.steps.length;
-        // Count only ticks that are still on the current checklist.
+        // Count only ticks that are still on the current checklist. A step marked as received
+        // is complete, even if not every box was ticked on the way.
         const done =
-          list.documents.filter((d) => app.completed_documents.includes(d.id)).length +
-          list.steps.filter((s) => app.completed_steps.includes(s.id)).length;
+          app.status === "completed"
+            ? total
+            : list.documents.filter((d) => app.completed_documents.includes(d.id)).length +
+              list.steps.filter((s) => app.completed_steps.includes(s.id)).length;
         return [app.id, { app, name: names.get(app.service_slug) ?? app.service_slug, done, total }];
       }),
     ),

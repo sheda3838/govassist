@@ -1,9 +1,14 @@
 """One error shape for every endpoint: {"error": {"code", "message", "details?"}} (see contract)."""
 
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+log = logging.getLogger(__name__)
 
 _STATUS_CODES = {
     401: "unauthorized",
@@ -55,3 +60,38 @@ def register(app: FastAPI) -> None:
         return JSONResponse(
             _body("internal_error", "Something went wrong. Please try again."), status_code=500
         )
+
+
+class CatchErrors:
+    """Turns an unexpected error into our 500 JSON inside the CORS layer.
+
+    FastAPI's handler for Exception runs in the outermost middleware, outside CORS, so the
+    browser got a 500 without CORS headers and reported a CORS error instead of our message
+    (seen in testing when Atlas timed out). Add this before CORSMiddleware so it sits inside it.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def tracked(message: Message) -> None:
+            nonlocal started
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self.app(scope, receive, tracked)
+        except Exception as exc:
+            if started:  # part of the response is already sent: nothing clean we can add
+                raise
+            log.error("unexpected error: %s", type(exc).__name__)  # no request data in logs
+            response = JSONResponse(
+                _body("internal_error", "Something went wrong. Please try again."),
+                status_code=500,
+            )
+            await response(scope, receive, send)
