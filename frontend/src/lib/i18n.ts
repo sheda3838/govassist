@@ -149,6 +149,9 @@ const en = {
     "police-clearance": ["How do I apply for a police clearance certificate?", "Can I apply for police clearance online?", "Can a relative apply for my police clearance?"],
   } as Record<string, string[]>,
   notFound: "We couldn't find that.",
+  notFoundTitle: "Page not found",
+  notFoundHelp: "This link may be old or mistyped.",
+  askGovAssist: "Ask GovAssist",
 };
 
 export type Dictionary = typeof en;
@@ -292,6 +295,9 @@ const si: Dictionary = {
     "police-clearance": ["පොලිස් නිෂ්කාශන සහතිකයක් සඳහා අයදුම් කරන්නේ කෙසේද?", "පොලිස් නිෂ්කාශන සහතිකයට මාර්ගගතව අයදුම් කළ හැකිද?", "මා වෙනුවෙන් ඥාතියෙකුට අයදුම් කළ හැකිද?"],
   },
   notFound: "අපට එය සොයාගත නොහැකි විය.",
+  notFoundTitle: "පිටුව හමු නොවීය",
+  notFoundHelp: "මෙම සබැඳිය පැරණි එකක් හෝ වැරදි ලෙස ටයිප් කළ එකක් විය හැකිය.",
+  askGovAssist: "GovAssist වෙතින් අසන්න",
 };
 
 const ta: Dictionary = {
@@ -435,6 +441,9 @@ const ta: Dictionary = {
     "police-clearance": ["பொலிஸ் அனுமதிச் சான்றிதழுக்கு எப்படி விண்ணப்பிப்பது?", "பொலிஸ் அனுமதிச் சான்றிதழுக்கு இணையத்தில் விண்ணப்பிக்க முடியுமா?", "எனக்காக ஒரு உறவினர் விண்ணப்பிக்க முடியுமா?"],
   },
   notFound: "அதைக் கண்டுபிடிக்க முடியவில்லை.",
+  notFoundTitle: "பக்கம் கிடைக்கவில்லை",
+  notFoundHelp: "இந்த இணைப்பு பழையதாகவோ தவறாகத் தட்டச்சு செய்யப்பட்டதாகவோ இருக்கலாம்.",
+  askGovAssist: "GovAssist இடம் கேளுங்கள்",
 };
 
 export const DICTIONARIES: Record<Lang, Dictionary> = { en, si, ta };
