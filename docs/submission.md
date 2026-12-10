@@ -152,15 +152,13 @@ Nothing in the demo is mocked.
 ## AI tools used to build it (1000)
 
 - Gemini API and Google ADK: power the product itself (see above).
-- Claude Code (Anthropic):
-  - Zaid used it as a pair programmer for the backend, the AI pipeline and the frontend: explaining concepts, writing code and tests, and reviewing pull requests. Zaid reviewed and approved every change.
-  - Murad used it to research official service sources and draft documents (service list, wireframes, rules summary).
-- ChatGPT (OpenAI): for reasoning through design choices and for early research on the services.
-- Google Antigravity: for simple coding tasks.
+- Claude Code (Anthropic): Zaid's pair programmer for the backend and the AI pipeline (FastAPI, ADK agent and tools, RAG, checklist and journey logic, tests), plus some frontend fixes. Zaid reviewed and approved every change. Murad used it to research official sources and draft documents (service list, wireframes, rules summary).
+- Google Antigravity: used to build most of the frontend (Next.js pages and components) and for simpler tasks. We had a student plan with a limited token budget, so we kept Claude Code for the harder backend and AI work and used Antigravity for the rest.
+- ChatGPT (OpenAI): for reasoning through design choices and early research on the services.
 
 All service facts come from official government websites and were checked against them.
 
 ## Bonus points
 
 - Gemini credits: No
-- Google Antigravity: Yes (used for simple coding tasks)
+- Google Antigravity: Yes (most of the frontend, and simpler tasks)
