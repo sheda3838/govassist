@@ -39,13 +39,13 @@ How we would measure it:
 GovAssist is a web app with three parts: the assistant, the services catalogue and My journeys. It covers 5 services: passport, NIC, birth certificate copies, driving licence and police clearance. It works in English, Sinhala and Tamil.
 
 Main flow:
-1. The citizen asks in their own words, for example "How do I renew my passport?", in any of the three languages.
+1. The citizen asks in their own words, for example "How do I renew my passport?", in any of the three languages. A question typed in Sinhala or Tamil is answered in that language, and the site switches to match.
 2. The answer streams in with the usual fee, documents and steps for their situation, and links to the official page it came from.
 3. Under the answer, the service's own questions appear as buttons ("How old is the person who needs the passport?"). Only questions that change the checklist are asked. A follow-up appears only when it applies, for example the parents' passports question only for under-16s. Answering is optional.
 4. Once everything is answered, "Show my checklist" unlocks: exactly the documents and steps for this person, plus notes such as the one-day service.
 5. They save it to My journeys and tick off documents and steps as they get them.
 6. If they're missing a document that another service provides ("I need a passport but I don't have an NIC"), GovAssist plans the order: birth certificate copy, then NIC, then passport. It can save this as one journey where later steps stay locked until the one before is done.
-7. They can add a reminder with their email. An n8n workflow sends it, but only if the step is still needed and unlocked.
+7. They can add a reminder with their email. An n8n workflow sends it as a branded email with a link back to the journey, but only if the step is still needed and unlocked.
 
 The services page lets people browse and search by category. Each service page shows fees, offices with hours and phone numbers, forms, and the same personal checklist, plus a button to chat about only that service.
 
@@ -74,7 +74,7 @@ Grounding and prompts: the instructions require facts only from tool results. Th
 
 Google AI Studio: API key and prompt testing.
 
-How we checked it: a 30-question test set (all 5 services, Sinhala and Tamil, multi-service, no-data and prompt-injection cases), run against the real assistant and scored automatically. It scores 97% in both modes, with no unsafe answer.
+How we checked it: a 30-question test set (all 5 services, Sinhala and Tamil, multi-service, no-data and prompt-injection cases), run against the real assistant and scored automatically. It scored 97% in both modes in our last full run, with no unsafe answer.
 
 ## Architecture (1500)
 
@@ -88,7 +88,7 @@ How we checked it: a 30-question test set (all 5 services, Sinhala and Tamil, mu
 - AI: a Google ADK orchestrator agent on Gemini, with 7 tools that call the backend logic and data, and specialist agents per service in multi mode. Gemini embeddings feed Atlas Vector Search. Backup models take over when the main model is busy.
 - Data: MongoDB Atlas holds the 5 services from official sources in EN/SI/TA (documents, fees, steps, offices, questions, rules), the vector index of official passages, and sessions, journeys and reminders.
 - Automation: every 5 minutes, n8n claims due reminders from the API. The API checks every rule (email given, reminders on, step not done or locked), and each reminder is claimed for 10 minutes so it can't be sent twice. n8n then emails it through Gmail and reports sent or failed, with retries.
-- Quality: 236 backend tests and frontend tests, run by GitHub Actions CI on every pull request.
+- Quality: 240+ backend tests and frontend tests, run by GitHub Actions CI on every pull request.
 
 ## What makes it different (1000)
 
