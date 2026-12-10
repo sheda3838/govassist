@@ -2,8 +2,6 @@
 
 Copy each block into the matching field of the submission form. The limit is shown after each heading.
 
-> **Zaid:** if you or your family have had this problem (for example a repeat trip for a missing document), add one true sentence about it to "The problem". Judges like real evidence, but only if it really happened.
-
 ## Overview
 
 Project name: GovAssist
@@ -13,6 +11,8 @@ One-line pitch: GovAssist helps Sri Lankan citizens get government services righ
 Track: Government Digitalisation
 
 ## The problem and who it affects (1500)
+
+This started with us. Zaid lost his purse with his NIC and driving licence inside. He searched online for how to get them replaced and couldn't find a clear answer: which office, which documents, what fee, and in what order.
 
 Getting a passport, NIC, birth certificate copy, driving licence or police clearance in Sri Lanka often takes more than one trip. The information is spread over different department websites, PDFs and notices, mostly in English. It is written for the general case, not for your situation. Does a child need both parents present? Which documents does a renewal need? Many people only find out at the counter that something is missing, and come back another day.
 
@@ -39,15 +39,15 @@ How we would measure it:
 GovAssist is a web app with three parts: the assistant, the services catalogue and My journeys. It covers 5 services: passport, NIC, birth certificate copies, driving licence and police clearance. It works in English, Sinhala and Tamil.
 
 Main flow:
-1. The citizen asks in their own words, for example "How do I renew my passport?", in any of the three languages.
+1. The citizen asks in their own words, for example "How do I renew my passport?", in any of the three languages. A question typed in Sinhala or Tamil is answered in that language, and the site switches to match.
 2. The answer streams in with the usual fee, documents and steps for their situation, and links to the official page it came from.
 3. Under the answer, the service's own questions appear as buttons ("How old is the person who needs the passport?"). Only questions that change the checklist are asked. A follow-up appears only when it applies, for example the parents' passports question only for under-16s. Answering is optional.
 4. Once everything is answered, "Show my checklist" unlocks: exactly the documents and steps for this person, plus notes such as the one-day service.
 5. They save it to My journeys and tick off documents and steps as they get them.
 6. If they're missing a document that another service provides ("I need a passport but I don't have an NIC"), GovAssist plans the order: birth certificate copy, then NIC, then passport. It can save this as one journey where later steps stay locked until the one before is done.
-7. They can add a reminder with their email. An n8n workflow sends it, but only if the step is still needed and unlocked.
+7. They can add a reminder with their email. An n8n workflow sends it as a branded email with a link back to the journey, but only if the step is still needed and unlocked.
 
-The services page lets people browse and search by category. Each service page shows fees, offices with hours and phone numbers, forms, and the same personal checklist, plus a button to chat about only that service.
+The services page lets people browse and search by category. Each service page shows fees, offices with hours and phone numbers, forms and the same personal checklist.
 
 When GovAssist doesn't know, it says so and gives the office contact details. It declines questions outside government services, and never claims to submit or track an application.
 
@@ -70,11 +70,11 @@ We chose ADK because the answer must come from tools and data, not from the mode
 
 Gemini API: gemini-3.5-flash-lite writes the answers, at temperature 0.2, streamed to the browser. If it's busy, gemini-3.8-flash and gemini-3.5-flash take over. gemini-embedding-2 (768 dimensions) embeds official passages into MongoDB Atlas Vector Search, for special cases like a lost passport or a child born abroad.
 
-Grounding and prompts: the instructions require facts only from tool results. They ask for an answer first and questions second, ask Gemini to copy every number exactly and to cite passages, and forbid inventing questions. The sources shown come from the tools, not from the model's text. The checklist itself is built by rules in the data, not by the model.
+Grounding and prompts: the instructions require facts only from tool results. They ask for the answer first, every number copied exactly, cited passages, and no invented questions. The sources shown come from the tools, not from the model's text. The checklist itself is built by rules in the data, not by the model.
 
 Google AI Studio: API key and prompt testing.
 
-How we checked it: a 30-question test set (all 5 services, Sinhala and Tamil, multi-service, no-data and prompt-injection cases), run against the real assistant and scored automatically. It scores 97% in both modes, with no unsafe answer.
+How we checked it: a 30-question test set (all 5 services, Sinhala and Tamil, multi-service, no-data and prompt-injection cases), run against the real assistant and scored automatically. It scored 97% in both modes in our last full run, with no unsafe answer.
 
 ## Architecture (1500)
 
@@ -88,7 +88,7 @@ How we checked it: a 30-question test set (all 5 services, Sinhala and Tamil, mu
 - AI: a Google ADK orchestrator agent on Gemini, with 7 tools that call the backend logic and data, and specialist agents per service in multi mode. Gemini embeddings feed Atlas Vector Search. Backup models take over when the main model is busy.
 - Data: MongoDB Atlas holds the 5 services from official sources in EN/SI/TA (documents, fees, steps, offices, questions, rules), the vector index of official passages, and sessions, journeys and reminders.
 - Automation: every 5 minutes, n8n claims due reminders from the API. The API checks every rule (email given, reminders on, step not done or locked), and each reminder is claimed for 10 minutes so it can't be sent twice. n8n then emails it through Gmail and reports sent or failed, with retries.
-- Quality: 236 backend tests and frontend tests, run by GitHub Actions CI on every pull request.
+- Quality: 240+ backend tests and frontend tests, run by GitHub Actions CI on every pull request.
 
 ## What makes it different (1000)
 
@@ -102,7 +102,7 @@ GovAssist is different in four ways:
 
 ## Demo video
 
-(YouTube Unlisted or Google Drive link, viewable by anyone with the link)
+https://youtu.be/qT_AiIZuwpM
 
 ## Code repository
 
@@ -155,11 +155,12 @@ Nothing in the demo is mocked.
 - Claude Code (Anthropic):
   - Zaid used it as a pair programmer for the backend, the AI pipeline and the frontend: explaining concepts, writing code and tests, and reviewing pull requests. Zaid reviewed and approved every change.
   - Murad used it to research official service sources and draft documents (service list, wireframes, rules summary).
+- ChatGPT (OpenAI): for reasoning through design choices and for early research on the services.
+- Google Antigravity: for simple coding tasks.
 
 All service facts come from official government websites and were checked against them.
 
 ## Bonus points
 
-Answer honestly:
-- Gemini credits: Yes only if the team claimed them from the dashboard link (1–7 Dec).
-- Google Antigravity: Yes only if it was actually used to build GovAssist.
+- Gemini credits: No
+- Google Antigravity: Yes (used for simple coding tasks)
